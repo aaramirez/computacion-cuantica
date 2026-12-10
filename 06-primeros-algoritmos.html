@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primeros algoritmos · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="primeros-algoritmos">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 12</span><h1>Oráculos y primeros algoritmos: Deutsch-Jozsa, Bernstein-Vazirani y Simon</h1><p class="lede">Los primeros algoritmos cuánticos que ganan a cualquier algoritmo clásico viven en un mundo de juguete: una caja negra que solo se puede consultar y un problema que se mide por cuántas veces se le pregunta. Este capítulo arma ese modelo, descubre el truco del retroceso de fase que convierte una respuesta en un signo y recorre cuatro algoritmos con una misma estructura (Hadamard, oráculo, Hadamard): Deutsch, Deutsch-Jozsa, Bernstein-Vazirani y Simon, el primero con ventaja exponencial y la semilla de Shor. Cierra con la clase de complejidad BQP y con lo que estos resultados prueban y lo que no.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: el simulador ya tiene qubits, compuertas, la compuerta NO controlada (CNOT, del inglés controlled NOT) y medición. Este capítulo le agrega el oráculo (una caja negra que se enchufa al circuito) y dos laboratorios de seis y cuatro qubits donde se ve la interferencia deshacer las respuestas equivocadas.</i></p></div></section>
+<section><h2>El modelo de consulta y el oráculo cuántico</h2><div class="prose"><p>Hay una forma de comparar algoritmos que no depende del lenguaje, del computador ni de la habilidad de quien programa: contar cuántas veces hay que <b>preguntarle</b> a una caja negra. Una función <span class="math">f</span> que no puedes abrir, solo evaluar. Es el <b>modelo de consulta</b> (<i>query model</i>) y la caja es un <b>oráculo</b> (<i>oracle</i>). Se usa porque, a diferencia de lo que pasa con los algoritmos reales, aquí se pueden <b>demostrar</b> cotas inferiores: «cualquier algoritmo necesita al menos tantas preguntas».</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como una ventanilla de atención con un empleado que sabe una regla que tú desconoces: tú le dices un número y te devuelve la respuesta, y cada pregunta te cuesta una fila. No puedes ver la regla; solo puedes preguntar. Un algoritmo bueno es el que descubre lo que necesita saber con menos preguntas. La sorpresa cuántica es que puedes preguntar a la ventanilla varios números a la vez, en superposición, aunque la respuesta solo se lee de a un resultado por vez, y de ahí sale la ventaja.</p></div><div class="prose"><p>Sea <span class="math">f : \{0,1\}^n \to \{0,1\}</span> (a veces con salida de varios bits). Un oráculo clásico recibe <span class="math">x</span> y devuelve <span class="math">f(x)</span>. Para usarlo en un circuito cuántico hay que hacerlo reversible, como en el <a href="04-varios-qubits.html">capítulo 4</a>: el <b>oráculo cuántico</b> <span class="math">U_f</span> actúa sobre un registro de entrada de <span class="math">n</span> qubits y un qubit de salida,</p><div class="math-display">U_f\,|x\rangle|y\rangle = |x\rangle\,|y \oplus f(x)\rangle.</div><p>Es una permutación de los estados base, así que es unitaria; y se deshace aplicándola de nuevo, porque <span class="math">y \oplus f(x) \oplus f(x) = y</span>. Si <span class="math">f</span> se calcula con un circuito clásico de <span class="math">s</span> compuertas, <span class="math">U_f</span> se arma con <span class="math">O(s)</span> compuertas de Toffoli y CNOT. La <b>complejidad de consulta</b> (<i>query complexity</i>) de un algoritmo es el número de veces que usa <span class="math">U_f</span>; lo que pase entre consulta y consulta es gratis.</p><p>Con una entrada en superposición, el oráculo hace algo que ninguno clásico puede: <span class="math">U_f\bigl(\sum_x c_x |x\rangle|0\rangle\bigr) = \sum_x c_x |x\rangle|f(x)\rangle</span>, una evaluación de todos los <span class="math">x</span> a la vez, de golpe, en una sola consulta. Pero ese estado no se puede leer: al medir sale un solo par <span class="math">(x, f(x))</span>. Esa es la «paralelización mágica» que el <a href="01-por-que-cuantica.html">capítulo 1</a> dijo que no existe. Lo que sí hay es interferencia: lo que sigue es cómo usarla.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 382" style="min-width:800px" role="img" aria-label="El modelo de consulta. A la izquierda un oráculo clásico recibe x y devuelve f de x. A la derecha el oráculo cuántico recibe x y y, devuelve x intacto y y xor f de x. Abajo, consultas necesarias: Deutsch-Jozsa con n igual a 3 necesita 5 clásicas deterministas y una cuántica; Bernstein-Vazirani, 3 y una; Simon, del orden de 2 elevado a n medios frente a O de n." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL MODELO DE CONSULTA: UNA CAJA NEGRA QUE SOLO SE PUEDE PREGUNTAR</text>
+<rect x="30" y="50" width="380" height="120" rx="6" class="caja"/>
+<text x="220" y="72" class="t t-s t-b" text-anchor="middle">Oráculo clásico</text>
+<rect x="150" y="96" width="140" height="50" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="220" y="126" class="t t-b t-mono" text-anchor="middle">f</text>
+<line x1="60" y1="121" x2="148" y2="121" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="90" y="112" class="t t-s t-mono" text-anchor="middle">x</text>
+<line x1="292" y1="121" x2="380" y2="121" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="340" y="112" class="t t-s t-mono" text-anchor="middle">f(x)</text>
+<rect x="490" y="50" width="380" height="120" rx="6" class="caja"/>
+<text x="680" y="72" class="t t-s t-b" text-anchor="middle">Oráculo cuántico Uf</text>
+<rect x="600" y="90" width="160" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="680" y="130" class="t t-b t-mono" text-anchor="middle">Uf</text>
+<line x1="510" y1="104" x2="598" y2="104" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="545" y="96" class="t t-s t-mono" text-anchor="middle">|x⟩</text>
+<line x1="510" y1="146" x2="598" y2="146" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="545" y="138" class="t t-s t-mono" text-anchor="middle">|y⟩</text>
+<line x1="762" y1="104" x2="850" y2="104" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="805" y="96" class="t t-s t-mono" text-anchor="middle">|x⟩</text>
+<line x1="762" y1="146" x2="850" y2="146" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c06f1-a)"/>
+<text x="808" y="138" class="t t-xs t-mono" text-anchor="middle">|y⊕f(x)⟩</text>
+<rect x="30" y="194" width="840" height="170" rx="6" class="caja"/>
+<text x="450" y="216" class="t t-s t-b" text-anchor="middle">consultas necesarias (n = 3)</text>
+<text x="60" y="242" class="t t-xs t-b t-m" text-anchor="start">problema</text>
+<text x="380" y="242" class="t t-xs t-b t-m" text-anchor="start">clásico</text>
+<text x="620" y="242" class="t t-xs t-b t-m" text-anchor="start">cuántico</text>
+<text x="60" y="270" class="t t-s" text-anchor="start">Deutsch-Jozsa</text>
+<text x="380" y="270" class="t t-s t-mono" text-anchor="start">5 (determinista)</text>
+<text x="620" y="270" class="t t-s t-mono" text-anchor="start" style="fill:var(--good)">1</text>
+<text x="60" y="296" class="t t-s" text-anchor="start">Bernstein-Vazirani</text>
+<text x="380" y="296" class="t t-s t-mono" text-anchor="start">3</text>
+<text x="620" y="296" class="t t-s t-mono" text-anchor="start" style="fill:var(--good)">1</text>
+<text x="60" y="322" class="t t-s" text-anchor="start">Simon</text>
+<text x="380" y="322" class="t t-s t-mono" text-anchor="start">~2^(n/2), exponencial</text>
+<text x="620" y="322" class="t t-s t-mono" text-anchor="start" style="fill:var(--good)">O(n)</text>
+<text x="450" y="352" class="t t-xs t-m" text-anchor="middle">La ventaja es en consultas con oráculo, no en tiempo.</text>
+
+</svg></div><figcaption><b>El modelo de consulta.</b> A la izquierda, la consulta clásica: entra <span class="math">x</span>, sale <span class="math">f(x)</span>. A la derecha, el oráculo cuántico <span class="math">U_f</span>: entran <span class="math">n</span> qubits <span class="math">|x\rangle</span> y uno <span class="math">|y\rangle</span>; sale <span class="math">|x\rangle</span> intacto y <span class="math">|y \oplus f(x)\rangle</span>. Abajo, cuántas consultas necesita cada problema del capítulo, clásico frente a cuántico.</figcaption></figure><div class="prose"><p>Una advertencia de honestidad: la ventaja de <b>consultas</b> no es una ventaja de <b>tiempo</b>. En un problema real la función casi siempre se puede abrir (es un programa que tienes), y entonces ya no es una caja negra. Los algoritmos de este capítulo son el laboratorio donde se entendió <b>por qué</b> puede ayudar la mecánica cuántica; la ventaja medible llega con Shor (<a href="09-shor.html">capítulo 9</a>), que usa el mismo molde.</p></div></section>
+<section><h2>El retroceso de fase (<i>phase kickback</i>)</h2><div class="prose"><p>Hay un truco que convierte el bit que escribe el oráculo en un signo. Pon el qubit de salida en <span class="math">|-\rangle = (|0\rangle - |1\rangle)/\sqrt{2}</span>. Entonces</p><div class="math-display">U_f\,|x\rangle|-\rangle = |x\rangle\,\frac{|f(x)\rangle - |1 \oplus f(x)\rangle}{\sqrt{2}} = (-1)^{f(x)}\,|x\rangle|-\rangle.</div><p>Para ver la última igualdad, mira los dos casos. Si <span class="math">f(x) = 0</span>, queda <span class="math">(|0\rangle - |1\rangle)/\sqrt{2} = |-\rangle</span>. Si <span class="math">f(x) = 1</span>, queda <span class="math">(|1\rangle - |0\rangle)/\sqrt{2} = -|-\rangle</span>. El qubit de salida <b>no cambia</b> (es un autovector del oráculo) y lo que hace es devolverle al registro de entrada un factor <span class="math">(-1)^{f(x)}</span> delante de <span class="math">|x\rangle</span>: la fase <b>retrocede</b> (<i>kicks back</i>) hacia el control. Es un <b>oráculo de fase</b>: en vez de escribir <span class="math">f(x)</span> en un qubit, lo escribe como un signo en la amplitud de <span class="math">|x\rangle</span>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como una propina que no se paga en monedas sino en un sello: el empleado de la ventanilla, en vez de anotar tu resultado en un cuaderno aparte, lo estampa en tu pasaje con tinta que no cambia nada de lo que dice, pero que se nota al compararlo. Medir el pasaje no revela el sello; hay que combinarlo con otros pasajes para que aparezca.</p></div><div class="prose"><p>El caso más simple es el propio CNOT. Con <span class="math">f(x) = x</span>, <span class="math">U_f</span> es un CNOT del registro hacia el qubit de salida, y el resultado es <span class="math">\mathrm{CNOT}\,|x\rangle|-\rangle = (-1)^x|x\rangle|-\rangle = Z|x\rangle\,|-\rangle</span>: <b>un CNOT con el objetivo en <span class="math">|-\rangle</span> actúa como una <span class="math">Z</span> sobre el control</b>. Es la identidad <span class="math">(H \otimes H)\,\mathrm{CNOT}_{0 \to 1}\,(H \otimes H) = \mathrm{CNOT}_{1 \to 0}</span> del capítulo 4 vista desde otro lado: en la base <span class="math">|\pm\rangle</span> los papeles de control y objetivo se intercambian.</p></div><figure class="fig fig-esquema" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 372" style="min-width:800px" role="img" aria-label="El retroceso de fase. Con el qubit de salida en menos, el oráculo U f deja ese qubit igual y multiplica cada estado x del registro de entrada por menos uno elevado a f de x. Abajo, las cuatro amplitudes de un registro de dos qubits antes, todas un medio, y después, con signo negativo solo en 10, donde f vale uno." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">RETROCESO DE FASE: CON |−⟩ EN LA SALIDA, EL ORÁCULO ESCRIBE UN SIGNO</text>
+<rect x="40" y="70" width="110" height="24" rx="6" class="caja" style="fill:none;stroke:none"/>
+<line x1="60" y1="90" x2="440" y2="90" style="stroke:var(--ink);stroke-width:1.4" />
+<line x1="60" y1="150" x2="440" y2="150" style="stroke:var(--ink);stroke-width:1.4" />
+<text x="50" y="94" class="t t-s t-mono" text-anchor="end">|x⟩</text>
+<text x="50" y="154" class="t t-s t-mono" text-anchor="end">|−⟩</text>
+<rect x="210" y="66" width="80" height="108" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="250" y="124" class="t t-b t-mono" text-anchor="middle">Uf</text>
+<text x="450" y="94" class="t t-s t-mono" text-anchor="start">(−1)^f(x) |x⟩</text>
+<text x="450" y="154" class="t t-s t-mono" text-anchor="start">|−⟩</text>
+<text x="250" y="200" class="t t-s t-m" text-anchor="middle">la salida no cambia; la fase retrocede al registro de entrada</text>
+<rect x="30" y="224" width="840" height="130" rx="6" class="caja"/>
+<text x="450" y="246" class="t t-s t-b" text-anchor="middle">f vale 1 solo en x = 10</text>
+<text x="230" y="268" class="t t-xs t-b t-m" text-anchor="middle">antes</text>
+<rect x="70" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="98" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="98" y="322" class="t t-xs t-mono" text-anchor="middle">|00⟩</text>
+<rect x="150" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="178" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="178" y="322" class="t t-xs t-mono" text-anchor="middle">|01⟩</text>
+<rect x="230" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="258" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="258" y="322" class="t t-xs t-mono" text-anchor="middle">|10⟩</text>
+<rect x="310" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="338" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="338" y="322" class="t t-xs t-mono" text-anchor="middle">|11⟩</text>
+<text x="650" y="268" class="t t-xs t-b t-m" text-anchor="middle">después</text>
+<rect x="490" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="518" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="518" y="322" class="t t-xs t-mono" text-anchor="middle">|00⟩</text>
+<rect x="570" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="598" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="598" y="322" class="t t-xs t-mono" text-anchor="middle">|01⟩</text>
+<rect x="650" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="678" y="294" class="t t-s t-b" text-anchor="middle">−½</text>
+<text x="678" y="322" class="t t-xs t-mono" text-anchor="middle">|10⟩</text>
+<rect x="730" y="276" width="56" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="758" y="294" class="t t-s t-b" text-anchor="middle">+½</text>
+<text x="758" y="322" class="t t-xs t-mono" text-anchor="middle">|11⟩</text>
+<text x="450" y="346" class="t t-xs t-m" text-anchor="middle">Solo cambió el signo del estado con f(x) = 1; las probabilidades siguen iguales (¼ cada una).</text>
+
+</svg></div><figcaption><b>El retroceso de fase.</b> Con el qubit de salida en <span class="math">|-\rangle</span>, el oráculo no toca ese qubit y le pone a cada <span class="math">|x\rangle</span> el signo <span class="math">(-1)^{f(x)}</span>. Abajo, las amplitudes de las cuatro entradas de un registro de dos qubits antes y después del oráculo para una <span class="math">f</span> que vale 1 solo en <span class="math">x = 10</span>.</figcaption></figure><div class="prose"><p>Esta idea es más general de lo que parece. Si el qubit objetivo está en un autovector de una unitaria <span class="math">V</span> con autovalor <span class="math">e^{i\lambda}</span>, la compuerta controlada <span class="math">C(V)</span> le deja el objetivo igual y le pone al control el factor <span class="math">e^{i\lambda}</span> cuando vale 1. Eso es la <b>estimación de fase</b> (<a href="08-fourier-y-estimacion-de-fase.html">capítulo 8</a>). Y el oráculo de fase <span class="math">|x\rangle \mapsto (-1)^{f(x)}|x\rangle</span> es el que usa Grover (<a href="07-grover.html">capítulo 7</a>).</p></div></section>
+<section><h2>Deutsch: una consulta en lugar de dos</h2><div class="prose"><p>El problema más pequeño. Una función <span class="math">f : \{0,1\} \to \{0,1\}</span> tiene cuatro formas posibles: dos <b>constantes</b> (<span class="math">f(0) = f(1)</span>: siempre 0, o siempre 1) y dos <b>balanceadas</b> (<span class="math">f(0) \ne f(1)</span>: la identidad o la negación). ¿Cuál es? Aquí la pregunta no es el valor de <span class="math">f</span>, sino <b>si <span class="math">f(0) = f(1)</span></b>. Un algoritmo clásico debe consultar <span class="math">f(0)</span> y <span class="math">f(1)</span>: dos consultas. David Deutsch mostró en 1985 que una máquina cuántica podía decidirlo con una; la versión determinista que ves aquí, con el truco del retroceso de fase, es de Cleve, Ekert, Macchiavello y Mosca (1998).</p><p>El circuito: <span class="math">|0\rangle|1\rangle</span>, una <span class="math">H</span> en cada qubit, el oráculo, una <span class="math">H</span> en el primer qubit y una medición. Seguimos los estados:</p><ol class="steps"><li><span><span class="math">|0\rangle|1\rangle \xrightarrow{H \otimes H} |+\rangle|-\rangle</span>.</span></li><li><span>Después del oráculo (retroceso de fase): <span class="math">\dfrac{(-1)^{f(0)}|0\rangle + (-1)^{f(1)}|1\rangle}{\sqrt{2}}\,|-\rangle = (-1)^{f(0)}\,\dfrac{|0\rangle + (-1)^{f(0) \oplus f(1)}|1\rangle}{\sqrt{2}}\,|-\rangle</span>.</span></li><li><span>Si <span class="math">f(0) \oplus f(1) = 0</span>, el primer qubit está en <span class="math">|+\rangle</span>; si vale 1, en <span class="math">|-\rangle</span>. Una <span class="math">H</span> lo lleva a <span class="math">|0\rangle</span> o a <span class="math">|1\rangle</span>: queda <span class="math">(-1)^{f(0)}\,|f(0) \oplus f(1)\rangle\,|-\rangle</span>.</span></li></ol><p>Se mide el primer qubit: <b>0 si <span class="math">f</span> es constante, 1 si es balanceada</b>, con probabilidad 1, con <b>una</b> consulta. Fíjate en lo que pasó: el circuito <b>no aprendió ni <span class="math">f(0)</span> ni <span class="math">f(1)</span></b> (serían dos bits, y con una consulta un qubit solo da uno), sino su <b>paridad</b> <span class="math">f(0) \oplus f(1)</span>, que es justo lo que se pedía. La ventaja es sobre una propiedad global de la función, no sobre sus valores.</p></div></section>
+<section><h2>Deutsch-Jozsa: constante o balanceada</h2><div class="prose"><p>Deutsch y Richard Jozsa extendieron la idea en 1992 a <span class="math">n</span> bits. Se tiene <span class="math">f : \{0,1\}^n \to \{0,1\}</span> con la <b>promesa</b> (<i>promise</i>) de que es <b>constante</b> (el mismo valor en las <span class="math">2^n</span> entradas) o <b>balanceada</b> (vale 0 en exactamente la mitad de las entradas y 1 en la otra mitad). Hay que decir cuál. Un algoritmo clásico determinista, en el peor caso, tiene que mirar <span class="math">2^{n-1} + 1</span> entradas: si las primeras <span class="math">2^{n-1}</span> dan lo mismo, aún puede ser cualquiera de las dos. Con <span class="math">n = 3</span> son <span class="math">2^2 + 1 = 5</span> de las 8 entradas. El circuito cuántico usa <b>una</b>.</p><p>El circuito es el de Deutsch con <span class="math">n</span> qubits de entrada y uno auxiliar: <span class="math">|0\rangle^{\otimes n}|1\rangle</span>, <span class="math">H</span> en todos, el oráculo, <span class="math">H</span> en las <span class="math">n</span> entradas y medir las <span class="math">n</span> entradas.</p><p><b>Por qué funciona.</b> Después de las primeras <span class="math">H</span> el estado es <span class="math">\dfrac{1}{\sqrt{2^n}} \sum_x |x\rangle\,|-\rangle</span>, una superposición uniforme de todas las entradas. Después del oráculo, por retroceso de fase:</p><div class="math-display">\frac{1}{\sqrt{2^n}} \sum_{x} (-1)^{f(x)}\,|x\rangle\,|-\rangle.</div><p>Hace falta lo que le hace <span class="math">H^{\otimes n}</span> a un estado base. Como <span class="math">H|x_i\rangle = \frac{1}{\sqrt{2}} \sum_{z_i} (-1)^{x_i z_i}|z_i\rangle</span> y el producto tensorial multiplica los factores,</p><div class="math-display">H^{\otimes n}|x\rangle = \frac{1}{\sqrt{2^n}} \sum_{z} (-1)^{x \cdot z}\,|z\rangle, \qquad x \cdot z = x_0 z_0 \oplus \cdots \oplus x_{n-1} z_{n-1}.</div><p>Aplicándola al estado de arriba, la amplitud del estado <span class="math">|z\rangle</span> en el registro de entrada es</p><div class="math-display">\frac{1}{2^n} \sum_{x} (-1)^{f(x) + x \cdot z}.</div><p>Para <span class="math">z = 0 \ldots 0</span> (todos ceros) el exponente se reduce a <span class="math">f(x)</span>, y la amplitud es <span class="math">\frac{1}{2^n}\sum_x (-1)^{f(x)}</span>. Hay dos casos:</p><ul><li>Si <span class="math">f</span> es <b>constante</b>, todos los términos valen igual, <span class="math">(-1)^{f(x)} = \pm 1</span>, y la amplitud es <span class="math">\pm 1</span>: <b>se mide <span class="math">0 \ldots 0</span> con probabilidad 1</b>.</li><li>Si <span class="math">f</span> es <b>balanceada</b>, la mitad de los términos vale <span class="math">+1</span> y la otra mitad <span class="math">-1</span>, y se cancelan: la amplitud es 0, y <b>nunca se mide <span class="math">0 \ldots 0</span></b>. Algo distinto de todos ceros sale con probabilidad 1. <span class="math">\blacksquare</span></li></ul><p>Es interferencia pura: en el caso balanceado, las amplitudes de <span class="math">|0\ldots0\rangle</span> llegan por <span class="math">2^n</span> caminos que se anulan; en el constante, se suman. Ninguna consulta «sabe» nada de <span class="math">f</span> por separado.</p></div><figure class="fig fig-flujo" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 318" style="min-width:800px" role="img" aria-label="Circuito de Deutsch-Jozsa con tres qubits de entrada y uno auxiliar. Se aplica X al auxiliar, H a los cuatro, el oráculo, H a las tres entradas y se miden las tres. Si la función es constante se mide 000 con probabilidad uno; si es balanceada, nunca 000. Un algoritmo clásico determinista necesita 5 consultas; el cuántico, una." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">DEUTSCH-JOZSA CON n = 3: UNA CONSULTA</text>
+<text x="52" y="94" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="58" y1="90" x2="402" y2="90" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="142" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="58" y1="138" x2="402" y2="138" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="190" class="t t-s t-b t-mono" text-anchor="end">q2</text>
+<line x1="58" y1="186" x2="402" y2="186" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="238" class="t t-s t-b t-mono" text-anchor="end">q3 (aux)</text>
+<line x1="58" y1="234" x2="402" y2="234" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="80.0" y="220" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="94.0" y="238.5" class="t t-s t-b" text-anchor="middle">X</text>
+<rect x="144.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="94.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="142.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="190.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="220" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="238.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="208.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="94.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="208.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="142.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="208.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="190.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="208.0" y="220" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="238.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="272.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="286.0" y="94.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="272.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="286.0" y="142.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="272.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="286.0" y="190.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="336.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M342.0 96A8 8 0 0 1 358.0 96" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="350.0" y1="96" x2="357.0" y2="83" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="336.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M342.0 144A8 8 0 0 1 358.0 144" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="350.0" y1="144" x2="357.0" y2="131" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="336.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M342.0 192A8 8 0 0 1 358.0 192" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="350.0" y1="192" x2="357.0" y2="179" style="stroke:var(--ink);stroke-width:1.5" />
+<text x="10" y="262" class="t t-xs t-mono" text-anchor="start">tras las H: Σx |x⟩|−⟩ / √8;  tras el oráculo: Σx (−1)^f(x) |x⟩|−⟩ / √8</text>
+<text x="10" y="280" class="t t-xs t-mono" text-anchor="start">al final, la amplitud de |z⟩ es Σx (−1)^(f(x)+x·z) / 8</text>
+<rect x="480" y="40" width="400" height="200" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="680" y="64" class="t t-s t-b" text-anchor="middle">cómo se lee el resultado</text>
+<text x="680" y="100" class="t t-s" text-anchor="middle" style="fill:var(--accent)">f constante  →  se mide 000</text>
+<text x="680" y="122" class="t t-xs t-m" text-anchor="middle">(los 8 términos suman, amplitud ±1)</text>
+<text x="680" y="160" class="t t-s" text-anchor="middle" style="fill:var(--warm)">f balanceada  →  nunca 000</text>
+<text x="680" y="182" class="t t-xs t-m" text-anchor="middle">(4 términos +1 y 4 términos −1 se cancelan)</text>
+<text x="680" y="220" class="t t-s t-b" text-anchor="middle">clásico: 5 consultas; cuántico: 1</text>
+<text x="10" y="302" class="t t-xs t-m" text-anchor="start">El orden de bits del curso: q0 a la izquierda del ket; Qiskit lo imprime al revés.</text>
+
+</svg></div><figcaption><b>Deutsch-Jozsa con <span class="math">n = 3</span> entradas y un auxiliar.</b> Los estados <span class="math">|\psi_0\rangle</span> a <span class="math">|\psi_3\rangle</span> son los de la demostración: la superposición uniforme, la misma con el signo <span class="math">(-1)^{f(x)}</span> y el resultado final. A la derecha, la regla de lectura: se mide <span class="math">000</span> si <span class="math">f</span> es constante y cualquier otra cadena si es balanceada.</figcaption></figure><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Deutsch-Jozsa: elige la función del oráculo y mira cómo la interferencia deja la respuesta en las tres líneas de entrada</h3></div><p class="hint">Elige un oráculo (o cambia a mano los valores de la tabla de <span class="math">f</span> pulsando cada entrada) y avanza con «Paso» por el circuito de cuatro qubits: <span class="math">X</span> en el auxiliar, <span class="math">H</span> en todos, el oráculo (los estados con <span class="math">f(x) = 1</span> pasan de fase 0°, rojo, a 180°, cian), <span class="math">H</span> en las entradas y la medición con 1000 tiros y semilla 42. Con una función constante se mide siempre <span class="math">000</span>; con una balanceada, nunca. Prueba la «balanceada difícil», con ceros en las primeras cuatro entradas, que obliga al algoritmo clásico a 5 consultas, y la «fuera de la promesa» (3 unos), donde <span class="math">|000\rangle</span> aparece con probabilidad <span class="math">0{,}0625</span> y la respuesta ya no es concluyente.</p><style>
+[id="06-lab-1"] .cq6l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="06-lab-1"] .cq6l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="06-lab-1"] .cq6l1-sc{overflow-x:auto}
+[id="06-lab-1"] .cq6l1-sc svg{display:block;height:auto}
+[id="06-lab-1"] .cq6l1-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="06-lab-1"] .cq6l1-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="06-lab-1"] .cq6l1-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="06-lab-1"] .cq6l1-fila .b i{display:block;height:100%;border-radius:3px}
+[id="06-lab-1"] .cq6l1-fila.cero{opacity:.4}
+[id="06-lab-1"] .cq6l1-fila .n{text-align:right;white-space:nowrap}
+[id="06-lab-1"] .cq6l1-hh .b i{background:var(--good)}
+[id="06-lab-1"] .cq6l1-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="06-lab-1"] .cq6l1-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="06-lab-1"] .cq6l1-pan>div{flex:1 1 290px;min-width:0}
+[id="06-lab-1"] .cq6l1-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="06-lab-1"] .cq6l1-tb th,[id="06-lab-1"] .cq6l1-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="06-lab-1"] .cq6l1-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="06-lab-1"] .cq6l1-tb td.ok{color:var(--good);font-weight:700}
+[id="06-lab-1"] .cq6l1-tb td.mal{color:var(--warm);font-weight:700}
+[id="06-lab-1"] .cq6l1-tb tr.act td{background:var(--accent-soft)}
+[id="06-lab-1"] .cq6l1-ctl select,[id="06-lab-1"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="06-lab-1"] .cq6l1-tab{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+[id="06-lab-1"] .cq6l1-tab button{font:600 .78rem var(--f-mono);padding:5px 4px}
+</style>
+<div class="opciones">
+  <label>Oráculo de partida<select id="cq6l1-pre">
+    <option value="par" selected>Balanceada: paridad x0 ⊕ x1 ⊕ x2</option>
+    <option value="c0">Constante: f(x) = 0</option>
+    <option value="c1">Constante: f(x) = 1</option>
+    <option value="b0">Balanceada: f(x) = x0 (0 en las primeras cuatro entradas y 1 en las últimas cuatro)</option>
+    <option value="mal">Fuera de la promesa: 1 en tres entradas</option></select></label>
+</div>
+<div class="cq6l1-caja"><span class="cq6l1-rot">La tabla de f: pulsa una entrada para cambiar su valor</span><div class="cq6l1-tab" id="cq6l1-tab" role="group" aria-label="Tabla de la función f"></div></div>
+<div class="btns" role="group" aria-label="Avance">
+  <button type="button" class="primary" id="cq6l1-paso">Paso</button>
+  <button type="button" id="cq6l1-todo">Todo el circuito</button>
+  <button type="button" id="cq6l1-rs">Reiniciar</button>
+</div>
+<div class="cq6l1-caja"><span class="cq6l1-rot">El circuito de Deutsch-Jozsa con n = 3 (q0, q1, q2 de entrada; q3 auxiliar)</span><div class="cq6l1-sc" id="cq6l1-c"></div></div>
+<div class="cq6l1-pan">
+  <div class="cq6l1-caja"><span class="cq6l1-rot">Las 16 amplitudes (|x0 x1 x2 y⟩)</span><div class="cq6l1-amps" id="cq6l1-a"></div><div id="cq6l1-w"></div></div>
+  <div class="cq6l1-caja"><span class="cq6l1-rot">1000 mediciones de la entrada (semilla 42)</span><div id="cq6l1-h"><p class="hint">Se miden al final del circuito.</p></div></div>
+</div>
+<div class="readout texto" id="cq6l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">El oráculo U<sub>f</sub> lleva |x⟩|y⟩ a |x⟩|y ⊕ f(x)⟩. Con el auxiliar en |−⟩ solo cambia la fase de |x⟩ por (−1)<sup>f(x)</sup>: mira cómo los estados con f(x) = 1 pasan de rojo (fase 0°) a cian (180°) en el paso 3. Si f es constante, la última capa de H devuelve todo a |000⟩; si es balanceada, la amplitud de |000⟩ se cancela. Un algoritmo clásico determinista consulta x = 000, 001, … hasta ver dos valores distintos, o 5 veces seguidas el mismo.</p></div><div class="prose"><p>Dos precisiones para no exagerar. Primero, la ventaja es exponencial solo frente al algoritmo <b>determinista</b>. Un algoritmo clásico <b>aleatorizado</b> que consulta <span class="math">k</span> entradas al azar y dice «constante» si todas dieron igual se equivoca, en el caso balanceado, con probabilidad menor que <span class="math">2^{1-k}</span>: con 10 consultas el error es menor que 0,2 %, y con 20, menor que dos en un millón. Para cualquier uso razonable, el aleatorizado decide con muy pocas consultas, sin importar <span class="math">n</span>. Segundo, la promesa es artificial. Deutsch-Jozsa es el primer ejemplo de una <b>separación de oráculo</b> (<i>oracle separation</i>) y de la estructura que repite todo el capítulo, más que un algoritmo útil.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre Deutsch-Jozsa en Qiskit con cuatro oráculos distintos</h3></div><p>Vas a escribir <code>deutsch_jozsa.py</code> en la carpeta <code>cuantica</code>, con el entorno virtual del capítulo 4 activo (Qiskit y <code>qiskit-aer</code> ya instalados). El programa arma el circuito de la figura con <span class="math">n = 3</span> y prueba dos funciones constantes y dos balanceadas:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>notepad deutsch_jozsa.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano deutsch_jozsa.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln">N = 3                                   # qubits de entrada; q3 es el auxiliar</span>
+<span class="ln"></span>
+<span class="ln">def circuito(oraculo):</span>
+<span class="ln">    qc = QuantumCircuit(N + 1, N)</span>
+<span class="ln">    qc.x(N)                             # el auxiliar empieza en |1&gt;</span>
+<span class="ln">    qc.h(range(N + 1))                  # Hadamard en todos</span>
+<span class="ln">    oraculo(qc)                         # una sola consulta</span>
+<span class="ln">    qc.h(range(N))                      # Hadamard en la entrada</span>
+<span class="ln">    qc.measure(range(N), range(N))</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln">oraculos = {</span>
+<span class="ln">    "constante, f = 0":            lambda qc: None,</span>
+<span class="ln">    "constante, f = 1":            lambda qc: qc.x(N),</span>
+<span class="ln">    "balanceada, f = x0":          lambda qc: qc.cx(0, N),</span>
+<span class="ln">    "balanceada, f = x0 + x1 + x2": lambda qc: [qc.cx(i, N) for i in range(N)],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln">for nombre, oraculo in oraculos.items():</span>
+<span class="ln">    conteos = sim.run(transpile(circuito(oraculo), sim), shots=1000).result().get_counts()</span>
+<span class="ln">    print(f"{nombre:30s} -&gt; {conteos}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 25 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python deutsch_jozsa.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> los dos oráculos constantes dan <code>{'000': 1000}</code>: las mil veces. Los dos balanceados dan una sola cadena, nunca <code>000</code>: <code>{'001': 1000}</code> para <span class="math">f = x_0</span> y <code>{'111': 1000}</code> para la paridad. Y ahí está el orden de bits del capítulo 4: Qiskit escribe <code>'001'</code> donde el curso escribe <span class="math">|100\rangle</span> (la única entrada con un 1 es <span class="math">q_0</span>, que Qiskit pone a la derecha). Qué cadena sale es irrelevante: lo que importa es que <b>no</b> sea todo ceros. Agrega un oráculo «fuera de la promesa», por ejemplo <code>lambda qc: qc.ccx(0, 1, N)</code> (vale 1 solo en <code>110</code> y <code>111</code>, 2 de 8), y mira que ya no sale una sola cadena.</p></div></section>
+<section><h2>Bernstein-Vazirani: leer una cadena oculta de una vez</h2><div class="prose"><p>Ethan Bernstein y Umesh Vazirani (1993) encontraron una tarea más concreta para el mismo circuito. Hay una cadena oculta <span class="math">s \in \{0,1\}^n</span> y el oráculo calcula <span class="math">f(x) = s \cdot x = s_0 x_0 \oplus \cdots \oplus s_{n-1} x_{n-1}</span>, el producto interno módulo 2 de <span class="math">s</span> con la entrada. Hay que <b>hallar <span class="math">s</span></b>. Clásicamente, cada consulta da <b>un</b> bit y <span class="math">s</span> tiene <span class="math">n</span>, así que hacen falta <span class="math">n</span> consultas: la entrada <span class="math">e_i</span> (todos ceros menos un 1 en la posición <span class="math">i</span>) devuelve <span class="math">s_i</span>. Ningún algoritmo, tampoco uno aleatorizado, baja de unos <span class="math">n</span>.</p><p>El mismo circuito de Deutsch-Jozsa lo resuelve con <b>una</b>. Después del oráculo, el registro de entrada está en <span class="math">\frac{1}{\sqrt{2^n}}\sum_x (-1)^{s \cdot x}|x\rangle</span>, y esa es justo la fórmula de <span class="math">H^{\otimes n}|s\rangle</span>. Aplicar <span class="math">H^{\otimes n}</span> otra vez deshace la primera, porque <span class="math">H^2 = I</span>, y deja <span class="math">|s\rangle</span>. <b>Medir las <span class="math">n</span> entradas da <span class="math">s</span>.</b> (La amplitud <span class="math">\frac{1}{2^n}\sum_x (-1)^{s \cdot x + x \cdot z}</span> del caso general vale 1 si <span class="math">z = s</span> y 0 en otro caso.)</p><p>Con el <span class="math">s = 101</span> del curso, el oráculo <span class="math">x \mapsto s \cdot x</span> se arma con un CNOT desde cada qubit de entrada donde <span class="math">s_i = 1</span> hacia el auxiliar: de <span class="math">q_0</span> y de <span class="math">q_2</span>. Como cada paso es un CNOT y el CNOT con el objetivo en <span class="math">|-\rangle</span> es una <span class="math">Z</span> en el control, el circuito entero cabe en cuatro columnas.</p></div><figure class="fig fig-flujo" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 312" style="min-width:800px" role="img" aria-label="Bernstein-Vazirani con la cadena oculta 101. Se aplica X al auxiliar, H a todos, un CNOT desde q0 y otro desde q2 hacia el auxiliar, que forman el oráculo, H a las entradas y medición. Se mide 101 con probabilidad uno, con una sola consulta; clásicamente hacen falta tres." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">BERNSTEIN-VAZIRANI CON s = 101: EL ORÁCULO SON DOS CNOT</text>
+<text x="52" y="94" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="58" y1="90" x2="466" y2="90" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="474" y="94" class="t t-s t-b t-mono" text-anchor="start">1</text>
+<text x="52" y="142" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="58" y1="138" x2="466" y2="138" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="474" y="142" class="t t-s t-b t-mono" text-anchor="start">0</text>
+<text x="52" y="190" class="t t-s t-b t-mono" text-anchor="end">q2</text>
+<line x1="58" y1="186" x2="466" y2="186" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="474" y="190" class="t t-s t-b t-mono" text-anchor="start">1</text>
+<text x="52" y="238" class="t t-s t-b t-mono" text-anchor="end">q3 (aux)</text>
+<line x1="58" y1="234" x2="466" y2="234" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="80.0" y="220" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="94.0" y="238.5" class="t t-s t-b" text-anchor="middle">X</text>
+<rect x="144.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="94.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="142.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="190.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="220" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="238.5" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="222.0" y1="90" x2="222.0" y2="234" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="222.0" cy="90" r="4.5" style="fill:var(--ink)"/>
+<circle cx="222.0" cy="234" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="211.0" y1="234" x2="233.0" y2="234" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="222.0" y1="223" x2="222.0" y2="245" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="286.0" y1="186" x2="286.0" y2="234" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="286.0" cy="186" r="4.5" style="fill:var(--ink)"/>
+<circle cx="286.0" cy="234" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="275.0" y1="234" x2="297.0" y2="234" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="286.0" y1="223" x2="286.0" y2="245" style="stroke:var(--accent);stroke-width:1.6" />
+<rect x="336.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="350.0" y="94.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="336.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="350.0" y="142.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="336.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="350.0" y="190.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="400.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M406.0 96A8 8 0 0 1 422.0 96" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="414.0" y1="96" x2="421.0" y2="83" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="400.0" y="124" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M406.0 144A8 8 0 0 1 422.0 144" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="414.0" y1="144" x2="421.0" y2="131" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="400.0" y="172" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M406.0 192A8 8 0 0 1 422.0 192" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="414.0" y1="192" x2="421.0" y2="179" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="600" y="100" width="280" height="130" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="740" y="124" class="t t-s t-b" text-anchor="middle">después del oráculo:</text>
+<text x="740" y="148" class="t t-xs t-mono" text-anchor="middle">Σx (−1)^(s·x) |x⟩ / √8 = H^⊗3 |101⟩</text>
+<text x="740" y="178" class="t t-s" text-anchor="middle">la segunda capa de H la deshace:</text>
+<text x="740" y="202" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">se mide 101 (= s) siempre</text>
+<text x="10" y="296" class="t t-xs t-m" text-anchor="start">Una consulta lee 3 bits; un algoritmo clásico necesita 3 consultas.</text>
+
+</svg></div><figcaption><b>Bernstein-Vazirani con <span class="math">s = 101</span>.</b> El oráculo son dos CNOT, de <span class="math">q_0</span> y de <span class="math">q_2</span> al auxiliar. Entre los dos bloques de <span class="math">H</span> ocurre <span class="math">H^{\otimes 3}|101\rangle \to |101\rangle</span>: la cadena aparece escrita en las tres líneas de entrada. Una consulta lee 3 bits; un algoritmo clásico necesita tres.</figcaption></figure><div class="prose"><p>La estructura de los dos algoritmos es <b>Hadamard, oráculo, Hadamard</b>: la primera capa de <span class="math">H</span> reparte la amplitud entre todas las entradas, el oráculo escribe el valor de la función en las <b>fases</b>, y la segunda capa de <span class="math">H</span> convierte las fases en probabilidades de medir. Cuando la propiedad que se busca está en la estructura de las fases (aquí, que las fases son una función lineal módulo 2), una sola consulta alcanza. (En el mismo artículo, Bernstein y Vazirani agregaron una versión recursiva, el muestreo recursivo de Fourier, con una separación superpolinomial entre consultas cuánticas y clásicas aleatorizadas.)</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee una cadena oculta con una sola consulta en Qiskit</h3></div><p>Escribe <code>bernstein_vazirani.py</code> en la misma carpeta. Para cada cadena oculta <span class="math">s</span>, el oráculo son tantos CNOT hacia el auxiliar como unos tenga <span class="math">s</span>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>notepad bernstein_vazirani.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>nano bernstein_vazirani.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln">def bv(s):</span>
+<span class="ln">    n = len(s)</span>
+<span class="ln">    qc = QuantumCircuit(n + 1, n)</span>
+<span class="ln">    qc.x(n)</span>
+<span class="ln">    qc.h(range(n + 1))</span>
+<span class="ln">    for i, bit in enumerate(s):          # el oráculo f(x) = s . x: un CNOT por cada 1 de s</span>
+<span class="ln">        if bit == "1":</span>
+<span class="ln">            qc.cx(i, n)</span>
+<span class="ln">    qc.h(range(n))</span>
+<span class="ln">    qc.measure(range(n), range(n))</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln">sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln">for s in ("101", "110"):</span>
+<span class="ln">    conteos = sim.run(transpile(bv(s), sim), shots=1000).result().get_counts()</span>
+<span class="ln">    clave = next(iter(conteos))</span>
+<span class="ln">    print(f"s = {s}: Qiskit imprime {conteos}; en el orden del curso, {clave[::-1]}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python bernstein_vazirani.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 bernstein_vazirani.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con <span class="math">s = 101</span> Qiskit imprime <code>{'101': 1000}</code>: las mil veces la cadena oculta, con una sola consulta por corrida. Con <span class="math">s = 110</span> imprime <code>{'011': 1000}</code>, que en el orden del curso (dándola vuelta) es <code>110</code>. El primer caso engaña: <code>101</code> se lee igual de los dos lados, y por eso conviene probar siempre una cadena que no sea simétrica. Prueba con una cadena de 6 bits, como <code>"100110"</code>: el circuito sigue usando una sola consulta, y un algoritmo clásico habría necesitado seis.</p></div></section>
+<section><h2>Simon: la primera ventaja exponencial y la semilla de Shor</h2><div class="prose"><p>Daniel Simon (1994) dio el primer problema en el que un computador cuántico necesita <b>exponencialmente menos consultas que cualquier algoritmo clásico, incluso aleatorizado</b>. Se tiene <span class="math">f : \{0,1\}^n \to \{0,1\}^n</span> con la promesa de que existe una cadena oculta <span class="math">s \neq 0</span> tal que</p><div class="math-display">f(x) = f(x') \iff x' = x \quad \text{o} \quad x' = x \oplus s.</div><p>Es decir, <span class="math">f</span> es <b>dos a uno</b> y las dos entradas que comparten salida difieren siempre en la misma cadena <span class="math">s</span>. Hay que hallar <span class="math">s</span>. Clásicamente hay que encontrar <b>una colisión</b> (dos entradas con la misma salida), y con <span class="math">q</span> consultas hay unos <span class="math">q^2/2</span> pares que revisar, cada uno con probabilidad cerca de <span class="math">2^{-n}</span> de chocar: hacen falta del orden de <span class="math">2^{n/2}</span> consultas (es la misma cuenta de la paradoja del cumpleaños). Con <span class="math">n = 3</span> no se nota; con <span class="math">n = 100</span>, sí.</p><p><b>El circuito.</b> Ahora hay un registro de entrada de <span class="math">n</span> qubits y un registro de salida de <span class="math">n</span> qubits. Se aplica <span class="math">H^{\otimes n}</span> a la entrada, el oráculo <span class="math">U_f</span> (que escribe <span class="math">f(x)</span> en el registro de salida) y <span class="math">H^{\otimes n}</span> a la entrada otra vez, y se miden las <span class="math">n</span> líneas de entrada.</p><p><b>Por qué funciona.</b> Después de la primera <span class="math">H^{\otimes n}</span> y del oráculo, el estado es <span class="math">\frac{1}{\sqrt{2^n}}\sum_x |x\rangle|f(x)\rangle</span>. Mide (para razonar; no hace falta hacerlo) el registro de salida: sale un valor <span class="math">f(x_0)</span> y el de entrada colapsa a las dos entradas que lo producen, <span class="math">\frac{1}{\sqrt{2}}\bigl(|x_0\rangle + |x_0 \oplus s\rangle\bigr)</span>. Aplica <span class="math">H^{\otimes n}</span> con la fórmula de antes: la amplitud de <span class="math">|z\rangle</span> es</p><div class="math-display">\frac{1}{\sqrt{2}\,\sqrt{2^n}}\Bigl[(-1)^{x_0 \cdot z} + (-1)^{(x_0 \oplus s) \cdot z}\Bigr] = \frac{(-1)^{x_0 \cdot z}}{\sqrt{2^{n+1}}}\Bigl[1 + (-1)^{s \cdot z}\Bigr].</div><p>El corchete vale 2 si <span class="math">s \cdot z = 0</span> (módulo 2) y 0 si <span class="math">s \cdot z = 1</span>. Por tanto, <b>cada corrida devuelve un <span class="math">z</span> uniformemente al azar entre los <span class="math">2^{n-1}</span> valores con <span class="math">s \cdot z = 0</span></b>, y nunca uno con <span class="math">s \cdot z = 1</span>. (Si no se mide la salida, el resultado de la entrada es el mismo, porque el estado es una mezcla de los dos casos.)</p><p>Cada <span class="math">z</span> medido es una ecuación lineal sobre las incógnitas <span class="math">s_0, \ldots, s_{n-1}</span> en aritmética módulo 2: <span class="math">z_0 s_0 \oplus \cdots \oplus z_{n-1}s_{n-1} = 0</span>. Con <span class="math">n - 1</span> ecuaciones independientes queda una sola solución distinta de cero. Cada nueva corrida da una ecuación independiente de las anteriores con probabilidad de al menos <span class="math">1/2</span>, así que con <span class="math">n - 1 + k</span> corridas la probabilidad de no haber reunido <span class="math">n - 1</span> independientes es a lo sumo <span class="math">2^{-k}</span>. El sistema se resuelve con eliminación de Gauss en <span class="math">\mathbb{Z}_2</span>, un cálculo clásico en tiempo <span class="math">O(n^3)</span>. En total: <b><span class="math">O(n)</span> consultas</b> frente a <span class="math">\Omega(2^{n/2})</span> clásicas.</p><p>Con el ejemplo del curso, <span class="math">n = 3</span> y <span class="math">s = 110</span>: los <span class="math">z</span> con <span class="math">z \cdot s = 0</span> son <span class="math">000</span>, <span class="math">001</span>, <span class="math">110</span> y <span class="math">111</span> (cuatro de los ocho, cada uno con probabilidad <span class="math">1/4</span>). Si en una corrida mides <span class="math">110</span>, la ecuación es <span class="math">s_0 \oplus s_1 = 0</span>, es decir <span class="math">s_0 = s_1</span>; si después sale <span class="math">111</span>, la ecuación <span class="math">s_0 \oplus s_1 \oplus s_2 = 0</span> da <span class="math">s_2 = 0</span>. Quedan <span class="math">s = 110</span> y nada más. El <span class="math">000</span> es trivial (<span class="math">0 = 0</span>); el <span class="math">001</span> da <span class="math">s_2 = 0</span>, que junto con <span class="math">s_0 = s_1</span> también aísla <span class="math">s = 110</span>.</p></div><figure class="fig fig-flujo" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 300" style="min-width:800px" role="img" aria-label="Circuito de Simon con n igual a 3 y cadena oculta 110. H a las tres líneas de entrada, el oráculo de seis qubits, H a las entradas y medición. Los cuatro resultados posibles z con z por s igual a cero son 000, 001, 110 y 111, cada uno con probabilidad un cuarto, y cada uno da una ecuación lineal sobre s." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">SIMON CON n = 3 Y s = 110: CADA CORRIDA DA UNA ECUACIÓN</text>
+<text x="52" y="84" class="t t-s t-b t-mono" text-anchor="end">e0</text>
+<line x1="58" y1="80" x2="338" y2="80" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="120" class="t t-s t-b t-mono" text-anchor="end">e1</text>
+<line x1="58" y1="116" x2="338" y2="116" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="156" class="t t-s t-b t-mono" text-anchor="end">e2</text>
+<line x1="58" y1="152" x2="338" y2="152" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="192" class="t t-s t-b t-mono" text-anchor="end">f0</text>
+<line x1="58" y1="188" x2="338" y2="188" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="228" class="t t-s t-b t-mono" text-anchor="end">f1</text>
+<line x1="58" y1="224" x2="338" y2="224" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="264" class="t t-s t-b t-mono" text-anchor="end">f2</text>
+<line x1="58" y1="260" x2="338" y2="260" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="80.0" y="66" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="94.0" y="84.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="80.0" y="102" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="94.0" y="120.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="80.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="94.0" y="156.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="144.0" y="66" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="84.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="144.0" y="102" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="120.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="144.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="156.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="144.0" y="174" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="192.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="144.0" y="210" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="228.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="144.0" y="246" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="158.0" y="264.5" class="t t-s t-b" text-anchor="middle">Uf</text>
+<rect x="208.0" y="66" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="84.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="208.0" y="102" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="120.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="208.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="222.0" y="156.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="272.0" y="66" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M278.0 86A8 8 0 0 1 294.0 86" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="286.0" y1="86" x2="293.0" y2="73" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="272.0" y="102" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M278.0 122A8 8 0 0 1 294.0 122" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="286.0" y1="122" x2="293.0" y2="109" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="272.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M278.0 158A8 8 0 0 1 294.0 158" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="286.0" y1="158" x2="293.0" y2="145" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="480" y="40" width="400" height="240" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="680" y="64" class="t t-s t-b" text-anchor="middle">z posibles (z·s = 0), 1/4 cada uno</text>
+<text x="540" y="90" class="t t-xs t-b t-m" text-anchor="middle">z medido</text>
+<text x="720" y="90" class="t t-xs t-b t-m" text-anchor="middle">ecuación</text>
+<text x="540" y="118" class="t t-s t-b t-mono" text-anchor="middle">000</text>
+<text x="720" y="118" class="t t-s t-mono" text-anchor="middle">0 = 0 (nada)</text>
+<text x="540" y="146" class="t t-s t-b t-mono" text-anchor="middle">001</text>
+<text x="720" y="146" class="t t-s t-mono" text-anchor="middle">s2 = 0</text>
+<text x="540" y="174" class="t t-s t-b t-mono" text-anchor="middle">110</text>
+<text x="720" y="174" class="t t-s t-mono" text-anchor="middle">s0 ⊕ s1 = 0</text>
+<text x="540" y="202" class="t t-s t-b t-mono" text-anchor="middle">111</text>
+<text x="720" y="202" class="t t-s t-mono" text-anchor="middle">s0 ⊕ s1 ⊕ s2 = 0</text>
+<text x="680" y="244" class="t t-xs t-m" text-anchor="middle">con 2 ecuaciones independientes queda s = 110</text>
+<text x="680" y="264" class="t t-xs t-b" text-anchor="middle">clásico: ~2^(n/2) consultas; cuántico: O(n)</text>
+
+</svg></div><figcaption><b>El circuito de Simon con <span class="math">n = 3</span> y <span class="math">s = 110</span>.</b> <span class="math">H^{\otimes 3}</span> en la entrada, el oráculo de seis qubits, <span class="math">H^{\otimes 3}</span> y medir las tres líneas de entrada. A la derecha, los cuatro resultados posibles (<span class="math">z \cdot s = 0</span>) y las ecuaciones que dan; dos ecuaciones independientes aíslan <span class="math">s</span>.</figcaption></figure><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Simon: corre el circuito varias veces y resuelve tú el sistema de ecuaciones que revela la cadena oculta</h3></div><p class="hint">El oráculo A tiene la cadena oculta <span class="math">s = 110</span> (los demás, otras). Pulsa «Correr el circuito una vez» varias veces: la tabla anota cada <span class="math">z</span> medido y la ecuación <span class="math">z \cdot s = 0</span> que da, y la lista de candidatos para <span class="math">s</span> se encoge a medida que las ecuaciones los eliminan. Cuando quede un solo candidato, elige tu respuesta y compruébala. «1000 corridas» muestra que solo salen cuatro valores de <span class="math">z</span>, unas 250 veces cada uno. «Revelar» muestra la tabla de <span class="math">f</span>, donde cada salida aparece dos veces y las dos entradas difieren en <span class="math">s</span>; el algoritmo cuántico no la lee.</p><style>
+[id="06-lab-2"] .cq6l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="06-lab-2"] .cq6l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="06-lab-2"] .cq6l2-sc{overflow-x:auto}
+[id="06-lab-2"] .cq6l2-sc svg{display:block;height:auto}
+[id="06-lab-2"] .cq6l2-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="06-lab-2"] .cq6l2-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="06-lab-2"] .cq6l2-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="06-lab-2"] .cq6l2-fila .b i{display:block;height:100%;border-radius:3px}
+[id="06-lab-2"] .cq6l2-fila.cero{opacity:.4}
+[id="06-lab-2"] .cq6l2-fila .n{text-align:right;white-space:nowrap}
+[id="06-lab-2"] .cq6l2-hh .b i{background:var(--good)}
+[id="06-lab-2"] .cq6l2-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="06-lab-2"] .cq6l2-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="06-lab-2"] .cq6l2-pan>div{flex:1 1 290px;min-width:0}
+[id="06-lab-2"] .cq6l2-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="06-lab-2"] .cq6l2-tb th,[id="06-lab-2"] .cq6l2-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="06-lab-2"] .cq6l2-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="06-lab-2"] .cq6l2-tb td.ok{color:var(--good);font-weight:700}
+[id="06-lab-2"] .cq6l2-tb td.mal{color:var(--warm);font-weight:700}
+[id="06-lab-2"] .cq6l2-tb tr.act td{background:var(--accent-soft)}
+[id="06-lab-2"] .cq6l2-ctl select,[id="06-lab-2"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="06-lab-2"] .cq6l2-lista{font:500 .8rem var(--f-mono);margin:0}
+</style>
+<div class="opciones">
+  <label>Oráculo (la cadena oculta s está dentro)<select id="cq6l2-or">
+    <option value="0" selected>Oráculo A</option><option value="1">Oráculo B</option><option value="2">Oráculo C</option><option value="3">Oráculo D</option>
+    <option value="4">Oráculo E</option><option value="5">Oráculo F</option><option value="6">Oráculo G</option></select></label>
+  <label>Tu respuesta: s =<select id="cq6l2-resp"><option>001</option><option>010</option><option>011</option><option>100</option><option>101</option><option selected>110</option><option>111</option></select></label>
+</div>
+<div class="btns" role="group" aria-label="Simon">
+  <button type="button" class="primary" id="cq6l2-una">Correr el circuito una vez</button>
+  <button type="button" id="cq6l2-mil">1000 corridas</button>
+  <button type="button" id="cq6l2-chk">Comprobar mi respuesta</button>
+  <button type="button" id="cq6l2-rev" aria-pressed="false">Revelar la tabla de f y s</button>
+  <button type="button" id="cq6l2-rs">Reiniciar</button>
+</div>
+<div class="cq6l2-caja"><span class="cq6l2-rot">El circuito de Simon con n = 3 (q0–q2 de entrada, q3–q5 de salida de f)</span><div class="cq6l2-sc" id="cq6l2-c"></div></div>
+<div class="cq6l2-pan">
+  <div class="cq6l2-caja"><span class="cq6l2-rot">Lo que midió cada corrida y la ecuación que da</span><div class="cq6l2-sc"><table class="cq6l2-tb" id="cq6l2-tb"></table></div></div>
+  <div class="cq6l2-caja"><span class="cq6l2-rot">Candidatos que quedan para s</span><div class="cq6l2-sc"><table class="cq6l2-tb" id="cq6l2-cand"></table></div></div>
+</div>
+<div class="cq6l2-pan">
+  <div class="cq6l2-caja"><span class="cq6l2-rot">1000 corridas (semilla 42): los z que salen</span><div id="cq6l2-h"><p class="hint">Pulsa «1000 corridas».</p></div></div>
+  <div class="cq6l2-caja"><span class="cq6l2-rot">La tabla de f (solo para mirar)</span><div class="cq6l2-sc" id="cq6l2-f"><p class="hint">Oculta. El algoritmo cuántico no la lee: solo consulta el oráculo.</p></div></div>
+</div>
+<div class="readout texto" id="cq6l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada corrida mide tres bits z = z0 z1 z2 que cumplen z · s = z0 s0 ⊕ z1 s1 ⊕ z2 s2 = 0 (módulo 2). Cada z de ese tipo sale con la misma probabilidad (1/4 con n = 3). Cada corrida da una ecuación lineal sobre las incógnitas s0, s1, s2; con n − 1 = 2 ecuaciones independientes solo queda un s distinto de cero. Elige al azar un oráculo: la lista de candidatos se encoge sola, pero tú decides cuándo responder.</p></div><div class="prose"><p>Simon fue la <b>semilla de Shor</b>. Peter Shor vio que el problema de Simon es un caso particular de hallar el <b>período</b> de una función: aquí <span class="math">f(x \oplus s) = f(x)</span> en el grupo <span class="math">\mathbb{Z}_2^n</span>. Cambiando el grupo de <span class="math">\mathbb{Z}_2^n</span> a los enteros módulo <span class="math">N</span> y la capa de <span class="math">H</span> por la transformada cuántica de Fourier (<a href="08-fourier-y-estimacion-de-fase.html">capítulo 8</a>), el mismo molde encuentra el período de <span class="math">a^x \bmod N</span>, y de ahí los factores de <span class="math">N</span> (<a href="09-shor.html">capítulo 9</a>). El artículo de Shor de 1994 cita explícitamente a Simon.</p></div></section>
+<section><h2>BQP y su relación con P, NP y PSPACE</h2><div class="prose"><p>Hasta aquí se contaron consultas. Para hablar de problemas reales hace falta la clase de complejidad que dice <b>qué se resuelve con un computador cuántico en tiempo razonable</b>. La clase <b>BQP</b> (<i>Bounded-error Quantum Polynomial time</i>, tiempo polinomial cuántico con error acotado) son los problemas de decisión que un circuito cuántico de tamaño polinomial (generado por un algoritmo clásico eficiente) resuelve acertando con probabilidad al menos <span class="math">2/3</span> en cada entrada. El <span class="math">2/3</span> no importa: repitiendo y tomando mayoría, cualquier constante mayor que <span class="math">1/2</span> se lleva a un error tan chico como se quiera. Es el equivalente cuántico de <b>BPP</b> (<i>Bounded-error Probabilistic Polynomial time</i>, la clase de los problemas que resuelve en tiempo polinomial un computador clásico con aleatoriedad, con el mismo error). Entre BPP y la memoria polinomial hay otra clase, <b>PP</b> (<i>Probabilistic Polynomial time</i>): los problemas donde basta acertar con probabilidad mayor que <span class="math">1/2</span>, aunque el margen sea diminuto. La complejidad clásica está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html" target="_blank" rel="noopener">Teoría de la computación</a>: allá están <b>P</b> (<i>polynomial time</i>) y <b>NP</b> (<i>nondeterministic polynomial time</i>), y <b>PSPACE</b> (<i>polynomial space</i>), la clase que se resuelve con memoria polinomial (<a href="https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html" target="_blank" rel="noopener">capítulo 13</a>).</p><p>Lo que se sabe cabe en una cadena de contenciones:</p><div class="math-display">\mathsf{P} \subseteq \mathsf{BPP} \subseteq \mathsf{BQP} \subseteq \mathsf{PP} \subseteq \mathsf{PSPACE}.</div><ul><li><b><span class="math">\mathsf{BPP} \subseteq \mathsf{BQP}</span></b>: un computador cuántico puede hacer lo que hace uno clásico con monedas (una <span class="math">H</span> y medir es una moneda justa).</li><li><b><span class="math">\mathsf{BQP} \subseteq \mathsf{PSPACE}</span></b>: se simula un circuito sin guardar el vector de estado completo. La amplitud de un resultado es la suma sobre todos los «caminos» (secuencias de estados base entre compuerta y compuerta) del producto de las entradas de las matrices, <b>la suma de caminos de Feynman</b>. Hay <span class="math">2^{\text{poly}}</span> caminos, pero se pueden recorrer de a uno, reutilizando la memoria, y cada uno cuesta un espacio polinomial. Cuesta tiempo exponencial, pero poca memoria. (La inclusión en <span class="math">\mathsf{PP}</span> es de Adleman, DeMarrais y Huang, 1997.)</li><li><b>Qué está dentro y no se sabe si está en P:</b> el problema de factorizar un entero, y el del logaritmo discreto, están en <span class="math">\mathsf{BQP}</span> por Shor (<a href="09-shor.html">capítulo 9</a>), pero no se sabe si están en <span class="math">\mathsf{P}</span>.</li><li><b>Qué no se sabe:</b> si <span class="math">\mathsf{BQP}</span> contiene a <span class="math">\mathsf{NP}</span>. Casi seguro que no: no hay indicio de que un computador cuántico resuelva problemas <b>NP-completos</b> (como el viajante, SAT (<i>Boolean satisfiability</i>, satisfacibilidad booleana) o la mochila, <a href="https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html" target="_blank" rel="noopener">capítulo 12 de Teoría de la computación</a>) en tiempo polinomial. Lo mejor que se prueba en el modelo de consulta es la aceleración cuadrática de Grover, que es óptima (Bennett, Bernstein, Brassard y Vazirani, 1997; <a href="07-grover.html">capítulo 7</a>).</li></ul></div><figure class="fig fig-esquema" id="06-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 392" style="min-width:800px" role="img" aria-label="Dónde queda BQP. Cajas anidadas: P dentro de BPP dentro de BQP dentro de PP dentro de PSPACE. La factorización entera está en BQP por el algoritmo de Shor y no se sabe si está en P. NP está dentro de PSPACE y su relación con BQP es desconocida; se cree que BQP no lo contiene." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c06f6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c06f6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c06f6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c06f6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">DÓNDE QUEDA BQP</text>
+<rect x="20" y="44" width="860" height="310" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.2"/>
+<text x="30" y="60" class="t t-s t-b" text-anchor="start">PSPACE</text>
+<rect x="70" y="84" width="760" height="250" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.2"/>
+<text x="80" y="100" class="t t-s t-b" text-anchor="start">PP</text>
+<rect x="120" y="124" width="660" height="200" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.2"/>
+<text x="130" y="140" class="t t-s t-b" text-anchor="start">BQP</text>
+<rect x="170" y="164" width="440" height="130" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.2"/>
+<text x="180" y="180" class="t t-s t-b" text-anchor="start">BPP</text>
+<rect x="220" y="204" width="300" height="70" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.2"/>
+<text x="230" y="220" class="t t-s t-b" text-anchor="start">P</text>
+<text x="370" y="246" class="t t-xs t-m" text-anchor="middle">tiempo polinomial clásico</text>
+<rect x="630" y="200" width="140" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="700" y="224" class="t t-xs t-b" text-anchor="middle">factorización</text>
+<rect x="735" y="250" width="90" height="34" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;stroke-dasharray:6 4"/>
+<text x="780" y="272" class="t t-s t-b" text-anchor="middle">NP ?</text>
+<text x="450" y="372" class="t t-xs t-m" text-anchor="middle">NP está dentro de PSPACE; si BQP lo contiene es desconocido (se cree que no).</text>
+
+</svg></div><figcaption><b>Dónde queda BQP.</b> Cajas anidadas: <span class="math">\mathsf{P} \subseteq \mathsf{BPP} \subseteq \mathsf{BQP} \subseteq \mathsf{PP} \subseteq \mathsf{PSPACE}</span>. La factorización entera (Shor) está en BQP y no se sabe si está en P. <span class="math">\mathsf{NP}</span> está dentro de <span class="math">\mathsf{PSPACE}</span>, pero su relación con <span class="math">\mathsf{BQP}</span> es desconocida (línea punteada) y se cree que no la contiene.</figcaption></figure><div class="prose"><p>Y la parte de este capítulo que se resume mejor: <b>todos los algoritmos de arriba son separaciones con oráculo</b>. Con un oráculo adecuado, <span class="math">\mathsf{BQP} \neq \mathsf{BPP}</span> (Bernstein y Vazirani 1993; Simon 1994), y Raz y Tal (2018) probaron que existe un oráculo con el que <span class="math">\mathsf{BQP}</span> no cabe siquiera en la jerarquía polinomial. Pero sin oráculos, demostrar <span class="math">\mathsf{BQP} \neq \mathsf{BPP}</span> <b>probaría <span class="math">\mathsf{P} \neq \mathsf{PSPACE}</span></b>, que es un problema abierto desde hace medio siglo. Por eso la afirmación honesta es «hay muy buenas razones para creer que un computador cuántico resuelve eficientemente problemas que uno clásico no», y no «está demostrado».</p></div><div class="ml"><b>En la práctica</b><p>Los algoritmos de oráculo casi nunca se usan para resolver un problema del negocio: se usan como <b>pruebas del hardware y del software</b>. Son circuitos pequeños, con una respuesta conocida (la cadena oculta de Bernstein-Vazirani, el <span class="math">000</span> de Deutsch-Jozsa), así que sirven para verificar que un dispositivo ejecuta compuertas y mediciones como se espera, para comparar chips y compiladores, y para enseñar. Las suites de pruebas de rendimiento de aplicaciones cuánticas incluyen Deutsch-Jozsa y Bernstein-Vazirani por eso. Lo que sí se lleva al trabajo es el <b>patrón</b>: preparar una superposición, escribir información en las fases con un oráculo y deshacer la superposición para que la información se vuelva medible es el molde de Grover, de la estimación de fase y de Shor.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un oráculo que escribe en el qubit auxiliar <span class="math">|-\rangle</span> no escribe un bit: escribe un <b>signo</b> en la amplitud de cada entrada, y la capa final de <span class="math">H</span> convierte los signos en probabilidades. Así, una propiedad <b>global</b> de la función (si es constante o balanceada, cuál es la cadena oculta, cuál es su período) queda en una amplitud que se mide con una sola consulta, cuando clásicamente haría falta mirar muchas entradas. Es una ventaja en el modelo de consulta, con oráculos, y todo lo que se pruebe sin oráculo choca con preguntas abiertas de complejidad. <b>Hadamard, oráculo, Hadamard: la estructura que convierte una propiedad global en una amplitud medible.</b> El <a href="07-grover.html">capítulo 7</a> usa el mismo oráculo de fase para buscar sin ninguna promesa.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuántas consultas necesita en el peor caso un algoritmo clásico determinista para Deutsch-Jozsa con <span class="math">n = 3</span>, y cuántas el cuántico?</summary><p><span class="math">2^{n-1} + 1 = 5</span> el clásico; una el cuántico.</p></details><details><summary>¿Qué le hace el oráculo <span class="math">U_f</span> a <span class="math">|x\rangle|-\rangle</span>?</summary><p>Lo deja igual salvo por un signo: <span class="math">(-1)^{f(x)}|x\rangle|-\rangle</span>. El qubit de salida no cambia y la fase «retrocede» al registro de entrada.</p></details><details><summary>En Deutsch-Jozsa con <span class="math">f(x) = x_0 \oplus x_1 \oplus x_2</span>, ¿qué se mide y por qué?</summary><p>Se mide <span class="math">111</span>. Es una función de la forma <span class="math">s \cdot x</span> con <span class="math">s = 111</span>, así que la amplitud <span class="math">\frac{1}{8}\sum_x (-1)^{s \cdot x + x \cdot z}</span> vale 1 solo para <span class="math">z = s</span>. Como no es <span class="math">000</span>, es balanceada.</p></details><details><summary>En Bernstein-Vazirani con <span class="math">s = 101</span>, ¿qué CNOT forman el oráculo y qué se mide?</summary><p>Un CNOT de <span class="math">q_0</span> al auxiliar y otro de <span class="math">q_2</span> al auxiliar; se mide <span class="math">101</span>.</p></details><details><summary>En Simon con <span class="math">n = 3</span> y <span class="math">s = 110</span>, si las corridas dan <span class="math">z = 110</span> y <span class="math">z = 111</span>, ¿qué ecuaciones aparecen y cuál es <span class="math">s</span>?</summary><p><span class="math">s_0 \oplus s_1 = 0</span> y <span class="math">s_0 \oplus s_1 \oplus s_2 = 0</span>; de ellas <span class="math">s_0 = s_1</span> y <span class="math">s_2 = 0</span>, y como <span class="math">s \ne 0</span>, <span class="math">s = 110</span>.</p></details><details><summary>¿Por qué Deutsch-Jozsa no es una ventaja exponencial frente a un algoritmo clásico aleatorizado?</summary><p>Porque con <span class="math">k</span> consultas al azar un clásico se equivoca con probabilidad menor que <span class="math">2^{1-k}</span>: unas pocas consultas bastan, sin importar <span class="math">n</span>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué experimentos han corrido el algoritmo de Simon en hardware cuántico real y qué tamaño de problema lograron?<small>Pista: busca «Simon's algorithm experimental demonstration quantum hardware».</small></li><li>¿Qué es el muestreo recursivo de Fourier y por qué da una separación superpolinomial entre consultas cuánticas y clásicas?<small>Pista: busca «recursive Fourier sampling Bernstein Vazirani».</small></li><li>¿Qué es el problema de la colisión y qué ventaja da el algoritmo cuántico de Brassard, Høyer y Tapp frente a la paradoja del cumpleaños?<small>Pista: busca «Brassard Hoyer Tapp quantum collision finding cube root».</small></li><li>¿Qué métodos se usan para demostrar cotas inferiores de consultas cuánticas (el método polinomial y el método del adversario)?<small>Pista: busca «quantum query complexity lower bound polynomial method adversary method».</small></li><li>¿Qué es el problema de forrelación y por qué separa BQP de la jerarquía polinomial (PH, <i>polynomial hierarchy</i>)?<small>Pista: busca «forrelation problem Aaronson Ambainis BQP PH oracle separation».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/9708016" target="_blank" rel="noopener">Cleve, Ekert, Macchiavello y Mosca: Quantum Algorithms Revisited (1998) <small>la versión moderna de Deutsch-Jozsa y Bernstein-Vazirani con el retroceso de fase, en inglés</small></a><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms" target="_blank" rel="noopener">IBM Quantum Learning: Fundamentals of quantum algorithms <small>un curso gratuito con los algoritmos de consulta, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9701001" target="_blank" rel="noopener">Bennett, Bernstein, Brassard y Vazirani: Strengths and Weaknesses of Quantum Computing <small>por qué un computador cuántico no resuelve problemas NP en tiempo polinomial con una caja negra, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">Shor: Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms (1994) <small>el algoritmo que heredó la estructura de Simon, en inglés</small></a><a class="vid" href="https://complexityzoo.net/Complexity_Zoo:B" target="_blank" rel="noopener">Complexity Zoo: BQP <small>la definición de BQP y sus relaciones con otras clases, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="06-lab-1"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq6l1-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const sel = id => $("#cq6l1-" + id);
+const PRE = { par: [0, 1, 1, 0, 1, 0, 0, 1], c0: [0, 0, 0, 0, 0, 0, 0, 0], c1: [1, 1, 1, 1, 1, 1, 1, 1], b0: [0, 0, 0, 0, 1, 1, 1, 1], mal: [1, 1, 1, 0, 0, 0, 0, 0] };
+let f = PRE.par.slice(), etapa = 0, s, cuenta = null;
+const NOMBRES = ["Estado inicial |0000⟩", "X en q3: el auxiliar pasa a |1⟩", "H en las cuatro líneas: todas las entradas a la vez, el auxiliar en |−⟩", "El oráculo U_f (una sola consulta): fase (−1)^f(x)", "H en las tres líneas de entrada: la interferencia", "Medir las tres líneas de entrada"];
+const COLS = [[{ g: "X", q: 3 }], [{ g: "H", q: 0 }, { g: "H", q: 1 }, { g: "H", q: 2 }, { g: "H", q: 3 }], [{ g: "B", qs: [0, 1, 2, 3], txt: "Uf" }], [{ g: "H", q: 0 }, { g: "H", q: 1 }, { g: "H", q: 2 }], [{ g: "M", q: 0 }, { g: "M", q: 1 }, { g: "M", q: 2 }]];
+function oraculo(st) {
+  for (let i = 0; i < 16; i += 2) if (f[i >> 1]) {
+    [st.re[i], st.re[i + 1]] = [st.re[i + 1], st.re[i]];
+    [st.im[i], st.im[i + 1]] = [st.im[i + 1], st.im[i]];
+  }
+}
+function aplica(k, st) {
+  if (k === 1) Q.aplicar(st, Q.G.X, 3);
+  else if (k === 2) [0, 1, 2, 3].forEach(q => Q.aplicar(st, Q.G.H, q));
+  else if (k === 3) oraculo(st);
+  else if (k === 4) [0, 1, 2].forEach(q => Q.aplicar(st, Q.G.H, q));
+}
+function estadoEn(k) { const st = Q.estado(4); for (let j = 1; j <= Math.min(k, 4); j++) aplica(j, st); return st; }
+function consultasClasicas() {
+  for (let x = 1; x < 8; x++) if (f[x] !== f[0]) return x + 1;
+  return 5;
+}
+function dibuja() {
+  const unos = f.reduce((a, b) => a + b, 0);
+  const clase = unos === 0 || unos === 8 ? "constante" : unos === 4 ? "balanceada" : "ninguna de las dos (fuera de la promesa)";
+  sel("tab").innerHTML = f.map((v, x) => `<button type="button" data-x="${x}" aria-pressed="${v ? "true" : "false"}" aria-label="f de ${x.toString(2).padStart(3, "0")} vale ${v}">${x.toString(2).padStart(3, "0")}: ${v}</button>`).join("");
+  s = estadoEn(etapa);
+  sel("c").innerHTML = circ(4, COLS, etapa >= 1 ? etapa - 1 : -1, "Circuito de Deutsch-Jozsa: X, H, oráculo, H y medición", ["q0", "q1", "q2", "q3"]);
+  sel("a").innerHTML = filasAmp(s, etapa === 0); sel("w").innerHTML = rueda();
+  const sum = f.reduce((a, v) => a + (v ? -1 : 1), 0), p0 = (sum / 8) ** 2;
+  let t = "<span>f es <b>" + clase + "</b> (" + unos + " unos de 8). Paso " + etapa + " de 5: " + NOMBRES[etapa] + ". ";
+  if (etapa === 5) {
+    const ent = Q.muestrear(s, 1000, Q.azar(42)), cu = new Array(8).fill(0);
+    ent.forEach((c, i) => { cu[i >> 1] += c; });
+    sel("h").innerHTML = histo(cu, 3, 1000);
+    t += "Con una consulta, |000⟩ aparece " + fmtN(cu[0]) + " de 1000 veces (probabilidad teórica " + fmt(p0) + ")" + (unos === 0 || unos === 8 ? ": siempre 000, f es constante." : unos === 4 ? ": nunca 000, f es balanceada." : ": la respuesta no es concluyente porque f rompe la promesa.");
+  } else sel("h").innerHTML = "<p class=\"hint\">Se miden al final del circuito.</p>";
+  t += " Un algoritmo clásico necesitaría " + consultasClasicas() + " consulta" + (consultasClasicas() > 1 ? "s" : "") + " para esta f (el peor caso es 5), el cuántico una.</span>";
+  sel("out").innerHTML = t;
+}
+sel("pre").addEventListener("change", () => { f = PRE[sel("pre").value].slice(); etapa = 0; dibuja(); });
+sel("tab").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const x = +b.dataset.x; f[x] ^= 1; etapa = Math.min(etapa, 2); dibuja(); });
+sel("paso").addEventListener("click", () => { etapa = etapa >= 5 ? 0 : etapa + 1; dibuja(); });
+sel("todo").addEventListener("click", () => { etapa = 5; dibuja(); });
+sel("rs").addEventListener("click", () => { etapa = 0; dibuja(); });
+dibuja();
+})();
+</script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="06-lab-2"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq6l2-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const sel = id => $("#cq6l2-" + id);
+const SS = [6, 3, 5, 7, 1, 2, 4]; // A: 110, B: 011, C: 101, D: 111, E: 001, F: 010, G: 100
+const b3 = v => v.toString(2).padStart(3, "0");
+const par = v => { let c = 0; while (v) { c ^= v & 1; v >>= 1; } return c; };
+let rnd = Q.azar(42), ys = [], revelado = false, dist = null;
+const sec = () => SS[+sel("or").value];
+const fx = (x, s) => Math.min(x, x ^ s);
+function distribucion(s) {
+  const st = Q.estado(6);
+  [0, 1, 2].forEach(q => Q.aplicar(st, Q.G.H, q));
+  const re = new Float64Array(64), im = new Float64Array(64); // oráculo: |x⟩|z⟩ → |x⟩|z ⊕ f(x)⟩
+  for (let i = 0; i < 64; i++) { const x = i >> 3, z = i & 7, j = (x << 3) | (z ^ fx(x, s)); re[j] = st.re[i]; im[j] = st.im[i]; }
+  st.re.set(re); st.im.set(im);
+  [0, 1, 2].forEach(q => Q.aplicar(st, Q.G.H, q));
+  const p = Q.probs(st), py = new Array(8).fill(0);
+  p.forEach((v, i) => { py[i >> 3] += v; });
+  return py;
+}
+function saca(r, py) { let u = r(), i = 0; while (i < 7 && u >= py[i]) { u -= py[i]; i++; } return i; }
+function reinicia() { rnd = Q.azar(42); ys = []; dist = distribucion(sec()); sel("h").innerHTML = "<p class=\"hint\">Pulsa «1000 corridas».</p>"; }
+function dibuja(msg) {
+  sel("c").innerHTML = circ(6, [[{ g: "H", q: 0 }, { g: "H", q: 1 }, { g: "H", q: 2 }], [{ g: "B", qs: [0, 1, 2, 3, 4, 5], txt: "Uf" }], [{ g: "H", q: 0 }, { g: "H", q: 1 }, { g: "H", q: 2 }], [{ g: "M", q: 0 }, { g: "M", q: 1 }, { g: "M", q: 2 }]], undefined, "Circuito de Simon: Hadamard, oráculo de seis qubits, Hadamard y medición de las tres entradas", ["q0", "q1", "q2", "q3", "q4", "q5"]);
+  const eq = z => z === 0 ? "0 = 0 (trivial)" : [0, 1, 2].filter(k => (z >> (2 - k)) & 1).map(k => "s" + k).join(" ⊕ ") + " = 0";
+  sel("tb").innerHTML = "<tr><th>#</th><th>z</th><th>ecuación z · s = 0</th></tr>" + (ys.length ? ys.map((y, i) => `<tr><td>${i + 1}</td><td>${b3(y)}</td><td style="text-align:left">${eq(y)}</td></tr>`).join("") : "<tr><td colspan=\"3\">Todavía no corriste el circuito.</td></tr>");
+  const cand = [1, 2, 3, 4, 5, 6, 7].map(c => ({ c, ok: ys.every(y => par(y & c) === 0) }));
+  sel("cand").innerHTML = "<tr><th>s</th><th>cumple todas las ecuaciones</th></tr>" + cand.map(k => `<tr${revelado && k.c === sec() ? ' class="act"' : ""}><td>${b3(k.c)}</td><td class="${k.ok ? "ok" : "mal"}">${k.ok ? "sí" : "no"}</td></tr>`).join("");
+  const vivos = cand.filter(k => k.ok);
+  sel("rev").setAttribute("aria-pressed", revelado ? "true" : "false");
+  if (revelado) {
+    const s = sec();
+    sel("f").innerHTML = `<table class="${PF}tb"><tr><th>x</th><th>f(x)</th><th>x ⊕ s</th></tr>${Array.from({ length: 8 }, (_, x) => `<tr><td>${b3(x)}</td><td>${b3(fx(x, s))}</td><td>${b3(x ^ s)}</td></tr>`).join("")}</table><p class="hint" style="margin:6px 0 0">Oráculo con s = ${b3(s)}: f(x) = f(x ⊕ s), cada valor aparece dos veces.</p>`;
+  } else sel("f").innerHTML = "<p class=\"hint\">Oculta. El algoritmo cuántico no la lee: solo consulta el oráculo.</p>";
+  let t = "<span>" + (msg ? msg + " " : "") + "Corridas: " + ys.length + ". Candidatos que quedan: " + (vivos.length === 1 ? "solo " + b3(vivos[0].c) + "." : vivos.map(k => b3(k.c)).join(", ") + ".") +
+    (vivos.length === 1 ? " Ya hay información suficiente: confirma con «Comprobar mi respuesta»." : " Hacen falta más ecuaciones independientes (con n = 3 bastan dos).") + "</span>";
+  sel("out").innerHTML = t;
+}
+sel("or").addEventListener("change", () => { reinicia(); dibuja(); });
+sel("una").addEventListener("click", () => { ys.push(saca(rnd, dist)); dibuja(); });
+sel("mil").addEventListener("click", () => {
+  const r = Q.azar(42), cu = new Array(8).fill(0);
+  for (let i = 0; i < 1000; i++) cu[saca(r, dist)]++;
+  sel("h").innerHTML = histo(cu, 3, 1000) + "<p class=\"hint\" style=\"margin:6px 0 0\">Solo salen z con z · s = 0 (cuatro valores, unos 250 cada uno).</p>";
+  dibuja();
+});
+sel("chk").addEventListener("click", () => {
+  const r = sel("resp").value, s = sec();
+  dibuja(parseInt(r, 2) === s ? "Correcto: s = " + b3(s) + " (comprueba con la tabla de f: f(x) = f(x ⊕ s))." : "No es esa cadena: s = " + r + " no cumple todas las ecuaciones o no es la del oráculo; sigue corriendo el circuito.");
+});
+sel("rev").addEventListener("click", () => { revelado = !revelado; dibuja(); });
+sel("rs").addEventListener("click", () => { revelado = false; reinicia(); dibuja(); });
+reinicia(); dibuja();
+})();
+</script>
+</body>
+</html>

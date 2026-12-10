@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Por qué cuántica · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="por-que-cuantica">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 12</span><h1>Por qué computación cuántica: de probabilidades a amplitudes</h1><p class="lede">Un computador cuántico no prueba todas las respuestas a la vez: guarda un vector de números complejos que se pueden sumar y restar, y programa el cálculo para que las respuestas malas se cancelen. Este capítulo parte del bit, pasa al bit al azar y llega al qubit para mostrar qué cambia exactamente, lo comprueba con un interferómetro que se puede armar y desarmar en pantalla, cuenta de dónde viene la idea y qué no es, y presenta el simulador que recorre todo el curso.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: este capítulo estrena el simulador con dos piezas, un interferómetro de Mach-Zehnder que se arma y desarma en pantalla y una moneda clásica puesta junto a una moneda cuántica.</i></p></div></section>
+<section><h2>El bit determinista y el bit probabilístico como vector de probabilidades</h2><div class="prose"><p>Se repite mucho que un computador cuántico «prueba todas las respuestas a la vez». No es así, y por eso este capítulo empieza por lo que sí se sabe: cómo se describe un bit. Un <b>bit</b> (<i>bit</i>) vale 0 o 1. Con un nombre mínimo para no repetir: escribimos <span class="math">|0\rangle</span> para el vector <span class="math">\begin{pmatrix}1\\0\end{pmatrix}</span> y <span class="math">|1\rangle</span> para <span class="math">\begin{pmatrix}0\\1\end{pmatrix}</span>. Se leen «ket cero» y «ket uno»; el <a href="02-qubit-y-medicion.html">capítulo 2</a> explica esta notación. Por ahora son solo nombres de dos columnas. Un bit determinista es siempre una de las dos.</p><p>Un <b>bit probabilístico</b> (<i>probabilistic bit</i>) es un bit del que solo se conocen los pesos: vale 0 con probabilidad <span class="math">p_0</span> y 1 con probabilidad <span class="math">p_1</span>. Se guarda como el <b>vector de probabilidades</b> (<i>probability vector</i>)</p><div class="math-display">p = \begin{pmatrix}p_0\\p_1\end{pmatrix}, \qquad p_0 \ge 0,\quad p_1 \ge 0,\quad p_0 + p_1 = 1.</div><p>Una moneda justa es <span class="math">(1/2,\,1/2)</span>; una moneda trucada, <span class="math">(0{,}25,\,0{,}75)</span>. Los bits deterministas son los dos casos extremos, <span class="math">(1, 0)</span> y <span class="math">(0, 1)</span>. Con <span class="math">n</span> bits al azar el vector tiene <span class="math">2^n</span> entradas, una por cada cadena posible de ceros y unos, y también suman 1.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una moneda tapada con un vaso. Mientras no levantas el vaso, la moneda ya es cara o cruz: lo único que no sabes eres tú. El vector de probabilidades es una nota sobre tu ignorancia, y cambia al levantar el vaso (de <span class="math">(1/2, 1/2)</span> pasa a <span class="math">(1, 0)</span>) porque tú aprendiste algo, no porque la moneda haya cambiado.</p></div><div class="prose"><p>Esa última observación es la diferencia de fondo con lo que viene. En el bit probabilístico el vector describe lo que sabes; el valor real ya existe aunque lo ignores. Fíjate también en que describir <span class="math">n</span> bits al azar ya exige <span class="math">2^n</span> números, así que que «el estado crezca exponencialmente» no es lo que distingue a lo cuántico: la distribución de <span class="math">n</span> monedas también lo hace (las distribuciones de probabilidad están en <a href="https://aaramirez.github.io/matematicas-discretas/14-probabilidad-discreta.html" target="_blank" rel="noopener">Matemáticas discretas</a>). Lo que distingue a lo cuántico es qué se puede hacer con esos números.</p></div><figure class="fig fig-comparacion" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:700px" role="img" aria-label="Tres clases de bit comparadas. Un bit determinista es el vector (1, 0): vale 0 o 1 y se conoce. Un bit probabilístico es un vector de probabilidades no negativas que suman 1, por ejemplo (0,25; 0,75), y evoluciona con matrices estocásticas. Un qubit es un vector de dos amplitudes complejas, por ejemplo (1/raíz de 2; i/raíz de 2), con la suma de los módulos al cuadrado igual a 1, y evoluciona con matrices unitarias. Las probabilidades solo se suman; las amplitudes también se restan." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m01-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m01-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m01-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m01-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">DEL BIT AL QUBIT: QUÉ GUARDA CADA UNO Y CÓMO CAMBIA</text>
+<rect x="20" y="40" width="260" height="340" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="20" y="40" width="260" height="46" rx="10" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="150" y="62" class="t t-b" text-anchor="middle">Bit determinista</text>
+<text x="150" y="78" class="t t-s t-m" text-anchor="middle">el valor se conoce</text>
+<rect x="320" y="40" width="260" height="340" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="320" y="40" width="260" height="46" rx="10" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="450" y="62" class="t t-b" text-anchor="middle">Bit probabilístico</text>
+<text x="450" y="78" class="t t-s t-m" text-anchor="middle">un valor al azar con pesos</text>
+<rect x="620" y="40" width="260" height="340" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="620" y="40" width="260" height="46" rx="10" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="750" y="62" class="t t-b" text-anchor="middle">Qubit</text>
+<text x="750" y="78" class="t t-s t-m" text-anchor="middle">un vector de amplitudes</text>
+<path d="M123 108L115 108L115 164L123 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M177 108L185 108L185 164L177 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="150" y="128.2" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="150" y="152.8" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="150" y="190" class="t t-s t-m" text-anchor="middle">estado |0⟩ o |1⟩</text>
+<path d="M416 108L408 108L408 164L416 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M484 108L492 108L492 164L484 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="450" y="128.2" class="t t-mono t-b" text-anchor="middle">0,25</text>
+<text x="450" y="152.8" class="t t-mono t-b" text-anchor="middle">0,75</text>
+<text x="450" y="190" class="t t-s t-m" text-anchor="middle">p₀ ≥ 0, p₁ ≥ 0</text>
+<path d="M716 108L708 108L708 164L716 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M784 108L792 108L792 164L784 164" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="750" y="128.2" class="t t-mono t-b" text-anchor="middle">1/√2</text>
+<text x="750" y="152.8" class="t t-mono t-b" text-anchor="middle">i/√2</text>
+<text x="750" y="190" class="t t-s t-m" text-anchor="middle">α y β son números complejos</text>
+<rect x="116" y="206" width="40" height="40" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="136" y="232" class="t t-b" text-anchor="middle">0</text>
+<rect x="164" y="206" width="40" height="40" rx="4" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="184" y="232" class="t t-b" text-anchor="middle">1</text>
+<text x="150" y="264" class="t t-s" text-anchor="middle">una sola de las dos está encendida</text>
+<rect x="418" y="252" width="34" height="10" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="435" y="278" class="t t-s t-b" text-anchor="middle">0</text>
+<text x="435" y="246" class="t t-xs t-mono" text-anchor="middle">0,25</text>
+<rect x="468" y="232" width="34" height="30" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="485" y="278" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="485" y="226" class="t t-xs t-mono" text-anchor="middle">0,75</text>
+<text x="450" y="296" class="t t-s" text-anchor="middle">pesos que suman 1</text>
+<circle cx="705" cy="232" r="26" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<line x1="679" y1="232" x2="731" y2="232" style="stroke:var(--line);stroke-width:1"/>
+<line x1="705" y1="206" x2="705" y2="258" style="stroke:var(--line);stroke-width:1"/>
+<line x1="705" y1="232" x2="727.1" y2="232" style="stroke:hsl(0 70% 50%);stroke-width:3"/>
+<circle cx="727.1" cy="232" r="3.5" style="fill:hsl(0 70% 50%)"/>
+<text x="705" y="276" class="t t-b" text-anchor="middle">α</text>
+<circle cx="795" cy="232" r="26" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<line x1="769" y1="232" x2="821" y2="232" style="stroke:var(--line);stroke-width:1"/>
+<line x1="795" y1="206" x2="795" y2="258" style="stroke:var(--line);stroke-width:1"/>
+<line x1="795" y1="232" x2="795" y2="209.9" style="stroke:hsl(90 70% 50%);stroke-width:3"/>
+<circle cx="795" cy="209.9" r="3.5" style="fill:hsl(90 70% 50%)"/>
+<text x="795" y="276" class="t t-b" text-anchor="middle">β</text>
+<text x="750" y="296" class="t t-s" text-anchor="middle">flechas en el plano complejo</text>
+<line x1="40" y1="308" x2="260" y2="308" style="stroke:var(--line);stroke-width:1"/>
+<text x="150" y="328" class="t t-mono t-b" text-anchor="middle">p₀ + p₁ = 1</text>
+<line x1="340" y1="308" x2="560" y2="308" style="stroke:var(--line);stroke-width:1"/>
+<text x="450" y="328" class="t t-mono t-b" text-anchor="middle">p₀ + p₁ = 1</text>
+<line x1="640" y1="308" x2="860" y2="308" style="stroke:var(--line);stroke-width:1"/>
+<text x="750" y="328" class="t t-mono t-b" text-anchor="middle">|α|² + |β|² = 1</text>
+<text x="150" y="348" class="t t-s t-b" text-anchor="middle">permutaciones:</text>
+<text x="150" y="366" class="t t-s" text-anchor="middle">identidad o NOT</text>
+<text x="450" y="348" class="t t-s t-b" text-anchor="middle">matriz estocástica:</text>
+<text x="450" y="366" class="t t-s" text-anchor="middle">entradas ≥ 0, columnas suman 1</text>
+<text x="750" y="348" class="t t-s t-b" text-anchor="middle">matriz unitaria:</text>
+<text x="750" y="366" class="t t-s" text-anchor="middle">U†U = I, conserva la norma</text>
+</svg></div><figcaption><b>Tres clases de bit.</b> El bit determinista es una columna con un 1 y un 0. El bit probabilístico es una columna de pesos no negativos que suman 1. El qubit es una columna de dos números complejos (dibujados como flechas del plano complejo, con el color de su fase) cuyos módulos al cuadrado suman 1. Debajo de cada uno, el tipo de matriz que puede cambiarlo.</figcaption></figure><div class="prose"><p>Una cosa más antes de seguir: la palabra <b>qubit</b> (<i>quantum bit</i>, bit cuántico) viene de «quantum» y «bit». La RAE (Real Academia Española) registra <i>cúbit</i>; aquí usamos <i>qubit</i>, como la literatura técnica, en redonda y con plural «qubits».</p></div></section>
+<section><h2>Matrices estocásticas: así evoluciona el azar clásico</h2><div class="prose"><p>¿Cómo cambia un bit probabilístico? Con una <b>matriz estocástica</b> (<i>stochastic matrix</i>): una matriz de entradas no negativas cuyas columnas suman 1. Cada columna dice «si estaba en este estado, ahora estará en cada uno de los otros con estas probabilidades». Al multiplicarla por un vector de probabilidades sale otro vector de probabilidades.</p><p>Tres ejemplos de dos estados:</p><ul><li>el <b>NOT</b>: <span class="math">\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}</span>, que cambia 0 por 1 con certeza;</li><li>una <b>moneda justa</b>: <span class="math">M = \begin{pmatrix}1/2&amp;1/2\\1/2&amp;1/2\end{pmatrix}</span>, que deja el bit en 0 o 1 con probabilidad <span class="math">1/2</span> sin importar de dónde venía;</li><li>un <b>ruido</b> que invierte el bit con probabilidad <span class="math">0{,}1</span>: <span class="math">\begin{pmatrix}0{,}9&amp;0{,}1\\0{,}1&amp;0{,}9\end{pmatrix}</span>.</li></ul><p>Aplicar dos pasos es multiplicar dos matrices, y aquí aparece la propiedad que importa. Si arrancas en <span class="math">|0\rangle = (1, 0)</span> y aplicas la moneda justa:</p><div class="math-display">M\begin{pmatrix}1\\0\end{pmatrix} = \begin{pmatrix}1/2\\1/2\end{pmatrix}, \qquad M\begin{pmatrix}1/2\\1/2\end{pmatrix} = \begin{pmatrix}1/2\\1/2\end{pmatrix}.</div><p>La segunda moneda no cambia nada: <span class="math">M^2 = M</span>. El azar clásico <b>olvida</b> de dónde venía, y no hay manera de «deshacerlo». Las matrices estocásticas sirven para modelar cadenas de Markov, ruido y caminatas al azar, y tienen todas el mismo defecto desde nuestro punto de vista: solo <b>mezclan pesos no negativos</b>. Un peso nunca puede restar a otro. Lo único que puede pasar con las probabilidades es que se repartan.</p><p>Dos observaciones útiles para después. La primera: muchas matrices estocásticas no se pueden invertir (la moneda justa tiene determinante cero), así que el azar clásico no es reversible. La segunda: una matriz estocástica conserva la <b>suma</b> de las entradas del vector (siempre 1), y esa es la regla que define qué es un estado válido.</p></div></section>
+<section><h2>Amplitudes complejas y matrices unitarias: así evoluciona un qubit</h2><div class="prose"><p>Un <b>qubit</b> reemplaza los pesos no negativos por <b>amplitudes</b> (<i>amplitudes</i>): números complejos <span class="math">\alpha</span> y <span class="math">\beta</span> con una sola condición,</p><div class="math-display">|\alpha|^2 + |\beta|^2 = 1.</div><p>El estado es <span class="math">\alpha|0\rangle + \beta|1\rangle = \begin{pmatrix}\alpha\\\beta\end{pmatrix}</span>, y se llama <b>superposición</b> (<i>superposition</i>) cuando las dos son distintas de cero. Un número complejo se puede ver como una flecha en el plano: tiene un <b>módulo</b> (el largo, <span class="math">|\alpha|</span>) y una <b>fase</b> (<i>phase</i>, el ángulo con el eje horizontal). La probabilidad de medir 0 es <span class="math">|\alpha|^2</span> y la de medir 1 es <span class="math">|\beta|^2</span>: es la regla de Born, que el <a href="02-qubit-y-medicion.html">capítulo 2</a> desarrolla. Dos amplitudes distintas pueden dar las mismas probabilidades: <span class="math">1/\sqrt2</span> y <span class="math">-1/\sqrt2</span> tienen el mismo módulo, pero apuntan en sentidos opuestos. Y esa diferencia, que ninguna probabilidad registra, es lo que se aprovecha.</p><p>¿Cómo cambia un qubit? Con una <b>matriz unitaria</b> (<i>unitary matrix</i>): una matriz compleja <span class="math">U</span> que cumple <span class="math">U^\dagger U = I</span>, es decir, que conserva la norma <span class="math">|\alpha|^2 + |\beta|^2</span> (las matrices unitarias, el producto interno y los autovalores se tratan en <a href="https://aaramirez.github.io/mate-algebra-lineal/temario.html" target="_blank" rel="noopener">Álgebra lineal</a>; aquí solo se usan). Dos consecuencias:</p><ul><li><b>Es reversible</b>: <span class="math">U^{-1} = U^\dagger</span>. Todo lo que hace una compuerta cuántica se puede deshacer.</li><li><b>Admite números negativos y complejos</b>: no está obligada a tener entradas no negativas.</li></ul><p>La compuerta que usamos desde ahora es la <b>compuerta de Hadamard</b> (<i>Hadamard gate</i>), que se escribe <span class="math">H</span>:</p><div class="math-display">H = \frac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}.</div><p>Aplicada a <span class="math">|0\rangle</span> da <span class="math">|+\rangle = (|0\rangle + |1\rangle)/\sqrt2</span>, un estado con 50 % y 50 % de probabilidad, igual que la moneda justa. Pero aplícala otra vez:</p><div class="math-display">H\,|{+}\rangle = \frac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix} = \frac12\begin{pmatrix}1+1\\1-1\end{pmatrix} = \begin{pmatrix}1\\0\end{pmatrix}.</div><p>La segunda componente es <span class="math">\tfrac12 - \tfrac12 = 0</span>: dos contribuciones de signo contrario se <b>cancelan</b>. Es la <b>interferencia</b> (<i>interference</i>), y es el efecto que las probabilidades clásicas no pueden producir. Con la misma operación aplicada dos veces, la moneda clásica sigue en 50 % y 50 %, y la moneda cuántica vuelve a <span class="math">|0\rangle</span> con probabilidad 1.</p></div><figure class="fig fig-flujo" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:700px" role="img" aria-label="Moneda clásica frente a moneda cuántica aplicadas dos veces. Arriba, la matriz estocástica con un medio en cada entrada: de (1, 0) pasa a (1/2, 1/2) y la segunda aplicación lo deja en (1/2, 1/2). Abajo, la compuerta de Hadamard: de (1, 0) pasa a (1/raíz de 2, 1/raíz de 2) y la segunda aplicación da (1, 0), porque en la segunda componente las contribuciones un medio y menos un medio se cancelan." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m01-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m01-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m01-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m01-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LA MISMA OPERACIÓN DOS VECES: EL AZAR CLÁSICO OLVIDA, LA AMPLITUD RECUERDA</text>
+<text x="20" y="54" class="t t-b" text-anchor="start">Moneda clásica: matriz estocástica M, con 1/2 en cada entrada</text>
+<rect x="10" y="72" width="140" height="80" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<path d="M40 84L32 84L32 140L40 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M120 84L128 84L128 140L120 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="80" y="104.2" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="80" y="128.8" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="330" y="72" width="140" height="80" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<path d="M360 84L352 84L352 140L360 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M440 84L448 84L448 140L440 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="400" y="104.2" class="t t-mono t-b" text-anchor="middle">1/2</text>
+<text x="400" y="128.8" class="t t-mono t-b" text-anchor="middle">1/2</text>
+<rect x="650" y="72" width="140" height="80" rx="8" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<path d="M680 84L672 84L672 140L680 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M760 84L768 84L768 140L760 140" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="720" y="104.2" class="t t-mono t-b" text-anchor="middle">1/2</text>
+<text x="720" y="128.8" class="t t-mono t-b" text-anchor="middle">1/2</text>
+<line x1="158" y1="112" x2="322" y2="112" style="stroke:var(--ink);stroke-width:2" marker-end="url(#m01-i)"/>
+<text x="240" y="102" class="t t-s t-b" text-anchor="middle">M</text>
+<line x1="478" y1="112" x2="642" y2="112" style="stroke:var(--ink);stroke-width:2" marker-end="url(#m01-i)"/>
+<text x="560" y="102" class="t t-s t-b" text-anchor="middle">M</text>
+<text x="80" y="172" class="t t-s t-m" text-anchor="middle">inicio</text>
+<text x="400" y="172" class="t t-s t-m" text-anchor="middle">después de M</text>
+<text x="720" y="172" class="t t-s t-m" text-anchor="middle">después de M, M</text>
+<text x="720" y="192" class="t t-s t-b" text-anchor="middle">sigue en 50/50: ya olvidó</text>
+<text x="20" y="224" class="t t-b" text-anchor="start">Moneda cuántica: compuerta de Hadamard H</text>
+<rect x="10" y="242" width="140" height="80" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<path d="M40 254L32 254L32 310L40 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M120 254L128 254L128 310L120 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="80" y="274.2" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="80" y="298.8" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="330" y="242" width="140" height="80" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<path d="M360 254L352 254L352 310L360 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M440 254L448 254L448 310L440 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="400" y="274.2" class="t t-mono t-b" text-anchor="middle">1/√2</text>
+<text x="400" y="298.8" class="t t-mono t-b" text-anchor="middle">1/√2</text>
+<rect x="650" y="242" width="140" height="80" rx="8" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<path d="M680 254L672 254L672 310L680 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M760 254L768 254L768 310L760 310" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="720" y="274.2" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="720" y="298.8" class="t t-mono t-b" text-anchor="middle">0</text>
+<line x1="158" y1="282" x2="322" y2="282" style="stroke:var(--ink);stroke-width:2" marker-end="url(#m01-i)"/>
+<text x="240" y="272" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="478" y1="282" x2="642" y2="282" style="stroke:var(--ink);stroke-width:2" marker-end="url(#m01-i)"/>
+<text x="560" y="272" class="t t-s t-b" text-anchor="middle">H</text>
+<text x="80" y="342" class="t t-s t-m" text-anchor="middle">inicio</text>
+<text x="400" y="342" class="t t-s t-m" text-anchor="middle">después de H</text>
+<text x="720" y="342" class="t t-s t-m" text-anchor="middle">después de H, H</text>
+<text x="720" y="362" class="t t-s t-b" text-anchor="middle">vuelve a |0⟩ con probabilidad 1</text>
+<text x="560" y="308" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">2.ª componente:</text>
+<text x="560" y="324" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--warm)">1/2 − 1/2 = 0</text>
+</svg></div><figcaption><b>La misma operación dos veces.</b> Arriba, la matriz estocástica <span class="math">M</span> con <span class="math">1/2</span> en cada entrada: después de una aplicación y de dos queda en <span class="math">(1/2, 1/2)</span>. Abajo, la compuerta de Hadamard: después de una aplicación queda en <span class="math">(1/\sqrt2, 1/\sqrt2)</span> y después de dos vuelve a <span class="math">(1, 0)</span>, porque en la segunda componente <span class="math">1/2 - 1/2 = 0</span>.</figcaption></figure><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Moneda clásica frente a moneda cuántica: aplica dos veces la misma operación y compara las probabilidades</h3></div><p class="hint">Elige el estado inicial y pulsa «Aplicar la moneda»: a la izquierda ves el vector de probabilidades de la moneda clásica; a la derecha, las amplitudes de la cuántica (el color es la fase, que el cap. 2 explica) y el histograma de 1000 mediciones. Con los datos por defecto, la tabla de abajo ya trae los dos primeros pasos: la clásica queda en 0,5 y 0,5 y la cuántica vuelve a <span class="math">|0\rangle</span>. Activa el signo menos (la compuerta Z) antes de cada moneda y mira qué pasa con la cuántica en el segundo paso: llega a <span class="math">|1\rangle</span> con probabilidad 1. La clásica no tiene equivalente.</p><style>
+[id="01-lab-2"] .cq1l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+[id="01-lab-2"] .cq1l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="01-lab-2"] .cq1l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="01-lab-2"] .cq1l2-sv{overflow-x:auto;max-width:100%}
+[id="01-lab-2"] svg.cq1l2-svg{display:block;width:100%;height:auto;font-family:var(--f-display);min-width:290px}
+[id="01-lab-2"] .cq1l2-tb{width:100%;border-collapse:collapse;font:500 .8rem var(--f-mono)}
+[id="01-lab-2"] .cq1l2-tb th,[id="01-lab-2"] .cq1l2-tb td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+[id="01-lab-2"] .cq1l2-tb th{font:700 .7rem var(--f-display);color:var(--muted)}
+[id="01-lab-2"] .cq1l2-tb td:first-child,[id="01-lab-2"] .cq1l2-tb th:first-child{text-align:left}
+[id="01-lab-2"] .cq1l2-tb tr.act td{color:var(--accent);font-weight:700}
+[id="01-lab-2"] .cq1l2-fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+</style>
+<div class="cq1l2-fila">
+  <div class="opciones" style="min-width:min(100%,200px)"><label>Empezar en
+    <select id="cq1l2-ini"><option value="0">|0⟩ (cara)</option><option value="1">|1⟩ (cruz)</option></select>
+  </label></div>
+  <div class="btns" role="group" aria-label="Operación">
+    <button type="button" id="cq1l2-z" aria-pressed="false">Signo menos en |1⟩ (compuerta Z) antes de cada moneda: apagado</button>
+  </div>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq1l2-ap">Aplicar la moneda</button>
+  <button type="button" id="cq1l2-ap2">Aplicarla 2 veces</button>
+  <button type="button" id="cq1l2-rs">Reiniciar</button>
+</div>
+<div class="cq1l2-pan">
+  <div class="cq1l2-caja"><span class="cq1l2-rot">Moneda clásica: vector de probabilidades</span><div class="cq1l2-sv"><svg id="cq1l2-c1" class="cq1l2-svg" viewBox="0 0 320 130" role="img" aria-label="Probabilidades de la moneda clásica"></svg></div><span class="cq1l2-rot">1000 tiros</span><div class="cq1l2-sv"><svg id="cq1l2-c2" class="cq1l2-svg" viewBox="0 0 320 200" role="img" aria-label="Histograma de 1000 tiros de la moneda clásica"></svg></div></div>
+  <div class="cq1l2-caja"><span class="cq1l2-rot">Moneda cuántica: amplitudes (color = fase)</span><div class="cq1l2-sv"><svg id="cq1l2-q1" class="cq1l2-svg" viewBox="0 0 320 130" role="img" aria-label="Amplitudes de la moneda cuántica"></svg></div><span class="cq1l2-rot">1000 mediciones</span><div class="cq1l2-sv"><svg id="cq1l2-q2" class="cq1l2-svg" viewBox="0 0 320 200" role="img" aria-label="Histograma de 1000 mediciones de la moneda cuántica"></svg></div></div>
+</div>
+<div class="cq1l2-caja"><span class="cq1l2-rot">Historia, paso a paso</span><div class="tbl"><table class="cq1l2-tb" id="cq1l2-tb"></table></div></div>
+<div class="readout texto" id="cq1l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">La moneda clásica es la matriz estocástica con 1/2 en cada entrada; la cuántica es la compuerta de Hadamard. Aplicadas una vez dan lo mismo (50 % y 50 %). Aplicadas dos veces se separan: la clásica sigue en 50/50 porque ya olvidó de dónde venía, y la cuántica vuelve al punto de partida con probabilidad 1. Activa el signo menos y la cuántica llega a |1⟩: la clásica no tiene nada equivalente, porque una probabilidad no puede ser negativa.</p></div><div class="prose"><p>Un comentario sobre qué es y qué no es «lo cuántico» aquí. No se está afirmando que una moneda se vuelva mágica. Se está afirmando que el modelo de cálculo cambia: los estados son vectores de amplitudes complejas y las operaciones son unitarias. Lo demás del curso (compuertas, entrelazamiento, algoritmos) sale de ese cambio de reglas. La física detrás, de la que aquí no hace falta nada más, dice que esas son las reglas de la naturaleza a escala atómica.</p></div></section>
+<section><h2>Interferencia: el interferómetro de Mach-Zehnder</h2><div class="prose"><p>Hay un experimento que muestra la interferencia con luz y se puede reproducir con la compuerta de la sección anterior. El <b>interferómetro de Mach-Zehnder</b> (<i>Mach-Zehnder interferometer</i>) tiene un <b>divisor de haz</b> (<i>beam splitter</i>), un cristal semiplateado que deja pasar la mitad de la luz y refleja la otra mitad; dos espejos; un segundo divisor; y dos <b>detectores</b> (<i>detectors</i>), <span class="math">D_0</span> y <span class="math">D_1</span>. Se envía <b>un fotón</b> (<i>photon</i>, la partícula de luz) a la vez.</p><p>Con un solo divisor (el segundo quitado) cada detector mira un brazo. El fotón llega a <span class="math">D_0</span> o a <span class="math">D_1</span>, 50 % y 50 %, como una moneda. Eso sugiere que cada fotón «eligió» un brazo. Pero pon el segundo divisor y los dos brazos se juntan otra vez: <b>todos</b> los fotones llegan a <span class="math">D_0</span> y ninguno a <span class="math">D_1</span>. Si cada fotón hubiera elegido un brazo, el segundo divisor lo mandaría a <span class="math">D_0</span> o a <span class="math">D_1</span> al azar, y saldría 50 % y 50 % otra vez. No sale. Y no cambia si envías los fotones de uno en uno, tan separados en el tiempo que dos nunca coinciden: el fotón interfiere consigo mismo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en dos piedras que caen a la vez en una piscina. Cada una levanta olas circulares. Donde dos crestas se encuentran, el agua sube el doble; donde una cresta se encuentra con un valle, el agua queda quieta. La suma de las alturas, con signo, es lo que decide cuánto se mueve el agua. En el interferómetro, el «agua» es la amplitud de cada ruta, y la probabilidad es qué tan fuerte se mueve en el detector.</p></div><div class="prose"><p>Las amplitudes explican el resultado. Llama <span class="math">|0\rangle</span> al brazo de abajo y <span class="math">|1\rangle</span> al de arriba. El primer divisor es una compuerta de Hadamard: deja al fotón en <span class="math">(|0\rangle + |1\rangle)/\sqrt2</span>, con amplitud <span class="math">1/\sqrt2</span> en cada brazo. El segundo divisor mezcla otra vez. Hacia <span class="math">D_0</span> llegan dos rutas, cada una con amplitud <span class="math">\tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2} = \tfrac12</span>, que <b>se suman</b>: <span class="math">\tfrac12 + \tfrac12 = 1</span>. Hacia <span class="math">D_1</span> llegan otras dos con amplitudes <span class="math">\tfrac12</span> y <span class="math">-\tfrac12</span>, que se <b>cancelan</b>. Probabilidades: <span class="math">1^2 = 100\,\%</span> en <span class="math">D_0</span> y <span class="math">0^2 = 0\,\%</span> en <span class="math">D_1</span>. Si las rutas fueran probabilidades se sumarían <span class="math">\tfrac14 + \tfrac14 = \tfrac12</span> en cada detector. Las amplitudes se suman antes de elevar al cuadrado, y de ahí sale la diferencia.</p><p>Un detalle honesto: en el aparato real las reflexiones introducen factores de fase (un divisor simétrico se describe con <span class="math">\frac1{\sqrt2}\begin{pmatrix}1&amp;i\\i&amp;1\end{pmatrix}</span>, no con <span class="math">H</span>), así que qué detector se ilumina depende de cómo se midan los caminos. Elegimos las fases para que sea <span class="math">D_0</span>; el efecto físico (cancelación o suma) es el mismo.</p><p>Ahora pon un <b>desfasador</b> (<i>phase shifter</i>) en el brazo de arriba, un vidrio que retrasa la onda un ángulo <span class="math">\varphi</span>. La amplitud de ese brazo se multiplica por <span class="math">e^{i\varphi}</span> y el segundo divisor da</p><div class="math-display">\left(\frac{1+e^{i\varphi}}{2},\ \frac{1-e^{i\varphi}}{2}\right), \qquad P(D_0) = \left|\frac{1+e^{i\varphi}}{2}\right|^2 = \cos^2\frac{\varphi}{2}.</div><p>Con <span class="math">\varphi = 0°</span> todo va a <span class="math">D_0</span>; con <span class="math">\varphi = 180°</span>, todo a <span class="math">D_1</span>; con <span class="math">90°</span>, mitad y mitad. Cambiar un ángulo en un brazo mueve los fotones de un detector a otro sin que nada «pase» por el otro brazo en forma de partícula: es la interferencia de ondas de probabilidad.</p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:700px" role="img" aria-label="Interferómetro de Mach-Zehnder. Un fotón entra por la izquierda a un divisor de haz 50/50 y queda en superposición de dos brazos con amplitud 1 sobre raíz de 2 cada uno: el de abajo, estado 0, y el de arriba, estado 1. Dos espejos los llevan a un segundo divisor. Hacia el detector D0 las dos rutas llegan con amplitudes un medio y un medio, que suman 1: probabilidad 100 por ciento. Hacia el detector D1 llegan un medio y menos un medio, que suman 0: probabilidad 0. Debajo, sin el segundo divisor, cada detector queda sobre un brazo y cada uno recibe 50 por ciento." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m01-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m01-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m01-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m01-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">INTERFERÓMETRO DE MACH-ZEHNDER: LAS RUTAS SE SUMAN O SE CANCELAN</text>
+<line x1="70" y1="250" x2="150" y2="250" style="stroke:var(--warm);stroke-width:6;stroke-linecap:round;opacity:.95"/>
+<line x1="150" y1="250" x2="360" y2="250" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="360" y1="250" x2="360" y2="110" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="150" y1="250" x2="150" y2="110" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="150" y1="110" x2="360" y2="110" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="360" y1="110" x2="360" y2="64" style="stroke:var(--warm);stroke-width:7;opacity:.95"/>
+<line x1="360" y1="110" x2="428" y2="110" style="stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 4"/>
+<g transform="rotate(45 150 250)"><rect x="137" y="237" width="26" height="26" rx="3" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:2"/></g>
+<line x1="137" y1="263" x2="163" y2="237" style="stroke:var(--accent);stroke-width:2"/>
+<g transform="rotate(45 360 110)"><rect x="347" y="97" width="26" height="26" rx="3" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:2"/></g>
+<line x1="347" y1="123" x2="373" y2="97" style="stroke:var(--accent);stroke-width:2"/>
+<line x1="138" y1="122" x2="162" y2="98" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+<line x1="348" y1="262" x2="372" y2="238" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+<text x="70" y="234" class="t t-s t-m" text-anchor="start">un fotón</text>
+<text x="138" y="278" class="t t-s" text-anchor="end">divisor 1</text>
+<text x="378" y="138" class="t t-s" text-anchor="start">divisor 2</text>
+<text x="136" y="98" class="t t-s t-m" text-anchor="end">espejo</text>
+<text x="378" y="278" class="t t-s t-m" text-anchor="start">espejo</text>
+<text x="255" y="272" class="t t-s" text-anchor="middle">brazo de abajo: |0⟩, amplitud 1/√2</text>
+<text x="255" y="98" class="t t-s" text-anchor="middle">brazo de arriba: |1⟩, amplitud 1/√2</text>
+<rect x="336" y="38" width="48" height="26" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="360" y="56" class="t t-b" text-anchor="middle">D0</text>
+<rect x="428" y="96" width="48" height="28" rx="4" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="452" y="115" class="t t-b" text-anchor="middle">D1</text>
+<text x="398" y="54" class="t t-mono t-s t-b" text-anchor="start" style="fill:var(--good)">100 %</text>
+<text x="452" y="142" class="t t-mono t-s t-b" text-anchor="middle" style="fill:var(--warm)">0 %</text>
+<rect x="560" y="52" width="320" height="230" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="720" y="78" class="t t-b" text-anchor="middle">Qué pasa en el segundo divisor</text>
+<text x="574" y="108" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Hacia D0: las rutas se suman</text>
+<text x="574" y="128" class="t t-mono t-s" text-anchor="start">amplitud = 1/2 (abajo) + 1/2 (arriba) = 1</text>
+<text x="574" y="148" class="t t-mono t-s t-b" text-anchor="start">probabilidad = 1² = 100 %</text>
+<text x="574" y="184" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">Hacia D1: las rutas se cancelan</text>
+<text x="574" y="204" class="t t-mono t-s" text-anchor="start">amplitud = 1/2 (abajo) − 1/2 (arriba) = 0</text>
+<text x="574" y="224" class="t t-mono t-s t-b" text-anchor="start">probabilidad = 0² = 0 %</text>
+<text x="720" y="262" class="t t-s t-m" text-anchor="middle">se suman amplitudes, no probabilidades</text>
+<line x1="30" y1="300" x2="600" y2="300" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 5"/>
+<text x="30" y="322" class="t t-s t-b" text-anchor="start">Sin el divisor 2: cada detector mira un brazo</text>
+<line x1="70" y1="410" x2="150" y2="410" style="stroke:var(--warm);stroke-width:6;stroke-linecap:round;opacity:.95"/>
+<line x1="150" y1="410" x2="420" y2="410" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="150" y1="410" x2="150" y2="360" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<line x1="150" y1="360" x2="420" y2="360" style="stroke:var(--warm);stroke-width:3.5;opacity:.75"/>
+<g transform="rotate(45 150 410)"><rect x="137" y="397" width="26" height="26" rx="3" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:2"/></g>
+<line x1="137" y1="423" x2="163" y2="397" style="stroke:var(--accent);stroke-width:2"/>
+<line x1="138" y1="372" x2="162" y2="348" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+<text x="138" y="438" class="t t-s" text-anchor="end">divisor 1</text>
+<rect x="420" y="396" width="48" height="28" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="444" y="415" class="t t-b" text-anchor="middle">D0</text>
+<rect x="420" y="346" width="48" height="28" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="444" y="365" class="t t-b" text-anchor="middle">D1</text>
+<text x="478" y="415" class="t t-mono t-s t-b" text-anchor="start" style="fill:var(--good)">50 %</text>
+<text x="478" y="365" class="t t-mono t-s t-b" text-anchor="start" style="fill:var(--good)">50 %</text>
+<rect x="600" y="340" width="280" height="96" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="740" y="366" class="t t-s t-b" text-anchor="middle">Ya no hay rutas que se junten</text>
+<text x="740" y="388" class="t t-s" text-anchor="middle">cada fotón se detecta en un brazo u otro:</text>
+<text x="740" y="406" class="t t-s" text-anchor="middle">se ve como una moneda justa (50/50)</text>
+<text x="740" y="424" class="t t-s t-m" text-anchor="middle">y la fase φ del brazo no importa</text>
+</svg></div><figcaption><b>Interferómetro de Mach-Zehnder.</b> Arriba, con los dos divisores: las rutas hacia <span class="math">D_0</span> tienen amplitudes <span class="math">1/2</span> y <span class="math">1/2</span> y suman 1; las rutas hacia <span class="math">D_1</span> tienen <span class="math">1/2</span> y <span class="math">-1/2</span> y suman 0. Abajo, sin el segundo divisor, cada detector queda sobre un brazo y recibe el 50 %. El brillo de las líneas indica la probabilidad de cada tramo.</figcaption></figure><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mach-Zehnder: pon o quita el segundo divisor de haz y mira cómo la interferencia manda todos los fotones a un detector</h3></div><p class="hint">Con el segundo divisor puesto y <span class="math">\varphi = 0°</span> lanza 1000 fotones: llegan 1000 a D0 y 0 a D1. Quita el segundo divisor: 480 y 520 (la semilla está fija, así que siempre salen esos números). Vuelve a ponerlo y mueve <span class="math">\varphi</span>: la probabilidad de D0 es <span class="math">\cos^2(\varphi/2)</span> y el panel de amplitudes muestra cómo la suma pasa de constructiva a destructiva. Con «Un fotón» envías de a uno y ves cómo se va armando el histograma.</p><style>
+[id="01-lab-1"] .cq1l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+[id="01-lab-1"] .cq1l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="01-lab-1"] .cq1l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="01-lab-1"] .cq1l1-sv{overflow-x:auto;max-width:100%}
+[id="01-lab-1"] svg.cq1l1-svg{display:block;width:100%;height:auto;font-family:var(--f-display);min-width:300px}
+[id="01-lab-1"] svg.cq1l1-mz{max-width:560px;margin:0 auto;min-width:420px}
+[id="01-lab-1"] .cq1l1-fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+[id="01-lab-1"] .cq1l1-fila .ctl{min-width:min(100%,230px);flex:1}
+</style>
+<div class="cq1l1-fila">
+  <div class="btns" role="group" aria-label="Segundo divisor de haz">
+    <button type="button" id="cq1l1-bs2" aria-pressed="true">Segundo divisor: puesto</button>
+  </div>
+  <label class="ctl">Desfase φ en el brazo de arriba <output id="cq1l1-fv">0°</output>
+    <input type="range" id="cq1l1-f" min="0" max="360" step="15" value="0" aria-label="Desfase φ en grados">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq1l1-mil">Lanzar 1000 fotones</button>
+  <button type="button" id="cq1l1-uno">Un fotón</button>
+  <button type="button" id="cq1l1-rs">Reiniciar</button>
+</div>
+<div class="cq1l1-caja"><span class="cq1l1-rot">El interferómetro: el brillo de cada tramo es su probabilidad</span><div class="cq1l1-sv"><svg id="cq1l1-mz" class="cq1l1-svg cq1l1-mz" viewBox="0 0 460 250" role="img" aria-label="Interferómetro de Mach-Zehnder: un fotón entra por la izquierda a un primer divisor de haz, recorre un brazo de abajo o un brazo de arriba con un desfase φ, y llega a un segundo divisor opcional que lo reparte entre los detectores D0 y D1"></svg></div></div>
+<div class="cq1l1-pan">
+  <div class="cq1l1-caja"><span class="cq1l1-rot">Amplitudes en los detectores</span><div class="cq1l1-sv"><svg id="cq1l1-am" class="cq1l1-svg" viewBox="0 0 320 140" role="img" aria-label="Amplitud y fase en cada detector"></svg></div></div>
+  <div class="cq1l1-caja"><span class="cq1l1-rot">Histograma de fotones</span><div class="cq1l1-sv"><svg id="cq1l1-hi" class="cq1l1-svg" viewBox="0 0 320 200" role="img" aria-label="Histograma de los fotones que llegaron a D0 y a D1"></svg></div></div>
+</div>
+<div class="readout texto" id="cq1l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Con el segundo divisor puesto y φ = 0° las dos rutas hacia D1 se cancelan y todos los fotones llegan a D0. Quita el segundo divisor: 50 % y 50 %, como si cada fotón hubiera elegido un brazo. Pon el divisor otra vez y mueve φ: la probabilidad de D0 sigue cos²(φ/2). Los 1000 fotones usan una semilla fija, así que los conteos por defecto son siempre los mismos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Haz interferencia en Quirk, un simulador cuántico público del navegador</h3></div><p><b>Quirk</b> (<code>https://algassert.com/quirk</code>) es un simulador de circuitos gratuito, sin registro y sin instalar nada, de Craig Gidney. Las dos compuertas <span class="math">H</span> del circuito hacen de los dos divisores de haz.</p><ol class="steps"><li><span>Abre <a href="https://algassert.com/quirk#circuit={%22cols%22:[[%22H%22],[%22H%22]]}" target="_blank" rel="noopener">este circuito de Quirk</a>: un cable (el primero, arriba) con dos compuertas <span class="math">H</span> seguidas.</span></li><li><span>Mira a la derecha del circuito: la burbuja «Chance» dice «Off» (probabilidad de medir 1 igual a 0) y el cuadro de amplitudes finales muestra un círculo lleno en <span class="math">|0\rangle</span>.</span></li><li><span>Arrastra la segunda <span class="math">H</span> fuera del circuito (o pulsa «Undo»): ahora el cable queda en la mitad, y la burbuja marca 50 %.</span></li><li><span>Abre <a href="https://algassert.com/quirk#circuit={%22cols%22:[[%22H%22],[%22Z%22],[%22H%22]]}" target="_blank" rel="noopener">este otro</a>: <span class="math">H</span>, <span class="math">Z</span>, <span class="math">H</span>. La compuerta <span class="math">Z</span> cambia el signo de la amplitud de <span class="math">|1\rangle</span>, lo que hace de desfasador de <span class="math">180°</span>.</span></li></ol><p><b>Qué observar:</b> con <span class="math">H, H</span> el qubit vuelve a <span class="math">|0\rangle</span> con probabilidad 1: los dos caminos hacia <span class="math">|1\rangle</span> se cancelan, como en <span class="math">D_1</span>. Con una sola <span class="math">H</span> quedan 50 % y 50 %. Con <span class="math">H, Z, H</span> la probabilidad de <span class="math">|1\rangle</span> es 100 %: el signo cambió qué rutas se suman. Quirk dibuja el primer qubit arriba, como el simulador del curso; con un solo qubit no importa el orden de los bits.</p></div></section>
+<section><h2>Historia: Feynman, Deutsch, Shor y Grover</h2><div class="prose"><p>La idea no nació para romper claves. Nació de una pregunta de física. En 1980 <b>Paul Benioff</b> describió una máquina de Turing cuyo funcionamiento obedece las leyes de la mecánica cuántica. En 1981 <b>Richard Feynman</b> dio una charla (publicada en 1982 como «Simulating Physics with Computers») con una observación muy concreta: simular un sistema cuántico de <span class="math">n</span> partículas en un computador clásico necesita guardar unos <span class="math">2^n</span> números, y eso se vuelve imposible muy pronto. Su propuesta fue invertir el razonamiento: si la naturaleza hace ese cálculo sin esfuerzo, construyamos un computador que use los mismos recursos. Los sistemas que no se pueden simular eficientemente en un computador clásico se pueden simular en uno cuántico: ese es todavía hoy el primer uso que tienen en mente casi todos los grupos (química y materiales; el <a href="12-hardware-y-limites.html">capítulo 12</a> vuelve sobre él).</p><p>En 1985 <b>David Deutsch</b> definió la <b>máquina de Turing cuántica</b> (<i>quantum Turing machine</i>): el modelo universal de cálculo cuántico, equivalente en poder a las unitarias que usamos. Un año antes, en 1984, <b>Bennett y Brassard</b> habían publicado el protocolo <b>BB84</b>, la primera aplicación de lo cuántico a algo práctico (acordar claves, que se explica a fondo en <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía</a>). Había otra idea más vieja, la «codificación conjugada» de <b>Stephen Wiesner</b>, escrita hacia 1970 y publicada en 1983, el antecedente de BB84.</p><p>Faltaban los algoritmos. En 1992 <b>Deutsch y Jozsa</b> dieron el primer problema (artificial) en el que un circuito cuántico responde con exactitud usando exponencialmente menos consultas que cualquier algoritmo clásico determinista; en 1993 <b>Bernstein y Vazirani</b> lo afinaron, y en 1994 <b>Simon</b> dio otro, con una estructura de período que inspiró el golpe siguiente. En 1994 <b>Peter Shor</b> presentó el algoritmo que <b>factoriza números enteros y calcula logaritmos discretos en tiempo polinomial</b>: convirtió un tema de especialistas en un problema de seguridad (qué cae con Shor se resume en <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, cap. 12</a>). En 1996 <b>Lov Grover</b> mostró que buscar en una lista sin estructura de <span class="math">N</span> elementos cuesta del orden de <span class="math">\sqrt N</span> consultas, no <span class="math">N</span>: una ganancia cuadrática.</p><p>Entre medio apareció la objeción más seria: ¿cómo se protege un cálculo tan frágil del ruido? En 1995 y 1996 <b>Shor</b> y <b>Steane</b> dieron los primeros códigos de corrección de errores cuánticos, y en 1997 <b>Kitaev</b> el código tórico, el abuelo del código de superficie. En 2000 <b>David DiVincenzo</b> listó los criterios que debe cumplir un hardware, y en 2001 un grupo de IBM y Stanford (Vandersypen y otros) factorizó 15 con una máquina de resonancia magnética nuclear de siete qubits, un hito pequeño pero real. Desde entonces el campo pasó de los experimentos de laboratorio a los chips.</p></div><figure class="fig fig-mapa" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:800px" role="img" aria-label="Línea de tiempo de la computación cuántica. 1980, Benioff describe un computador como sistema cuántico. 1981-1982, Feynman propone simular la física con computadores cuánticos. 1985, Deutsch define la máquina de Turing cuántica. 1992, algoritmo de Deutsch y Jozsa. 1994, Shor factoriza en tiempo polinomial. 1996, Grover busca con raíz de N consultas. 1995 a 1997, primeros códigos de corrección de errores. 2019, experimento de Google con 53 qubits. Diciembre de 2024, el chip Willow baja el error con el tamaño del código. 2025, Gidney estima menos de un millón de qubits ruidosos para factorizar RSA-2048." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m01-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m01-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m01-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m01-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CINCO DÉCADAS EN UNA LÍNEA: DE LA IDEA A LOS PRIMEROS CHIPS</text>
+<line x1="40" y1="236" x2="920" y2="236" style="stroke:var(--ink);stroke-width:2.4" marker-end="url(#m01-i)"/>
+<line x1="75.9" y1="230" x2="75.9" y2="242" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="75.9" y="260" class="t t-s t-m" text-anchor="middle">1980</text>
+<line x1="255.5" y1="230" x2="255.5" y2="242" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="255.5" y="260" class="t t-s t-m" text-anchor="middle">1990</text>
+<line x1="435.1" y1="230" x2="435.1" y2="242" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="435.1" y="260" class="t t-s t-m" text-anchor="middle">2000</text>
+<line x1="614.7" y1="230" x2="614.7" y2="242" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="614.7" y="260" class="t t-s t-m" text-anchor="middle">2010</text>
+<line x1="794.3" y1="230" x2="794.3" y2="242" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="794.3" y="260" class="t t-s t-m" text-anchor="middle">2020</text>
+<line x1="75.9" y1="236" x2="75.9" y2="196" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="75.9" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="14" y="152" width="146" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="87" y="170" class="t t-s t-b" text-anchor="middle">Benioff</text>
+<text x="87" y="186" class="t t-xs" text-anchor="middle">una máquina de Turing</text>
+<line x1="111.8" y1="236" x2="111.8" y2="276" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="111.8" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="50.8" y="298" width="122" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="111.8" y="316" class="t t-s t-b" text-anchor="middle">Feynman</text>
+<text x="111.8" y="332" class="t t-xs" text-anchor="middle">simular la física</text>
+<line x1="165.7" y1="236" x2="165.7" y2="142" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="165.7" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="77.7" y="98" width="176" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="165.7" y="116" class="t t-s t-b" text-anchor="middle">Deutsch</text>
+<text x="165.7" y="132" class="t t-xs" text-anchor="middle">máquina de Turing cuántica</text>
+<line x1="291.4" y1="236" x2="291.4" y2="330" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="291.4" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="235.4" y="352" width="112" height="44" rx="6" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="291.4" y="370" class="t t-s t-b" text-anchor="middle">Deutsch-Jozsa</text>
+<text x="291.4" y="386" class="t t-xs" text-anchor="middle">primera ventaja</text>
+<line x1="327.3" y1="236" x2="327.3" y2="196" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="327.3" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="224.3" y="152" width="206" height="44" rx="6" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="327.3" y="170" class="t t-s t-b" text-anchor="middle">Shor</text>
+<text x="327.3" y="186" class="t t-xs" text-anchor="middle">factorizar en tiempo polinomial</text>
+<line x1="363.3" y1="236" x2="363.3" y2="276" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="363.3" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="307.3" y="298" width="112" height="44" rx="6" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="363.3" y="316" class="t t-s t-b" text-anchor="middle">Grover</text>
+<text x="363.3" y="332" class="t t-xs" text-anchor="middle">búsqueda con √N</text>
+<line x1="379.4" y1="236" x2="379.4" y2="88" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="379.4" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="288.4" y="44" width="182" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="379.4" y="62" class="t t-s t-b" text-anchor="middle">1995–97</text>
+<text x="379.4" y="78" class="t t-xs" text-anchor="middle">primeros códigos de errores</text>
+<line x1="776.3" y1="236" x2="776.3" y2="196" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="776.3" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="709.3" y="152" width="134" height="44" rx="6" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="776.3" y="170" class="t t-s t-b" text-anchor="middle">Google, 2019</text>
+<text x="776.3" y="186" class="t t-xs" text-anchor="middle">53 qubits: muestreo</text>
+<line x1="882.3" y1="236" x2="882.3" y2="276" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="882.3" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="728" y="298" width="218" height="44" rx="6" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="837" y="316" class="t t-s t-b" text-anchor="middle">Willow, 2024</text>
+<text x="837" y="332" class="t t-xs" text-anchor="middle">el error baja al crecer el código</text>
+<line x1="889.5" y1="236" x2="889.5" y2="142" style="stroke:var(--muted);stroke-width:1.2"/>
+<circle cx="889.5" cy="236" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<rect x="728" y="98" width="218" height="44" rx="6" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="837" y="116" class="t t-s t-b" text-anchor="middle">Gidney, 2025</text>
+<text x="837" y="132" class="t t-xs" text-anchor="middle">RSA-2048 con &lt; 1 millón de qubits</text>
+</svg></div><figcaption><b>Una línea de tiempo.</b> De la propuesta de simular la física (1980-1982) a los algoritmos de los noventa (Deutsch-Jozsa, Shor, Grover), la corrección de errores (1995-1997) y los primeros chips que se sacan de los laboratorios (2019 y 2024), con las últimas estimaciones de qubits necesarios para romper RSA-2048.</figcaption></figure><div class="prose"><p>La era actual la bautizó <b>John Preskill</b> en 2018 con la sigla <b>NISQ</b> (<i>noisy intermediate-scale quantum</i>, cuántico ruidoso de escala intermedia): máquinas de unos 50 a unos cientos de qubits que todavía no corrigen errores. En 2019 el chip <b>Sycamore</b> de Google (53 qubits) hizo un cálculo de muestreo que su equipo dijo que un supercomputador clásico tardaría miles de años en simular; IBM respondió que con otro método serían días, y los métodos clásicos posteriores bajaron aún más el tiempo. En 2020 el experimento óptico <b>Jiuzhang</b> hizo algo parecido con fotones. En diciembre de 2024 el chip <b>Willow</b> de Google (105 qubits) mostró que, al agrandar un código de corrección de errores, el error lógico <b>baja</b> en lugar de subir: el primer resultado «por debajo del umbral» a esa escala. En cuanto a qué se necesita para romper <b>RSA</b> (<i>Rivest-Shamir-Adleman</i>, cifrado de clave pública) con claves de 2048 bits: en 2019 Gidney y Ekerå estimaron unos 20 millones de qubits ruidosos y 8 horas; en 2025 Gidney bajó la cifra a menos de un millón de qubits y menos de una semana. Los chips más grandes tienen hoy del orden de cien a mil qubits físicos. El <a href="12-hardware-y-limites.html">capítulo 12</a> resume dónde estamos.</p></div></section>
+<section><h2>Lo que no es: ni paralelismo mágico ni un computador más rápido para todo</h2><div class="prose"><p>Con lo que ya sabes se pueden desmontar tres ideas muy repetidas.</p><p><b>«Prueba todas las respuestas a la vez.»</b> Una superposición de <span class="math">n</span> qubits tiene <span class="math">2^n</span> amplitudes, y es cierto que un circuito las transforma todas con una sola pasada. Pero al <b>medir</b> se obtiene <b>una</b> cadena de <span class="math">n</span> bits, al azar, con probabilidad <span class="math">|\text{amplitud}|^2</span>. Si no hicieras nada más, medir te daría una respuesta al azar, tan útil como tirar monedas. El arte de un algoritmo cuántico es <b>organizar la interferencia</b> para que las amplitudes de las respuestas incorrectas se cancelen y la de la correcta se refuerce antes de medir (eso hace Grover en el <a href="07-grover.html">capítulo 7</a>). Además, aunque el estado tenga <span class="math">2^n</span> amplitudes, un resultado de medición solo entrega <span class="math">n</span> bits: la <b>cota de Holevo</b> (<i>Holevo bound</i>) dice que <span class="math">n</span> qubits no pueden transmitir más de <span class="math">n</span> bits clásicos.</p><p><b>«Es más rápido para todo.»</b> No. Las ganancias conocidas son específicas. Shor es una ganancia <b>exponencial</b> para factorizar (aunque no se ha demostrado que no exista un algoritmo clásico rápido); Grover es <b>cuadrática</b> y se sabe que es óptima; simular sistemas cuánticos es el caso original. Para los problemas <b>NP-completos</b> (<i>NP-complete</i>, los más difíciles de la clase <b>NP</b>, la de los problemas cuya solución se comprueba en tiempo polinomial; la clase <b>P</b> reúne los que también se resuelven en ese tiempo) no se espera una ganancia exponencial: en 1997 <b>Bennett, Bernstein, Brassard y Vazirani</b> demostraron que con un <b>oráculo</b> (<i>oracle</i>, una caja negra que solo responde consultas) la búsqueda no puede hacerse en menos de <span class="math">\sim\sqrt N</span> consultas (la clase de problemas que resuelve un computador cuántico en tiempo polinomial con error acotado se llama <b>BQP</b> (<i>bounded-error quantum polynomial time</i>), y se compara con P y NP en el <a href="06-primeros-algoritmos.html">capítulo 6</a>; la complejidad clásica está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html" target="_blank" rel="noopener">Teoría de la computación</a>).</p><p><b>«Va a reemplazar mi computador.»</b> Tampoco. No acelera un servidor web, un procesador de texto ni una base de datos, y tiene costos propios: hay que <b>cargar los datos</b> en amplitudes (el problema de la carga de datos), hay que enfriar los chips superconductores cerca del cero absoluto, y hay que corregir errores con muchos qubits físicos por cada qubit útil. Lo razonable es verlo como un <b>acelerador</b> para problemas con la estructura correcta, junto a los procesadores y las <b>GPU</b> (<i>Graphics Processing Unit</i>, unidad de procesamiento gráfico) de hoy.</p></div><div class="caso"><b>Un caso real</b><p><b>Cómo lo ve un operador de nube.</b> Los operadores de nube que ofrecen acceso a computadores cuánticos los presentan como un servicio de laboratorio: se mandan circuitos pequeños, se pagan o se usan con cuota gratuita, y vuelven histogramas de mediciones, no resultados de producción. Cuando el área de ciberseguridad de una empresa lee «computación cuántica», casi siempre se refiere a lo contrario de un servicio: a que dentro de unos años una máquina grande rompa la criptografía de clave pública, y de ahí la urgencia de migrar (el tema de <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, cap. 12</a>). Es un buen resumen del estado actual: casi nada práctico hoy, mucha planificación.</p></div></section>
+<section><h2>El simulador que recorre el curso</h2><div class="prose"><p>Un simulador de circuitos cuánticos recorre todo el curso y se arma capítulo a capítulo. Cada laboratorio es un fragmento independiente, pero todos comparten la misma apariencia y el mismo cálculo por dentro. Son cuatro vistas del mismo estado:</p><ol class="steps"><li><span><b>El circuito</b>: cables horizontales, uno por qubit, con el rótulo <span class="math">q_0</span> arriba; las compuertas son cuadrados con su letra; el punto negro es el control de una compuerta controlada; el medidor es una compuerta de medición.</span></li><li><span><b>Las amplitudes</b>: una barra por estado base, con rótulo como <span class="math">|101\rangle</span>; el <b>largo</b> es el módulo <span class="math">|\alpha|</span> y el <b>color</b> es la fase, con una rueda de leyenda (fase 0 en rojo, <span class="math">\pi/2</span> en verde amarillento, <span class="math">\pi</span> en cian). Ya lo viste en los laboratorios de este capítulo.</span></li><li><span><b>El histograma</b> de 1000 mediciones, con una semilla fija: los mismos datos dan siempre los mismos conteos (por ejemplo, 1000 mediciones de <span class="math">|+\rangle</span> dan 480 ceros y 520 unos).</span></li><li><span><b>La esfera de Bloch</b>, que desde el <a href="02-qubit-y-medicion.html">capítulo 2</a> muestra el estado de un qubit como un punto.</span></li></ol><p>Las convenciones son las mismas en todos los capítulos. El qubit 0 es el cable de <b>arriba</b> y el bit de la <b>izquierda</b> del ket: en <span class="math">|q_0 q_1 \ldots q_{n-1}\rangle</span>, aplicar <span class="math">X</span> al primero de dos qubits da <span class="math">|10\rangle</span>. Es el orden de Nielsen y Chuang; <b>Qiskit</b> (la biblioteca de IBM, que se usa desde el <a href="04-varios-qubits.html">capítulo 4</a>) usa el orden contrario, y ahí se explica. Los números llevan coma decimal en el texto.</p></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 920 480" style="min-width:760px" role="img" aria-label="Disposición del simulador que recorre el curso: arriba el circuito con los cables q0, q1 y q2 y compuertas como cuadrados; abajo a la izquierda las amplitudes, una barra por estado base con color según la fase; al centro el histograma de mil mediciones; a la derecha la esfera de Bloch de un qubit. Una tabla indica qué capítulo agrega cada pieza." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m01-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m01-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m01-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m01-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL SIMULADOR DEL CURSO: CUATRO VISTAS DEL MISMO ESTADO</text>
+<rect x="20" y="44" width="570" height="130" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="34" y="64" class="t t-s t-b" text-anchor="start">1 · Circuito</text>
+<text x="40" y="96" class="t t-s t-mono" text-anchor="start">q₀</text>
+<line x1="70" y1="92" x2="570" y2="92" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="40" y="126" class="t t-s t-mono" text-anchor="start">q₁</text>
+<line x1="70" y1="122" x2="570" y2="122" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="40" y="156" class="t t-s t-mono" text-anchor="start">q₂</text>
+<line x1="70" y1="152" x2="570" y2="152" style="stroke:var(--ink);stroke-width:1.4"/>
+<rect x="100" y="78" width="30" height="28" rx="3" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="115" y="97" class="t t-b" text-anchor="middle">H</text>
+<circle cx="190" cy="92" r="5" style="fill:var(--ink)"/>
+<line x1="190" y1="92" x2="190" y2="122" style="stroke:var(--ink);stroke-width:1.6"/>
+<circle cx="190" cy="122" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.6"/>
+<line x1="180" y1="122" x2="200" y2="122" style="stroke:var(--ink);stroke-width:1.6"/>
+<line x1="190" y1="112" x2="190" y2="132" style="stroke:var(--ink);stroke-width:1.6"/>
+<rect x="260" y="138" width="30" height="28" rx="3" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="275" y="157" class="t t-b" text-anchor="middle">T</text>
+<rect x="340" y="78" width="30" height="28" rx="3" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="355" y="97" class="t t-b" text-anchor="middle">H</text>
+<rect x="430" y="78" width="30" height="28" rx="3" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="445" y="97" class="t t-s t-b" text-anchor="middle">Rz</text>
+<rect x="520" y="78" width="36" height="28" rx="3" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<path d="M526 100 A10 10 0 0 1 550 100" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="538" y1="100" x2="546" y2="88" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="20" y="186" width="290" height="214" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="34" y="206" class="t t-s t-b" text-anchor="start">2 · Amplitudes: largo = |α|, color = fase</text>
+<text x="34" y="238" class="t t-s t-mono t-b" text-anchor="start">|000⟩</text>
+<rect x="92" y="224" width="160" height="22" rx="3" class="caja" style="stroke:var(--line);fill:var(--paper);stroke-width:1.6"/>
+<rect x="92" y="224" width="113.1" height="22" rx="3" class="caja" style="stroke:none;fill:hsl(0 70% 50%);stroke-width:1.6"/>
+<text x="34" y="276" class="t t-s t-mono t-b" text-anchor="start">|001⟩</text>
+<rect x="92" y="262" width="160" height="22" rx="3" class="caja" style="stroke:var(--line);fill:var(--paper);stroke-width:1.6"/>
+<text x="34" y="314" class="t t-s t-mono t-b" text-anchor="start">|100⟩</text>
+<rect x="92" y="300" width="160" height="22" rx="3" class="caja" style="stroke:var(--line);fill:var(--paper);stroke-width:1.6"/>
+<rect x="92" y="300" width="80" height="22" rx="3" class="caja" style="stroke:none;fill:hsl(90 70% 50%);stroke-width:1.6"/>
+<text x="34" y="352" class="t t-s t-mono t-b" text-anchor="start">|101⟩</text>
+<rect x="92" y="338" width="160" height="22" rx="3" class="caja" style="stroke:var(--line);fill:var(--paper);stroke-width:1.6"/>
+<rect x="92" y="338" width="80" height="22" rx="3" class="caja" style="stroke:none;fill:hsl(180 70% 50%);stroke-width:1.6"/>
+<text x="34" y="388" class="t t-xs t-m" text-anchor="start">rueda de fase: 0 rojo · π/2 verde · π cian · 3π/2 violeta</text>
+<rect x="322" y="186" width="270" height="214" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="336" y="206" class="t t-s t-b" text-anchor="start">3 · Histograma de 1000 tiros</text>
+<line x1="340" y1="372" x2="576" y2="372" style="stroke:var(--muted);stroke-width:1.4"/>
+<rect x="352" y="246" width="36" height="126" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="370" y="388" class="t t-xs t-mono" text-anchor="middle">|000⟩</text>
+<rect x="408" y="372" width="36" height="0" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="426" y="388" class="t t-xs t-mono" text-anchor="middle">|001⟩</text>
+<rect x="464" y="309" width="36" height="63" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="482" y="388" class="t t-xs t-mono" text-anchor="middle">|100⟩</text>
+<rect x="520" y="309" width="36" height="63" rx="3" class="caja" style="stroke:var(--good);fill:var(--good);stroke-width:1.6"/>
+<text x="538" y="388" class="t t-xs t-mono" text-anchor="middle">|101⟩</text>
+<rect x="604" y="44" width="296" height="356" rx="10" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="618" y="64" class="t t-s t-b" text-anchor="start">4 · Esfera de Bloch (un qubit)</text>
+<circle cx="752" cy="226" r="98" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<path d="M703 255L710.6 256.4L718.5 257.5L726.6 258.4L735 259L743.5 259.4L752 259.5L760.5 259.4L769 259L777.4 258.4L785.5 257.5L793.4 256.4L801 255L808.2 253.5L815 251.7L821.3 249.7L827.1 247.5L832.3 245.2L836.9 242.8L840.8 240.2L844.1 237.5L846.7 234.7L848.5 231.8L849.6 228.9L850 226" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M850 226L849.6 223.1L848.5 220.2L846.7 217.3L844.1 214.5L840.8 211.8L836.9 209.2L832.3 206.8L827.1 204.5L821.3 202.3L815 200.3L808.2 198.5L801 197L793.4 195.6L785.5 194.5L777.4 193.6L769 193L760.5 192.6L752 192.5L743.5 192.6L735 193L726.6 193.6L718.5 194.5L710.6 195.6L703 197L695.8 198.5L689 200.3L682.7 202.3L676.9 204.5L671.7 206.8L667.1 209.2L663.2 211.8L659.9 214.5L657.3 217.3L655.5 220.2L654.4 223.1L654 226" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M654 226L654.4 228.9L655.5 231.8L657.3 234.7L659.9 237.5L663.2 240.2L667.1 242.8L671.7 245.2L676.9 247.5L682.7 249.7L689 251.7L695.8 253.5L703 255" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M703 255L703.2 246.9L703.7 238.6L704.7 230.2L706 221.8L707.6 213.4L709.6 205.1L711.9 197L714.5 189L717.4 181.4L720.5 174.1L723.9 167.2L727.5 160.8L731.3 154.8L735.2 149.4L739.3 144.6L743.5 140.3L747.7 136.8L752 133.9" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M752 133.9L756.3 131.7L760.5 130.3L764.7 129.5L768.8 129.5L772.7 130.3L776.5 131.7L780.1 133.9L783.5 136.8L786.6 140.4L789.5 144.6L792.1 149.4L794.4 154.8L796.4 160.8L798 167.2L799.3 174.1L800.3 181.4L800.8 189.1L801 197L800.8 205.1L800.3 213.4L799.3 221.8L798 230.2L796.4 238.6L794.4 246.9L792.1 255L789.5 263L786.6 270.6L783.5 277.9L780.1 284.8L776.5 291.2L772.7 297.2L768.8 302.6L764.7 307.4L760.5 311.7L756.3 315.2L752 318.1" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M752 318.1L747.7 320.3L743.5 321.7L739.3 322.5L735.2 322.5L731.3 321.7L727.5 320.3L723.9 318.1L720.5 315.2L717.4 311.6L714.5 307.4L711.9 302.6L709.6 297.2L707.6 291.2L706 284.8L704.7 277.9L703.7 270.6L703.2 262.9L703 255" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M836.9 242.8L836.5 234.7L835.6 226.5L834 218.4L831.8 210.3L828.9 202.3L825.5 194.5L821.5 186.9L817 179.6L812 172.7L806.6 166.2L800.7 160.2L794.4 154.6L787.9 149.6L781 145.2L774 141.4L766.7 138.2L759.4 135.7L752 133.9" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M752 133.9L744.6 132.8L737.3 132.4L730 132.7L723 133.7L716.1 135.5L709.6 137.9L703.3 141L697.4 144.7L692 149L687 154L682.5 159.5L678.5 165.4L675.1 171.9L672.2 178.8L670 186L668.4 193.5L667.5 201.3L667.1 209.2L667.5 217.3L668.4 225.5L670 233.6L672.2 241.7L675.1 249.7L678.5 257.5L682.5 265.1L687 272.4L692 279.3L697.4 285.8L703.3 291.8L709.6 297.4L716.1 302.4L723 306.8L730 310.6L737.3 313.8L744.6 316.3L752 318.1" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M752 318.1L759.4 319.2L766.7 319.6L774 319.3L781 318.3L787.9 316.5L794.4 314.1L800.7 311L806.6 307.3L812 303L817 298L821.5 292.5L825.5 286.6L828.9 280.1L831.8 273.2L834 266L835.6 258.5L836.5 250.7L836.9 242.8" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<line x1="805.9" y1="194.1" x2="752" y2="226" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="752" y1="226" x2="698.1" y2="257.9" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m01-m)"/>
+<line x1="658.6" y1="207.6" x2="752" y2="226" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="752" y1="226" x2="845.4" y2="244.4" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m01-m)"/>
+<line x1="752" y1="327.3" x2="752" y2="226" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="752" y1="226" x2="752" y2="124.7" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m01-m)"/>
+<text x="752" y="114" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|0⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> z</tspan></text>
+<text x="752" y="346" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|1⟩</tspan></text>
+<text x="690.3" y="266.6" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> x</tspan></text>
+<text x="813.7" y="193.4" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−⟩</tspan></text>
+<text x="858.9" y="251.1" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+i⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> y</tspan></text>
+<text x="645.1" y="208.9" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−i⟩</tspan></text>
+<line x1="752" y1="226" x2="774" y2="208" style="stroke:var(--accent);stroke-width:2.8" marker-end="url(#m01-a)"/>
+<circle cx="774" cy="208" r="5.5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<text x="752" y="386" class="t t-xs t-m" text-anchor="middle">ejes x, y, z rotulados; el punto es el estado</text>
+<rect x="20" y="412" width="880" height="50" rx="6" class="caja" style="stroke:var(--line);fill:var(--paper);stroke-width:1.6"/>
+<text x="460" y="432" class="t t-xs" text-anchor="middle">cap. 1 interferómetro y moneda · cap. 2 esfera y medición · cap. 3 compuertas · caps. 4 y 5 varios qubits y entrelazamiento</text>
+<text x="460" y="450" class="t t-xs" text-anchor="middle">caps. 6 a 9 algoritmos · cap. 10 ruido · cap. 11 códigos de errores · cap. 12 hardware y transpilación</text>
+</svg></div><figcaption><b>El simulador del curso.</b> Arriba a la izquierda, el circuito; debajo, las amplitudes con su color de fase y el histograma de 1000 tiros; a la derecha, la esfera de Bloch de un qubit. La franja de abajo dice qué capítulo agrega cada pieza.</figcaption></figure><div class="prose"><p>Qué no es este curso: no enseña física cuántica (no hace falta), y la matemática de álgebra lineal que usa se repasa en una línea cuando aparece. Qué sí es: el modelo de cálculo, con un simulador a mano para jugar con él. Si quieres más práctica, el simulador <b>Quirk</b> de arriba es el compañero ideal (gratuito, en el navegador): ya lo usaste; el <a href="12-hardware-y-limites.html">capítulo 12</a> le dedica una práctica propia.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee las vistas del simulador en Quirk con un qubit en <span class="math">|+\rangle</span></h3></div><p>Quirk muestra en el mismo circuito tres de las cuatro vistas de este curso: la probabilidad, la esfera de Bloch y las amplitudes.</p><ol class="steps"><li><span>Abre <a href="https://algassert.com/quirk#circuit={%22cols%22:[[%22H%22]]}" target="_blank" rel="noopener">este circuito</a>: una sola compuerta <span class="math">H</span> sobre el primer cable.</span></li><li><span>A la derecha, la burbuja «Chance» marca 50 %: es el histograma, en versión de una sola barra.</span></li><li><span>El globo pequeño es la esfera de Bloch del cable; la flecha apunta hacia un costado (el eje <span class="math">x</span>).</span></li><li><span>El cuadro de «Final amplitudes» tiene dos círculos de igual tamaño; cada uno tiene una flecha: su dirección es la fase.</span></li><li><span>Agrega a la derecha de la <span class="math">H</span> una compuerta <span class="math">S</span> y después una <span class="math">T</span> (están en la caja de herramientas de arriba: arrastra cada una hasta el cable) y mira qué se mueve y qué no.</span></li></ol><p><b>Qué observar:</b> con <span class="math">H</span> las dos amplitudes tienen igual tamaño y la misma fase, y el punto de Bloch queda sobre el eje <span class="math">x</span>. Al agregar <span class="math">S</span> y <span class="math">T</span> la probabilidad sigue en 50 % (el tamaño de las amplitudes no cambia), pero la flecha de la segunda amplitud gira y el punto de Bloch recorre el ecuador. Esa es la diferencia entre módulo y fase que el capítulo 2 hace explícita; una <span class="math">S</span> sola sobre <span class="math">|0\rangle</span> no cambiaría nada visible.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Las probabilidades de la vida diaria solo se suman: dar más caminos hacia un resultado nunca lo hace menos probable. Las amplitudes de un qubit son números complejos que <b>también se restan</b>, y un circuito cuántico se diseña para que los caminos hacia las respuestas equivocadas se cancelen. <b>Las probabilidades solo se suman; las amplitudes también se restan, y de eso vive la computación cuántica.</b> El capítulo 2 da el modelo del qubit con todo detalle: cómo se escribe, cómo se dibuja en la esfera de Bloch y qué pasa exactamente al medirlo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un bit probabilístico en <span class="math">(1/2, 1/2)</span> y un qubit en <span class="math">(|0\rangle + |1\rangle)/\sqrt2</span>, si al medirlos los dos dan 50 % y 50 %?</summary><p>Que el bit probabilístico ya vale 0 o 1 y el vector solo registra lo que ignoras, mientras que las amplitudes del qubit se pueden combinar de nuevo con una operación unitaria. Aplicar <span class="math">H</span> otra vez devuelve el qubit a <span class="math">|0\rangle</span> con probabilidad 1; aplicar la moneda otra vez al bit probabilístico lo deja en 50 % y 50 %.</p></details><details><summary>¿Por qué una matriz estocástica no puede producir interferencia?</summary><p>Porque sus entradas son no negativas y las probabilidades solo se suman: una ruta hacia un resultado no puede restar a otra. Las amplitudes pueden ser negativas o complejas, y por eso las rutas pueden cancelarse.</p></details><details><summary>En el Mach-Zehnder con los dos divisores y <span class="math">\varphi = 0°</span>, ¿qué probabilidad tiene <span class="math">D_1</span> y por qué?</summary><p>Cero. Las dos rutas hacia <span class="math">D_1</span> llegan con amplitudes <span class="math">1/2</span> y <span class="math">-1/2</span> y se cancelan: <span class="math">(1/2 - 1/2)^2 = 0</span>. Las dos hacia <span class="math">D_0</span> valen <span class="math">1/2</span> y <span class="math">1/2</span> y suman 1.</p></details><details><summary>¿Cuánto vale <span class="math">P(D_0)</span> en el interferómetro si el desfasador es de <span class="math">90°</span>?</summary><p><span class="math">\cos^2(45°) = 1/2</span>: la mitad de los fotones llega a cada detector.</p></details><details><summary>¿Por qué «probar todas las respuestas a la vez» es una descripción engañosa?</summary><p>Porque medir da una sola cadena de bits al azar; lo que importa es que la interferencia refuerce la respuesta correcta antes de medir. Además, <span class="math">n</span> qubits solo entregan <span class="math">n</span> bits clásicos al medirlos.</p></details><details><summary>¿Qué ventaja tiene el algoritmo de Grover frente a la búsqueda clásica y qué ventaja tiene el de Shor?</summary><p>Grover busca en <span class="math">N</span> elementos con unas <span class="math">\sqrt N</span> consultas (una ganancia cuadrática, óptima); Shor factoriza en tiempo polinomial (una ganancia exponencial respecto de los mejores algoritmos clásicos conocidos).</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el experimento de Elitzur y Vaidman (la «prueba de bombas»), y qué dice sobre el fotón que interfiere consigo mismo?<small>Pista: busca «Elitzur-Vaidman bomb tester».</small></li><li>¿Qué relación hay entre la clase BQP y la ventaja práctica de un computador cuántico, y por qué estar en BQP no basta para ganarle a un clásico?<small>Pista: busca «BQP quantum advantage practical end-to-end speedup».</small></li><li>¿Cómo se demuestra la cota de Holevo, y qué papel tiene la matriz densidad en la prueba?<small>Pista: busca «Holevo bound proof von Neumann entropy accessible information».</small></li><li>¿Cómo se calcula la matriz de un divisor de haz real a partir de la conservación de la energía, y por qué sale con unidades imaginarias?<small>Pista: busca «beam splitter unitary matrix derivation energy conservation phase».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://link.springer.com/article/10.1007/BF02650179" target="_blank" rel="noopener">Feynman: Simulating Physics with Computers (1982) <small>el artículo que propone el computador cuántico, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">Shor: Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer <small>el artículo original, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9605043" target="_blank" rel="noopener">Grover: A fast quantum mechanical algorithm for database search <small>el artículo de 1996, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/1801.00862" target="_blank" rel="noopener">Preskill: Quantum Computing in the NISQ era and beyond <small>el artículo que nombró la era actual, en inglés</small></a><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information" target="_blank" rel="noopener">Qiskit / IBM Quantum Learning: Basics of quantum information <small>un curso gratuito de los mismos temas, en inglés</small></a><a class="vid" href="https://algassert.com/quirk" target="_blank" rel="noopener">Quirk <small>el simulador de circuitos del navegador, gratuito y sin registro</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="01-lab-2"]');
+  const $ = s => raiz.querySelector(s);
+    // Núcleo del simulador de circuitos del curso «Computación cuántica».
+  // Cada laboratorio lo copia DENTRO de su IIFE (sin globales) y usa solo lo que necesita.
+  // Convención del curso: el qubit 0 es el cable de arriba y el bit de la IZQUIERDA del ket
+  // (|q0 q1 … q_{n-1}⟩, como Nielsen y Chuang). Qiskit usa el orden inverso: se dice en el cap. 4.
+  // Amplitudes: dos Float64Array (re, im) de largo 2^n. Probado con node: node cuantica-nucleo-simulador.js
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+    const NS = "http://www.w3.org/2000/svg";
+  function el(n, a, t, padre) {
+    const e = document.createElementNS(NS, n);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (t !== undefined && t !== null) e.textContent = t;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  // Números con coma decimal y menos tipográfico; sin «−0,000».
+  function fmt(x, d) {
+    d = d === undefined ? 3 : d;
+    const v = Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x;
+    return v.toFixed(d).replace(".", ",").replace("-", "−");
+  }
+  function cplx(re, im, d) {
+    d = d === undefined ? 3 : d;
+    const a = fmt(re, d), b = fmt(Math.abs(im), d);
+    if (Math.abs(im) < 0.5 * Math.pow(10, -d)) return a;
+    return a + (im < 0 ? " − " : " + ") + b + "i";
+  }
+  const grados = f => Math.round(f * 180 / Math.PI);
+  function mensaje(caja, texto) { // la lectura lleva SIEMPRE un solo <span>
+    caja.textContent = "";
+    const sp = document.createElement("span");
+    sp.textContent = texto;
+    caja.appendChild(sp);
+  }
+    // Panel de amplitudes: una barra por estado base, largo = |α|, color = fase (colorFase), más la rueda de fases.
+  const Am = (function () {
+    function render(svg, s, o) {
+      o = o || {};
+      const N = 1 << s.n, rh = 34, wmax = 130, x0 = 62;
+      svg.textContent = "";
+      const alto = N * rh + 64;
+      svg.setAttribute("viewBox", "0 0 320 " + alto);
+      const pr = Q.probs(s);
+      for (let i = 0; i < N; i++) {
+        const y = 8 + i * rh, mod = Math.sqrt(pr[i]), f = Q.fase(s, i);
+        el("text", { x: 4, y: y + 13, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, "|" + Q.etiqueta(s.n, i) + "⟩", svg);
+        el("text", { x: 4, y: y + 26, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "P = " + fmt(pr[i] * 100, 1) + " %", svg);
+        el("rect", { x: x0, y: y + 2, width: wmax, height: 20, rx: 3, style: "fill:var(--paper);stroke:var(--line);stroke-width:1" }, null, svg);
+        if (mod > 1e-9) el("rect", { x: x0, y: y + 2, width: Math.max(1.5, mod * wmax).toFixed(1), height: 20, rx: 3, style: "fill:" + Q.colorFase(f) }, null, svg);
+        el("text", { x: x0 + wmax + 8, y: y + 17, style: "font:500 11px var(--f-mono);fill:var(--ink)" }, mod > 1e-9 ? fmt(mod, 3) + " ∠ " + fmt(grados(f), 0) + "°" : "0", svg);
+        if (o.complejo) el("text", { x: x0, y: y + 33, style: "font:500 10px var(--f-mono);fill:var(--muted)" }, "α = " + cplx(s.re[i], s.im[i], 3), svg);
+      }
+      const y0 = N * rh + 14;
+      for (let k = 0; k < 24; k++) {
+        const a0 = k * Math.PI / 12, a1 = (k + 1) * Math.PI / 12, cx = 24, cy = y0 + 20, r = 17;
+        el("path", { d: "M" + cx + " " + cy + "L" + (cx + r * Math.cos(-a0)).toFixed(1) + " " + (cy + r * Math.sin(-a0)).toFixed(1) + "A" + r + " " + r + " 0 0 0 " + (cx + r * Math.cos(-a1)).toFixed(1) + " " + (cy + r * Math.sin(-a1)).toFixed(1) + "Z", style: "fill:" + Q.colorFase((a0 + a1) / 2) }, null, svg);
+      }
+      el("text", { x: 50, y: y0 + 14, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "color = fase: 0 rojo, π/2 verde amarillento,", svg);
+      el("text", { x: 50, y: y0 + 28, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "π cian, 3π/2 violeta (en sentido antihorario)", svg);
+    }
+    return { render };
+  })();
+    // Histograma de mediciones: barras en --good; la marca discontinua es la probabilidad de Born.
+  const Hi = (function () {
+    function render(svg, cuenta, esperado, etiquetas) {
+      const total = cuenta.reduce((a, b) => a + b, 0), k = cuenta.length;
+      svg.textContent = "";
+      svg.setAttribute("viewBox", "0 0 320 200");
+      const base = 150, alto = 110, w = Math.min(70, 270 / k - 12), paso = 290 / k;
+      el("line", { x1: 15, y1: base, x2: 305, y2: base, style: "stroke:var(--muted);stroke-width:1.2" }, null, svg);
+      cuenta.forEach((c, i) => {
+        const x = 15 + paso * i + (paso - w) / 2, h = total ? c / total * alto : 0;
+        el("rect", { x: x.toFixed(1), y: (base - h).toFixed(1), width: w.toFixed(1), height: Math.max(h, 0).toFixed(1), rx: 3, style: "fill:var(--good)" }, null, svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: (base - h - 6).toFixed(1), "text-anchor": "middle", style: "font:700 12px var(--f-mono);fill:var(--ink)" }, String(c), svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: base + 16, "text-anchor": "middle", style: "font:600 12px var(--f-mono);fill:var(--ink)" }, etiquetas[i], svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: base + 30, "text-anchor": "middle", style: "font:500 10px var(--f-display);fill:var(--muted)" }, total ? fmt(c / total * 100, 1) + " %" : "", svg);
+        if (esperado) {
+          const ye = base - esperado[i] * alto;
+          el("line", { x1: (x - 6).toFixed(1), y1: ye.toFixed(1), x2: (x + w + 6).toFixed(1), y2: ye.toFixed(1), style: "stroke:var(--warm);stroke-width:2.4;stroke-dasharray:5 3" }, null, svg);
+        }
+      });
+      el("text", { x: 15, y: 192, style: "font:500 10px var(--f-display);fill:var(--muted)" }, esperado ? "barras: tus tiros · rayas: regla de Born" : "barras: tus tiros", svg);
+    }
+    return { render };
+  })();
+  let signo = false, pasos = [], p, q;
+  function inicia() {
+    const ini = +$("#cq1l2-ini").value;
+    p = ini ? [0, 1] : [1, 0];
+    q = Q.estado(1); if (ini) Q.aplicar(q, Q.G.X, 0);
+    pasos = [{ p: p.slice(), q: { n: 1, re: Float64Array.from(q.re), im: Float64Array.from(q.im) }, z: false }];
+    pinta();
+  }
+  function aplica() {
+    p = [(p[0] + p[1]) / 2, (p[0] + p[1]) / 2]; // matriz estocástica [[1/2, 1/2], [1/2, 1/2]]
+    if (signo) Q.aplicar(q, Q.G.Z, 0);
+    Q.aplicar(q, Q.G.H, 0);
+    pasos.push({ p: p.slice(), q: { n: 1, re: Float64Array.from(q.re), im: Float64Array.from(q.im) }, z: signo });
+    pinta();
+  }
+  function barrasP(svg, v) {
+    svg.textContent = "";
+    [0, 1].forEach(i => {
+      const y = 12 + i * 52;
+      el("text", { x: 4, y: y + 16, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, "|" + i + "⟩", svg);
+      el("rect", { x: 40, y: y + 2, width: 160, height: 26, rx: 3, style: "fill:var(--paper);stroke:var(--line)" }, null, svg);
+      if (v[i] > 1e-9) el("rect", { x: 40, y: y + 2, width: Math.max(1.5, v[i] * 160).toFixed(1), height: 26, rx: 3, style: "fill:var(--accent)" }, null, svg);
+      el("text", { x: 208, y: y + 20, style: "font:500 12px var(--f-mono);fill:var(--ink)" }, "p = " + fmt(v[i], 3), svg);
+    });
+  }
+  function pinta() {
+    const e = pasos[pasos.length - 1];
+    barrasP($("#cq1l2-c1"), p);
+    Am.render($("#cq1l2-q1"), q);
+    const ps = { n: 1, re: Float64Array.from(p, Math.sqrt), im: new Float64Array(2) }, pq = Q.probs(q);
+    Hi.render($("#cq1l2-c2"), Q.muestrear(ps, 1000, Q.azar(42)), p, ["|0⟩", "|1⟩"]);
+    Hi.render($("#cq1l2-q2"), Q.muestrear(q, 1000, Q.azar(42)), pq, ["|0⟩", "|1⟩"]);
+    const tb = $("#cq1l2-tb");
+    let h = "<tr><th>Paso</th><th>Clásica P(0)</th><th>Clásica P(1)</th><th>α</th><th>β</th><th>Cuántica P(0)</th><th>Cuántica P(1)</th></tr>";
+    pasos.forEach((s, i) => {
+      const pr = Q.probs(s.q);
+      h += '<tr' + (i === pasos.length - 1 ? ' class="act"' : "") + "><td>" + (i === 0 ? "inicio" : i + (s.z ? " (Z, H)" : " (H)")) + "</td><td>" + fmt(s.p[0], 4) + "</td><td>" + fmt(s.p[1], 4) + "</td><td>" + cplx(s.q.re[0], s.q.im[0], 3) + "</td><td>" + cplx(s.q.re[1], s.q.im[1], 3) + "</td><td>" + fmt(pr[0], 4) + "</td><td>" + fmt(pr[1], 4) + "</td></tr>";
+    });
+    tb.innerHTML = h;
+    const n = pasos.length - 1, pr = Q.probs(q), ini = +$("#cq1l2-ini").value;
+    let m;
+    if (n === 0) m = "Las dos monedas empiezan en |" + ini + "⟩ con probabilidad 1. Pulsa «Aplicar la moneda».";
+    else if (n === 1) m = "Después de una aplicación las dos monedas dan 50 % y 50 %. Desde afuera no se distinguen: la cuántica guarda además amplitudes " + cplx(q.re[0], q.im[0], 3) + " y " + cplx(q.re[1], q.im[1], 3) + ".";
+    else if (!signo && pr[ini] > 0.999) m = "La clásica sigue en 50/50: promediar dos veces es promediar una. La cuántica volvió a |" + ini + "⟩ con probabilidad " + fmt(pr[ini], 4) + ": las dos rutas hacia |" + (1 - ini) + "⟩ tenían amplitudes de signo contrario y se cancelaron. Las probabilidades no pueden cancelarse; las amplitudes sí.";
+    else if (signo && pr[1 - ini] > 0.999 && n % 2 === 0) m = "Con el signo menos en el medio, las rutas hacia |" + ini + "⟩ se cancelan y las de |" + (1 - ini) + "⟩ se suman: la cuántica llegó a |" + (1 - ini) + "⟩ con probabilidad " + fmt(pr[1 - ini], 4) + ". H, Z, H equivale a la compuerta X (el NOT). La clásica sigue en 50/50.";
+    else m = "Paso " + n + ": la clásica está en " + fmt(p[0], 3) + " / " + fmt(p[1], 3) + " y la cuántica en " + fmt(pr[0], 3) + " / " + fmt(pr[1], 3) + ". Cada aplicación de H mezcla las dos amplitudes; lo que sale depende de los signos que traen.";
+    mensaje($("#cq1l2-out"), m);
+  }
+  $("#cq1l2-ap").addEventListener("click", () => { if (pasos.length < 13) aplica(); });
+  $("#cq1l2-ap2").addEventListener("click", () => { if (pasos.length < 12) { aplica(); aplica(); } });
+  $("#cq1l2-rs").addEventListener("click", inicia);
+  $("#cq1l2-ini").addEventListener("change", inicia);
+  $("#cq1l2-z").addEventListener("click", e => { signo = !signo; e.target.setAttribute("aria-pressed", signo); e.target.textContent = "Signo menos en |1⟩ (compuerta Z) antes de cada moneda: " + (signo ? "encendido" : "apagado"); inicia(); });
+  inicia(); aplica(); aplica();
+})();
+</script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="01-lab-1"]');
+  const $ = s => raiz.querySelector(s);
+    // Núcleo del simulador de circuitos del curso «Computación cuántica».
+  // Cada laboratorio lo copia DENTRO de su IIFE (sin globales) y usa solo lo que necesita.
+  // Convención del curso: el qubit 0 es el cable de arriba y el bit de la IZQUIERDA del ket
+  // (|q0 q1 … q_{n-1}⟩, como Nielsen y Chuang). Qiskit usa el orden inverso: se dice en el cap. 4.
+  // Amplitudes: dos Float64Array (re, im) de largo 2^n. Probado con node: node cuantica-nucleo-simulador.js
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+    const NS = "http://www.w3.org/2000/svg";
+  function el(n, a, t, padre) {
+    const e = document.createElementNS(NS, n);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (t !== undefined && t !== null) e.textContent = t;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  // Números con coma decimal y menos tipográfico; sin «−0,000».
+  function fmt(x, d) {
+    d = d === undefined ? 3 : d;
+    const v = Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x;
+    return v.toFixed(d).replace(".", ",").replace("-", "−");
+  }
+  function cplx(re, im, d) {
+    d = d === undefined ? 3 : d;
+    const a = fmt(re, d), b = fmt(Math.abs(im), d);
+    if (Math.abs(im) < 0.5 * Math.pow(10, -d)) return a;
+    return a + (im < 0 ? " − " : " + ") + b + "i";
+  }
+  const grados = f => Math.round(f * 180 / Math.PI);
+  function mensaje(caja, texto) { // la lectura lleva SIEMPRE un solo <span>
+    caja.textContent = "";
+    const sp = document.createElement("span");
+    sp.textContent = texto;
+    caja.appendChild(sp);
+  }
+    // Panel de amplitudes: una barra por estado base, largo = |α|, color = fase (colorFase), más la rueda de fases.
+  const Am = (function () {
+    function render(svg, s, o) {
+      o = o || {};
+      const N = 1 << s.n, rh = 34, wmax = 130, x0 = 62;
+      svg.textContent = "";
+      const alto = N * rh + 64;
+      svg.setAttribute("viewBox", "0 0 320 " + alto);
+      const pr = Q.probs(s);
+      for (let i = 0; i < N; i++) {
+        const y = 8 + i * rh, mod = Math.sqrt(pr[i]), f = Q.fase(s, i);
+        el("text", { x: 4, y: y + 13, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, "|" + Q.etiqueta(s.n, i) + "⟩", svg);
+        el("text", { x: 4, y: y + 26, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "P = " + fmt(pr[i] * 100, 1) + " %", svg);
+        el("rect", { x: x0, y: y + 2, width: wmax, height: 20, rx: 3, style: "fill:var(--paper);stroke:var(--line);stroke-width:1" }, null, svg);
+        if (mod > 1e-9) el("rect", { x: x0, y: y + 2, width: Math.max(1.5, mod * wmax).toFixed(1), height: 20, rx: 3, style: "fill:" + Q.colorFase(f) }, null, svg);
+        el("text", { x: x0 + wmax + 8, y: y + 17, style: "font:500 11px var(--f-mono);fill:var(--ink)" }, mod > 1e-9 ? fmt(mod, 3) + " ∠ " + fmt(grados(f), 0) + "°" : "0", svg);
+        if (o.complejo) el("text", { x: x0, y: y + 33, style: "font:500 10px var(--f-mono);fill:var(--muted)" }, "α = " + cplx(s.re[i], s.im[i], 3), svg);
+      }
+      const y0 = N * rh + 14;
+      for (let k = 0; k < 24; k++) {
+        const a0 = k * Math.PI / 12, a1 = (k + 1) * Math.PI / 12, cx = 24, cy = y0 + 20, r = 17;
+        el("path", { d: "M" + cx + " " + cy + "L" + (cx + r * Math.cos(-a0)).toFixed(1) + " " + (cy + r * Math.sin(-a0)).toFixed(1) + "A" + r + " " + r + " 0 0 0 " + (cx + r * Math.cos(-a1)).toFixed(1) + " " + (cy + r * Math.sin(-a1)).toFixed(1) + "Z", style: "fill:" + Q.colorFase((a0 + a1) / 2) }, null, svg);
+      }
+      el("text", { x: 50, y: y0 + 14, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "color = fase: 0 rojo, π/2 verde amarillento,", svg);
+      el("text", { x: 50, y: y0 + 28, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "π cian, 3π/2 violeta (en sentido antihorario)", svg);
+    }
+    return { render };
+  })();
+    // Histograma de mediciones: barras en --good; la marca discontinua es la probabilidad de Born.
+  const Hi = (function () {
+    function render(svg, cuenta, esperado, etiquetas) {
+      const total = cuenta.reduce((a, b) => a + b, 0), k = cuenta.length;
+      svg.textContent = "";
+      svg.setAttribute("viewBox", "0 0 320 200");
+      const base = 150, alto = 110, w = Math.min(70, 270 / k - 12), paso = 290 / k;
+      el("line", { x1: 15, y1: base, x2: 305, y2: base, style: "stroke:var(--muted);stroke-width:1.2" }, null, svg);
+      cuenta.forEach((c, i) => {
+        const x = 15 + paso * i + (paso - w) / 2, h = total ? c / total * alto : 0;
+        el("rect", { x: x.toFixed(1), y: (base - h).toFixed(1), width: w.toFixed(1), height: Math.max(h, 0).toFixed(1), rx: 3, style: "fill:var(--good)" }, null, svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: (base - h - 6).toFixed(1), "text-anchor": "middle", style: "font:700 12px var(--f-mono);fill:var(--ink)" }, String(c), svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: base + 16, "text-anchor": "middle", style: "font:600 12px var(--f-mono);fill:var(--ink)" }, etiquetas[i], svg);
+        el("text", { x: (x + w / 2).toFixed(1), y: base + 30, "text-anchor": "middle", style: "font:500 10px var(--f-display);fill:var(--muted)" }, total ? fmt(c / total * 100, 1) + " %" : "", svg);
+        if (esperado) {
+          const ye = base - esperado[i] * alto;
+          el("line", { x1: (x - 6).toFixed(1), y1: ye.toFixed(1), x2: (x + w + 6).toFixed(1), y2: ye.toFixed(1), style: "stroke:var(--warm);stroke-width:2.4;stroke-dasharray:5 3" }, null, svg);
+        }
+      });
+      el("text", { x: 15, y: 192, style: "font:500 10px var(--f-display);fill:var(--muted)" }, esperado ? "barras: tus tiros · rayas: regla de Born" : "barras: tus tiros", svg);
+    }
+    return { render };
+  })();
+  let bs2 = true, cuenta = [0, 0], rnd1 = Q.azar(42);
+  function sistema() { // |0⟩ = brazo de abajo, |1⟩ = brazo de arriba (con el desfase)
+    const f = +$("#cq1l1-f").value * Math.PI / 180, s = Q.estado(1);
+    Q.aplicar(s, Q.G.H, 0);
+    Q.aplicar(s, Q.P(f), 0);
+    if (bs2) Q.aplicar(s, Q.G.H, 0);
+    return { s, f };
+  }
+  function haz(svg, x1, y1, x2, y2, p) {
+    const ancho = p < 0.005 ? 1.5 : 1.5 + 7 * p;
+    el("line", { x1, y1, x2, y2, style: p < 0.005 ? "stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 4" : "stroke:var(--warm);stroke-width:" + ancho.toFixed(1) + ";opacity:" + (0.35 + 0.65 * p).toFixed(2) + ";stroke-linecap:round" }, null, svg);
+  }
+  function divisor(svg, x, y, activo, rotulo, lado) {
+    const g = el("g", {}, null, svg);
+    el("rect", { x: x - 15, y: y - 15, width: 30, height: 30, rx: 3, transform: "rotate(45 " + x + " " + y + ")", style: activo ? "fill:var(--accent-soft);stroke:var(--accent);stroke-width:2" : "fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3" }, null, g);
+    el("line", { x1: x - 15, y1: y + 15, x2: x + 15, y2: y - 15, style: activo ? "stroke:var(--accent);stroke-width:2" : "stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3" }, null, g);
+    el("text", { x: lado ? x + 20 : x, y: lado ? y + 32 : y + 34, "text-anchor": lado ? "start" : "middle", style: "font:600 11px var(--f-display);fill:" + (activo ? "var(--ink)" : "var(--muted)") }, rotulo, g);
+  }
+  function espejo(svg, x, y, rotulo, dx, dy) {
+    el("line", { x1: x - 13, y1: y + 13, x2: x + 13, y2: y - 13, style: "stroke:var(--ink);stroke-width:4;stroke-linecap:round" }, null, svg);
+    el("text", { x: x + dx, y: y + dy, "text-anchor": "middle", style: "font:500 10px var(--f-display);fill:var(--muted)" }, rotulo, svg);
+  }
+  function dibuja() {
+    const { s, f } = sistema(), p = Q.probs(s), svg = $("#cq1l1-mz");
+    svg.textContent = "";
+    // tramos (probabilidades): entrada 1, cada brazo 1/2
+    haz(svg, 30, 190, 110, 190, 1);
+    haz(svg, 110, 190, 330, 190, 0.5); haz(svg, 330, 190, 330, 70, 0.5);
+    haz(svg, 110, 190, 110, 70, 0.5); haz(svg, 110, 70, 330, 70, 0.5);
+    if (bs2) { haz(svg, 330, 70, 330, 28, p[0]); haz(svg, 330, 70, 410, 70, p[1]); }
+    else { haz(svg, 330, 190, 330, 28, 0.5); haz(svg, 330, 70, 410, 70, 0.5); }
+    divisor(svg, 110, 190, true, "divisor 1");
+    divisor(svg, 330, 70, bs2, bs2 ? "divisor 2" : "sin divisor 2", true);
+    espejo(svg, 110, 70, "espejo", -2, -22);
+    espejo(svg, 330, 190, "espejo", 0, 28);
+    // desfasador en el brazo de arriba
+    el("rect", { x: 190, y: 58, width: 60, height: 24, rx: 4, style: "fill:var(--card);stroke:var(--warm);stroke-width:2" }, null, svg);
+    el("text", { x: 220, y: 75, "text-anchor": "middle", style: "font:italic 700 14px var(--f-display);fill:var(--warm)" }, "φ = " + grados(f) + "°", svg);
+    el("text", { x: 220, y: 50, "text-anchor": "middle", style: "font:500 10px var(--f-display);fill:var(--muted)" }, "brazo de arriba", svg);
+    el("text", { x: 220, y: 214, "text-anchor": "middle", style: "font:500 10px var(--f-display);fill:var(--muted)" }, "brazo de abajo", svg);
+    el("text", { x: 30, y: 176, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "un fotón", svg);
+    // detectores
+    el("rect", { x: 310, y: 10, width: 40, height: 18, rx: 4, style: "fill:var(--good-soft);stroke:var(--good);stroke-width:2" }, null, svg);
+    el("text", { x: 330, y: 23, "text-anchor": "middle", style: "font:700 12px var(--f-display);fill:var(--ink)" }, "D0", svg);
+    el("text", { x: 356, y: 23, style: "font:600 11px var(--f-mono);fill:var(--good)" }, fmt(p[0] * 100, 1) + " %", svg);
+    el("rect", { x: 410, y: 56, width: 44, height: 28, rx: 4, style: "fill:var(--good-soft);stroke:var(--good);stroke-width:2" }, null, svg);
+    el("text", { x: 432, y: 74, "text-anchor": "middle", style: "font:700 12px var(--f-display);fill:var(--ink)" }, "D1", svg);
+    el("text", { x: 432, y: 100, "text-anchor": "middle", style: "font:600 11px var(--f-mono);fill:var(--good)" }, fmt(p[1] * 100, 1) + " %", svg);
+    Am.render($("#cq1l1-am"), s);
+    const sv = $("#cq1l1-am"); // rótulos de los kets como detectores
+    sv.querySelectorAll("text").forEach(t => { const m = t.textContent.match(/^\|(\d)⟩$/); if (m) t.textContent = "D" + m[1]; });
+    Hi.render($("#cq1l1-hi"), cuenta, p, ["D0", "D1"]);
+    const out = $("#cq1l1-out"), a0 = [s.re[0], s.im[0]], a1 = [s.re[1], s.im[1]];
+    let m;
+    if (!bs2) m = "Sin el segundo divisor cada detector mira un solo brazo, así que cada fotón llega a D0 o a D1 con probabilidad 1/2, como una moneda. Mueve φ: no cambia nada, porque la fase de un brazo solo se nota cuando las dos rutas se vuelven a juntar en un divisor.";
+    else if (p[0] > 0.995) m = "Las dos rutas hacia D0 llegan en fase: sus amplitudes (1/2 y 1/2) se suman a " + cplx(a0[0], a0[1], 3) + " y la probabilidad es 1. Las dos rutas hacia D1 llegan en oposición y se cancelan. Un fotón que «podía» ir a D1 por dos caminos no llega nunca.";
+    else if (p[1] > 0.995) m = "Con φ = " + grados(f) + "° las rutas hacia D0 llegan en oposición y se cancelan, y las de D1 se suman: la probabilidad de D1 es 1. Misma máquina, otro desfase, otro detector: eso es interferencia.";
+    else m = "Las amplitudes hacia D0 son 1/2 y e^{iφ}/2 y suman " + cplx(a0[0], a0[1], 3) + ": P(D0) = cos²(φ/2) = " + fmt(p[0], 4) + ". Las probabilidades no se suman de a pedazos (1/4 + 1/4): se suman las amplitudes y después se eleva al cuadrado.";
+    mensaje(out, m);
+  }
+  function mil() { cuenta = Q.muestrear(sistema().s, 1000, Q.azar(42)); dibuja(); }
+  $("#cq1l1-bs2").addEventListener("click", e => { bs2 = !bs2; e.target.setAttribute("aria-pressed", bs2); e.target.textContent = "Segundo divisor: " + (bs2 ? "puesto" : "quitado"); mil(); });
+  $("#cq1l1-f").addEventListener("input", e => { $("#cq1l1-fv").textContent = e.target.value + "°"; mil(); });
+  $("#cq1l1-mil").addEventListener("click", mil);
+  $("#cq1l1-uno").addEventListener("click", () => { const r = Q.muestrear(sistema().s, 1, rnd1); cuenta = cuenta.map((c, i) => c + r[i]); dibuja(); });
+  $("#cq1l1-rs").addEventListener("click", () => { bs2 = true; rnd1 = Q.azar(42); const b = $("#cq1l1-bs2"); b.setAttribute("aria-pressed", "true"); b.textContent = "Segundo divisor: puesto"; $("#cq1l1-f").value = 0; $("#cq1l1-fv").textContent = "0°"; mil(); });
+  mil();
+})();
+</script>
+</body>
+</html>

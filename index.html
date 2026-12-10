@@ -39,7 +39,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 12 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> Curso completo: los 12 capítulos tienen sus laboratorios, diagramas y prácticas. Empieza por la <a href="temario.html">tabla de contenido</a> o por el primer capítulo.</p>
     <p><b>Para quién es.</b> Para estudiantes de computación que manejan vectores, matrices y números complejos. Lo necesario de álgebra lineal (producto interno, matrices unitarias, autovalores) se repasa en una línea y está completo en Álgebra lineal; no hace falta saber física. La criptografía poscuántica está en Criptografía.</p>
     <p><b>Cómo está hecho.</b> Un simulador de circuitos recorre el curso: empieza con un qubit en la esfera de Bloch, gana compuertas, qubits, medición y ruido capítulo a capítulo, y termina corriendo Grover, la transformada de Fourier y un código corrector. En cada laboratorio el lector arrastra compuertas y ve el vector de estado, las amplitudes con su fase y el histograma de mediciones. Las prácticas usan simuladores públicos y gratuitos.</p>
   </div>
@@ -53,33 +53,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-1" open><summary><h2><span class="pn">Parte 1</span> Un qubit</h2><span class="cuenta" data-etapa-cuenta="1"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="por-que-cuantica"><span class="n">01</span><b>Por qué computación cuántica: de probabilidades a amplitudes</b><p>Bits, bits al azar y qubits, y la interferencia como la diferencia que importa.</p></div>
-    <div class="mod soon" data-id="qubit-y-medicion"><span class="n">02</span><b>El qubit, la esfera de Bloch y la medición</b><p>La notación de Dirac, la fase global y relativa, la regla de Born y por qué medir destruye el estado.</p></div>
-    <div class="mod soon" data-id="compuertas-de-un-qubit"><span class="n">03</span><b>Compuertas de un qubit</b><p>Pauli, Hadamard, fase y rotaciones: cada compuerta es una matriz unitaria y un giro de la esfera.</p></div>
+    <a class="mod" data-id="por-que-cuantica" href="01-por-que-cuantica.html"><span class="n">01</span><b>Por qué computación cuántica: de probabilidades a amplitudes</b><p>Bits, bits al azar y qubits, y la interferencia como la diferencia que importa.</p></a>
+    <a class="mod" data-id="qubit-y-medicion" href="02-qubit-y-medicion.html"><span class="n">02</span><b>El qubit, la esfera de Bloch y la medición</b><p>La notación de Dirac, la fase global y relativa, la regla de Born y por qué medir destruye el estado.</p></a>
+    <a class="mod" data-id="compuertas-de-un-qubit" href="03-compuertas-de-un-qubit.html"><span class="n">03</span><b>Compuertas de un qubit</b><p>Pauli, Hadamard, fase y rotaciones: cada compuerta es una matriz unitaria y un giro de la esfera.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-2" open><summary><h2><span class="pn">Parte 2</span> Varios qubits</h2><span class="cuenta" data-etapa-cuenta="2"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="varios-qubits"><span class="n">04</span><b>Varios qubits: producto tensorial y compuertas controladas</b><p>El espacio de 2ⁿ amplitudes, CNOT, Toffoli y los conjuntos universales de compuertas.</p></div>
-    <div class="mod soon" data-id="entrelazamiento"><span class="n">05</span><b>Entrelazamiento, la desigualdad de Bell y la teleportación</b><p>Estados que no se pueden describir por partes, la prueba de que no hay variables ocultas locales y dos protocolos que los usan.</p></div>
+    <a class="mod" data-id="varios-qubits" href="04-varios-qubits.html"><span class="n">04</span><b>Varios qubits: producto tensorial y compuertas controladas</b><p>El espacio de 2ⁿ amplitudes, las compuertas de NO controlado y de Toffoli y los conjuntos universales de compuertas.</p></a>
+    <a class="mod" data-id="entrelazamiento" href="05-entrelazamiento.html"><span class="n">05</span><b>Entrelazamiento, la desigualdad de Bell y la teleportación</b><p>Estados que no se pueden describir por partes, la prueba de que no hay variables ocultas locales y dos protocolos que los usan.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-3" open><summary><h2><span class="pn">Parte 3</span> Algoritmos</h2><span class="cuenta" data-etapa-cuenta="3"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="primeros-algoritmos"><span class="n">06</span><b>Oráculos y primeros algoritmos: Deutsch-Jozsa, Bernstein-Vazirani y Simon</b><p>Problemas de consulta donde un circuito cuántico gana a cualquier algoritmo clásico.</p></div>
-    <div class="mod soon" data-id="grover"><span class="n">07</span><b>El algoritmo de Grover y la amplificación de amplitud</b><p>Buscar en N elementos con unas √N consultas, y por qué no se puede hacer mejor.</p></div>
-    <div class="mod soon" data-id="fourier-y-estimacion-de-fase"><span class="n">08</span><b>La transformada cuántica de Fourier y la estimación de fase</b><p>La transformada de Fourier sobre amplitudes con n² compuertas y su uso para leer autovalores.</p></div>
-    <div class="mod soon" data-id="shor"><span class="n">09</span><b>El algoritmo de Shor</b><p>Factorizar reduciendo a encontrar el orden de un número, y lo que eso significa para RSA.</p></div>
+    <a class="mod" data-id="primeros-algoritmos" href="06-primeros-algoritmos.html"><span class="n">06</span><b>Oráculos y primeros algoritmos: Deutsch-Jozsa, Bernstein-Vazirani y Simon</b><p>Problemas de consulta donde un circuito cuántico gana a cualquier algoritmo clásico.</p></a>
+    <a class="mod" data-id="grover" href="07-grover.html"><span class="n">07</span><b>El algoritmo de Grover y la amplificación de amplitud</b><p>Buscar en N elementos con unas √N consultas, la geometría de una rotación en un plano y por qué no se puede hacer mejor.</p></a>
+    <a class="mod" data-id="fourier-y-estimacion-de-fase" href="08-fourier-y-estimacion-de-fase.html"><span class="n">08</span><b>La transformada cuántica de Fourier y la estimación de fase</b><p>La transformada de Fourier sobre amplitudes con n² compuertas y su uso para leer autovalores.</p></a>
+    <a class="mod" data-id="shor" href="09-shor.html"><span class="n">09</span><b>El algoritmo de Shor</b><p>Factorizar se reduce a encontrar el orden de a módulo N, y la estimación de fase lo encuentra; con 15 y 21 de ejemplo.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-4" open><summary><h2><span class="pn">Parte 4</span> Máquinas reales</h2><span class="cuenta" data-etapa-cuenta="4"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="ruido-y-decoherencia"><span class="n">10</span><b>Ruido, decoherencia y matrices de densidad</b><p>Estados mixtos, canales cuánticos y los tiempos T1 y T2 que limitan un cálculo.</p></div>
-    <div class="mod soon" data-id="correccion-de-errores"><span class="n">11</span><b>Corrección de errores cuánticos</b><p>Proteger un qubit sin medirlo: del código de repetición al código de superficie y el teorema del umbral.</p></div>
-    <div class="mod soon" data-id="hardware-y-limites"><span class="n">12</span><b>El hardware actual y sus límites</b><p>Superconductores, iones, átomos neutros y fotones, la era NISQ y lo que la computación cuántica no va a hacer.</p></div>
+    <a class="mod" data-id="ruido-y-decoherencia" href="10-ruido-y-decoherencia.html"><span class="n">10</span><b>Ruido, decoherencia y matrices de densidad</b><p>Estados mixtos, canales cuánticos y los tiempos T1 y T2 que limitan un cálculo.</p></a>
+    <a class="mod" data-id="correccion-de-errores" href="11-correccion-de-errores.html"><span class="n">11</span><b>Corrección de errores cuánticos</b><p>Proteger un qubit sin medirlo: del código de repetición al código de superficie y el teorema del umbral.</p></a>
+    <a class="mod" data-id="hardware-y-limites" href="12-hardware-y-limites.html"><span class="n">12</span><b>El hardware actual y sus límites</b><p>Cuatro tecnologías, la era NISQ, la ventaja cuántica y los límites honestos de la computación cuántica.</p></a>
   </div>
 </details>
 

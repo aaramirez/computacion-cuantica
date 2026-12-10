@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corrección de errores · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="correccion-de-errores">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 12</span><h1>Corrección de errores cuánticos</h1><p class="lede">El capítulo anterior terminó con una cuenta incómoda: con un 0,5 % de error por compuerta, un circuito pierde la mitad de su fidelidad en unas 138 compuertas, y Shor necesita miles de millones. La salida no es construir qubits perfectos sino proteger la información con redundancia, como hace un disco o un enlace de fibra con sus códigos de corrección. En el mundo cuántico eso parece imposible por tres razones (no se puede copiar, medir destruye y los errores son continuos), y sin embargo funciona. Este capítulo explica cómo: el código de repetición (guardar un dato varias veces y votar) de tres qubits y la medición del síndrome, el código de Shor de nueve qubits, el formalismo de estabilizadores y el código de Steane, el código de superficie sobre una rejilla, el teorema del umbral y el costo real de un qubit lógico en qubits físicos.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p>Con este capítulo el simulador gana la pieza de protección: <b>qubits de revisión</b> (ancillas) que miden el síndrome, una rejilla de código de superficie y una curva del umbral. Usa el ruido del <a href="10-ruido-y-decoherencia.html">capítulo 10</a> y la no clonación del <a href="05-entrelazamiento.html">capítulo 5</a>; prepara el <a href="12-hardware-y-limites.html">capítulo 12</a>, donde el hardware real se mide contra estas cuentas.</p></div></section>
+<section><h2>Por qué no basta copiar: no clonación y errores continuos</h2><div class="prose"><p>En un enlace clásico se protege un bit repitiéndolo, con un <b>código de repetición</b> (<i>repetition code</i>): se manda <span class="math">0 \to 000</span> y <span class="math">1 \to 111</span>, y el receptor <b>vota por mayoría</b>. Si un bit cambia, los otros dos lo corrigen. En un qubit parece que todo falla:</p><ol class="steps"><li><span><b>No se puede copiar.</b> Para repetir <span class="math">|\psi\rangle</span> tres veces hay que construir <span class="math">|\psi\rangle|\psi\rangle|\psi\rangle</span>, y el teorema de no clonación (<a href="05-entrelazamiento.html">capítulo 5</a>) lo prohíbe para un estado desconocido.</span></li><li><span><b>Medir destruye.</b> Votar exige leer cada copia, y leer colapsa la superposición (<a href="02-qubit-y-medicion.html">capítulo 2</a>).</span></li><li><span><b>Los errores son continuos.</b> Un bit solo se voltea o no; un qubit puede rotar un ángulo <span class="math">\epsilon</span> cualquiera. Hay infinitos errores posibles, y no se pueden corregir uno por uno.</span></li></ol></div><div class="analogia"><b>Imagínalo así</b><p>Es como proteger una carta escrita a mano que no se puede fotocopiar ni leer en voz alta. Se guarda la carta en tres cajas encadenadas de modo que ninguna caja la contiene sola, y en vez de abrirlas se <b>comparan las cerraduras de a pares</b>: «¿la caja 1 y la caja 2 se abrieron igual?». Si una cerradura fue forzada, la comparación lo delata y se sabe cuál reparar, sin haber leído nunca la carta.</p></div><div class="prose"><p>Cada obstáculo tiene su respuesta, y juntas son todo el campo:</p><ul><li><b>Contra la no clonación: redundancia sin copia.</b> El estado se reparte en un estado entrelazado, como <span class="math">a|000\rangle + b|111\rangle</span>. No es <span class="math">|\psi\rangle^{\otimes 3}</span> (esa tendría términos cruzados como <span class="math">|001\rangle</span>): es una <b>codificación</b>, y se puede construir con CNOT (<i>controlled-NOT</i>, NOT controlado: invierte un qubit si otro vale 1).</li><li><b>Contra la medición: medir el síndrome, no el estado.</b> Se miden <b>paridades</b> entre qubits («¿son iguales?»), que no dicen qué valor tienen. Se aprende qué error hubo y no se aprende nada de lo que se calcula.</li><li><b>Contra lo continuo: la digitalización de errores.</b> Un error pequeño de un qubit es una combinación de los cuatro Paulis, <span class="math">E = e_0 I + e_1 X + e_2 Y + e_3 Z</span> (cualquier matriz <span class="math">2\times2</span> lo es). Medir el síndrome <b>proyecta</b> esa combinación sobre uno de sus términos: o no hubo error, o hubo exactamente un <span class="math">X</span>, un <span class="math">Y</span> o un <span class="math">Z</span>. Con una rotación <span class="math">R_x(\epsilon) = \cos\frac{\epsilon}{2}\,I - i\sin\frac{\epsilon}{2}\,X</span> del eje <span class="math">x</span>, el síndrome da «ningún error» con probabilidad <span class="math">\cos^2\frac{\epsilon}{2}</span> y «hubo un <span class="math">X</span>» con <span class="math">\sin^2\frac{\epsilon}{2}</span>; en el segundo caso se aplica <span class="math">X</span> y queda corregido. <b>Basta saber corregir <span class="math">X</span> y <span class="math">Z</span></b> (y de ahí <span class="math">Y</span>).</li></ul></div><figure class="fig fig-esquema" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 800 380" style="min-width:680px" role="img" aria-label="Tres filas, cada una con un obstáculo a la izquierda y su respuesta a la derecha. Primera fila: no se puede copiar un estado desconocido por la no clonación, y la respuesta es codificar con entrelazamiento, a cero cero cero más b uno uno uno, en vez de copiar. Segunda fila: medir destruye la superposición, y la respuesta es medir paridades entre qubits, el síndrome, y no los qubits. Tercera fila: los errores son un continuo de rotaciones, y la respuesta es la digitalización de errores: al medir el síndrome solo quedan X, Y, Z o ningún error. Abajo, la analogía clásica: copiar tres veces y votar por mayoría." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f111-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f111-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f111-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f111-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f111-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CORREGIR ERRORES CUÁNTICOS: TRES OBSTÁCULOS, TRES RESPUESTAS</text>
+<text x="150" y="58" class="t t-b" text-anchor="middle" style="fill:var(--warm)">Lo que impide el truco clásico</text>
+<text x="630" y="58" class="t t-b" text-anchor="middle" style="fill:var(--good)">Lo que se hace en su lugar</text>
+<rect x="30" y="76" width="240" height="62" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="150" y="104" class="t t-b" text-anchor="middle">No se puede copiar</text>
+<text x="150" y="124" class="t t-m" text-anchor="middle">teorema de no clonación</text>
+<rect x="500" y="76" width="270" height="62" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="635" y="104" class="t t-b" text-anchor="middle">Codificar, no copiar</text>
+<text x="635" y="124" class="t t-m" text-anchor="middle">a|0⟩ + b|1⟩  →  a|000⟩ + b|111⟩</text>
+<line x1="272" y1="107" x2="498" y2="107" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f111-m)"/>
+<rect x="30" y="156" width="240" height="62" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="150" y="184" class="t t-b" text-anchor="middle">Medir destruye</text>
+<text x="150" y="204" class="t t-m" text-anchor="middle">colapsa la superposición</text>
+<rect x="500" y="156" width="270" height="62" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="635" y="184" class="t t-b" text-anchor="middle">Medir paridades, no qubits</text>
+<text x="635" y="204" class="t t-m" text-anchor="middle">el síndrome (Z0Z1, Z1Z2) no dice a ni b</text>
+<line x1="272" y1="187" x2="498" y2="187" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f111-m)"/>
+<rect x="30" y="236" width="240" height="62" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="150" y="264" class="t t-b" text-anchor="middle">Los errores son un continuo</text>
+<text x="150" y="284" class="t t-m" text-anchor="middle">rotaciones de cualquier ángulo</text>
+<rect x="500" y="236" width="270" height="62" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="635" y="264" class="t t-b" text-anchor="middle">Digitalizar al medir</text>
+<text x="635" y="284" class="t t-m" text-anchor="middle">queda X, Y, Z o nada, y se corrige</text>
+<line x1="272" y1="267" x2="498" y2="267" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f111-m)"/>
+<text x="385" y="318" class="t t-m" text-anchor="middle">Clásico: copiar tres veces y votar por mayoría. Cuántico: el mismo resultado sin copiar ni leer.</text>
+<text x="385" y="345" class="t t-b" text-anchor="middle">Se aprende qué error hubo, no qué se estaba calculando.</text>
+</svg></div><figcaption><b>Tres obstáculos y tres respuestas.</b> A la izquierda, lo que impide copiar el truco clásico: no clonación, la medición destruye el estado y los errores son un continuo. A la derecha, la respuesta de cada uno: codificar en un estado entrelazado en lugar de copiar, medir paridades (el síndrome) en lugar de qubits, y digitalizar el error al medir (solo quedan <span class="math">X</span>, <span class="math">Y</span>, <span class="math">Z</span> o nada).</figcaption></figure></section>
+<section><h2>El código de repetición de tres qubits y la medición del síndrome</h2><div class="prose"><p>El código más simple protege contra un solo tipo de error, la <b>inversión de bit</b> (<span class="math">X</span>). Se <b>codifica</b> un qubit <span class="math">a|0\rangle + b|1\rangle</span> en tres:</p><div class="math-display">a|0\rangle + b|1\rangle \;\longmapsto\; a|000\rangle + b|111\rangle,</div><p>con dos CNOT desde <span class="math">q_0</span> hacia <span class="math">q_1</span> y <span class="math">q_2</span> (el estado de <span class="math">q_0</span> ya traía las amplitudes y las CNOT las reparten). Se llama <b>estado lógico</b> (<i>logical state</i>) al codificado: <span class="math">|0_L\rangle = |000\rangle</span>, <span class="math">|1_L\rangle = |111\rangle</span>. Si un <span class="math">X</span> voltea un qubit cualquiera, el estado sale del subespacio de «todos iguales»; ahí se ve el error.</p><p>Para detectarlo se miden dos <b>paridades</b>, los observables <span class="math">Z_0Z_1</span> y <span class="math">Z_1Z_2</span> (sus valores son <span class="math">+1</span> si los dos qubits son iguales y <span class="math">-1</span> si son distintos). Cada una se mide con un <b>qubit auxiliar</b> (<i>ancilla</i>) que recibe dos CNOT, una desde cada qubit del par, y luego se mide el auxiliar: lee <span class="math">0</span> si los dos eran iguales y <span class="math">1</span> si eran distintos. El resultado es el <b>síndrome</b> (<i>syndrome</i>), de dos bits <span class="math">(s_1, s_2)</span>:</p><div class="tbl"><table><thead><tr><th>Síndrome (s1, s2)</th><th>Qué pasó</th><th>Corrección</th></tr></thead><tbody><tr><td>00</td><td>sin error</td><td>nada</td></tr><tr><td>10</td><td>X en q0</td><td>X en q0</td></tr><tr><td>11</td><td>X en q1</td><td>X en q1</td></tr><tr><td>01</td><td>X en q2</td><td>X en q2</td></tr></tbody></table></div><p>Un ejemplo con el estado del capítulo 2, <span class="math">a = \cos\frac{\pi}{6}</span> y <span class="math">b = e^{i\pi/4}\sin\frac{\pi}{6}</span>. Un <span class="math">X</span> en <span class="math">q_1</span> lo vuelve <span class="math">a|010\rangle + b|101\rangle</span>. En <b>las dos</b> ramas <span class="math">q_0 \ne q_1</span> y <span class="math">q_1 \ne q_2</span>: el síndrome es <span class="math">11</span> con certeza, y por eso <b>medirlo no colapsa la superposición</b> entre <span class="math">a|\ldots\rangle</span> y <span class="math">b|\ldots\rangle</span>: el síndrome es el mismo para las dos amplitudes y no revela nada de <span class="math">a</span> y <span class="math">b</span>. Se aplica <span class="math">X</span> a <span class="math">q_1</span> y vuelve <span class="math">a|000\rangle + b|111\rangle</span>.</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 800 380" style="min-width:700px" role="img" aria-label="Circuito del código de repetición de tres qubits con cinco cables: q0, q1 y q2 de datos y dos auxiliares, s1 y s2. Primero, dos CNOT desde q0 hacia q1 y q2 codifican a cero cero cero más b uno uno uno. Después un error X en un qubit, dibujado en rojo sobre q1. Luego el auxiliar s1 recibe CNOT desde q0 y desde q1 y mide la paridad Z0 Z1; s2 recibe desde q1 y q2 y mide Z1 Z2; se miden los dos auxiliares. Por último una corrección X en el qubit que indica el síndrome. A la derecha, la tabla del síndrome: 00 nada, 10 corrige q0, 11 corrige q1, 01 corrige q2." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f112-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f112-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f112-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f112-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f112-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CÓDIGO DE REPETICIÓN DE TRES QUBITS</text>
+<line x1="60" y1="80" x2="560" y2="80" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="60" y1="124" x2="560" y2="124" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="60" y1="168" x2="560" y2="168" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="60" y1="232" x2="560" y2="232" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="60" y1="276" x2="560" y2="276" style="stroke:var(--muted);stroke-width:1.6"/>
+<text x="14" y="85" class="t t-b t-mono" text-anchor="start">q0</text>
+<text x="14" y="129" class="t t-b t-mono" text-anchor="start">q1</text>
+<text x="14" y="173" class="t t-b t-mono" text-anchor="start">q2</text>
+<text x="14" y="237" class="t t-b t-mono" text-anchor="start">s1</text>
+<text x="14" y="281" class="t t-b t-mono" text-anchor="start">s2</text>
+<text x="78" y="68" class="t t-xs t-mono" text-anchor="start">a|0⟩+b|1⟩</text>
+<text x="78" y="116" class="t t-xs t-mono" text-anchor="start">|0⟩</text>
+<text x="78" y="160" class="t t-xs t-mono" text-anchor="start">|0⟩</text>
+<text x="78" y="224" class="t t-xs t-mono" text-anchor="start">|0⟩</text>
+<text x="78" y="268" class="t t-xs t-mono" text-anchor="start">|0⟩</text>
+<line x1="150" y1="80" x2="150" y2="124" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="150" cy="80" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="150" cy="124" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="139" y1="124" x2="161" y2="124" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="150" y1="113" x2="150" y2="135" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="190" y1="80" x2="190" y2="168" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="190" cy="80" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="190" cy="168" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="179" y1="168" x2="201" y2="168" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="190" y1="157" x2="190" y2="179" style="stroke:var(--ink);stroke-width:1.8"/>
+<rect x="240" y="107" width="34" height="34" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="257" y="130" class="t t-b t-mono" text-anchor="middle" style="fill:var(--warm)">X</text>
+<text x="257" y="204" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">error X</text>
+<text x="257" y="220" class="t t-xs t-m" text-anchor="middle">(en cualquiera)</text>
+<line x1="322" y1="80" x2="322" y2="232" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="322" cy="80" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="322" cy="232" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="311" y1="232" x2="333" y2="232" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="322" y1="221" x2="322" y2="243" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="358" y1="124" x2="358" y2="232" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="358" cy="124" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="358" cy="232" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="347" y1="232" x2="369" y2="232" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="358" y1="221" x2="358" y2="243" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="394" y1="124" x2="394" y2="276" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="394" cy="124" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="394" cy="276" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="383" y1="276" x2="405" y2="276" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="394" y1="265" x2="394" y2="287" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="430" y1="168" x2="430" y2="276" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="430" cy="168" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<circle cx="430" cy="276" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="419" y1="276" x2="441" y2="276" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="430" y1="265" x2="430" y2="287" style="stroke:var(--ink);stroke-width:1.8"/>
+<rect x="458" y="216" width="34" height="32" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.8"/>
+<text x="475" y="237" class="t t-b t-mono" text-anchor="middle">M</text>
+<rect x="458" y="260" width="34" height="32" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.8"/>
+<text x="475" y="281" class="t t-b t-mono" text-anchor="middle">M</text>
+<rect x="512" y="60" width="40" height="128" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.8"/>
+<text x="532" y="129" class="t t-b t-mono" text-anchor="middle">X?</text>
+<line x1="492" y1="232" x2="532" y2="232" style="stroke:var(--good);stroke-width:1.6"/>
+<line x1="532" y1="232" x2="532" y2="190" style="stroke:var(--good);stroke-width:1.6" marker-end="url(#f112-g)"/>
+<line x1="492" y1="279" x2="520" y2="279" style="stroke:var(--good);stroke-width:1.6"/>
+<line x1="130" y1="320" x2="210" y2="320" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="170" y="338" class="t t-xs t-b t-m" text-anchor="middle">1 Codificar</text>
+<line x1="230" y1="320" x2="285" y2="320" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="257.5" y="338" class="t t-xs t-b t-m" text-anchor="middle">2 Error</text>
+<line x1="306" y1="320" x2="505" y2="320" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="405.5" y="338" class="t t-xs t-b t-m" text-anchor="middle">3 Síndrome (se miden los auxiliares)</text>
+<line x1="508" y1="320" x2="556" y2="320" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="532" y="338" class="t t-xs t-b t-m" text-anchor="middle">4</text>
+<text x="532" y="352" class="t t-xs t-b t-m" text-anchor="middle">Corregir</text>
+<rect x="600" y="60" width="184" height="200" rx="8" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="692" y="84" class="t t-xs t-b t-m" text-anchor="middle">SÍNDROME (s1 s2)</text>
+<text x="624" y="116" class="t t-b t-mono" text-anchor="start">00</text>
+<text x="678" y="116" class="t t-mono" text-anchor="start">nada</text>
+<text x="624" y="150" class="t t-b t-mono" text-anchor="start">10</text>
+<text x="678" y="150" class="t t-mono" text-anchor="start">X en q0</text>
+<text x="624" y="184" class="t t-b t-mono" text-anchor="start">11</text>
+<text x="678" y="184" class="t t-mono" text-anchor="start">X en q1</text>
+<text x="624" y="218" class="t t-b t-mono" text-anchor="start">01</text>
+<text x="678" y="218" class="t t-mono" text-anchor="start">X en q2</text>
+<text x="692" y="244" class="t t-xs t-m" text-anchor="middle">s1 = Z0Z1, s2 = Z1Z2</text>
+<text x="20" y="368" class="t t-m" text-anchor="start">Los auxiliares guardan paridades: dicen si dos qubits son iguales, nunca su valor.</text>
+</svg></div><figcaption><b>Código de repetición de tres qubits.</b> Los cables, de arriba abajo: <span class="math">q_0</span>, <span class="math">q_1</span>, <span class="math">q_2</span> (datos) y dos auxiliares, <span class="math">s_1</span> y <span class="math">s_2</span>. (1) Dos CNOT desde <span class="math">q_0</span> codifican. (2) Un error <span class="math">X</span> en cualquier qubit (rojo). (3) El auxiliar <span class="math">s_1</span> recibe CNOT desde <span class="math">q_0</span> y <span class="math">q_1</span> (mide <span class="math">Z_0Z_1</span>) y <span class="math">s_2</span> desde <span class="math">q_1</span> y <span class="math">q_2</span> (mide <span class="math">Z_1Z_2</span>); luego se miden los dos. (4) Según el síndrome, una corrección <span class="math">X</span> en el qubit señalado. El estado codificado nunca se mide.</figcaption></figure><div class="prose"><p>Si cada qubit se invierte con probabilidad <span class="math">p</span> de forma independiente, el código <b>falla</b> cuando se invierten dos o tres (la votación se equivoca): la probabilidad de error lógico es</p><div class="math-display">p_L = 3p^2(1-p) + p^3 = 3p^2 - 2p^3.</div><p>Con <span class="math">p = 0{,}01</span> da <span class="math">0{,}000298</span>; con <span class="math">p = 0{,}1</span>, <span class="math">0{,}028</span>; con <span class="math">p = 0{,}3</span>, <span class="math">0{,}216</span>; con <span class="math">p = 0{,}5</span>, exactamente <span class="math">0{,}5</span>. El código <b>mejora</b> el qubit solo cuando <span class="math">p &lt; 1/2</span>, y la mejora es <b>cuadrática</b>: reducir <span class="math">p</span> a una décima reduce <span class="math">p_L</span> a una centésima. Pero hay una trampa: este código solo ve inversiones de bit. Un error de <b>fase</b> <span class="math">Z</span> en cualquier qubit cambia el estado a <span class="math">a|000\rangle - b|111\rangle</span> con síndrome <span class="math">00</span>, y pasa <b>inadvertido</b>: la probabilidad de un <span class="math">Z</span> lógico es <span class="math">3p(1-p)^2 + p^3</span>, mayor que <span class="math">p</span>. Con <span class="math">p = 0{,}01</span> son <span class="math">0{,}0294</span>, casi el triple, así que <b>un código que solo cuida un tipo de error empeora el otro</b>. El caso simétrico (cambiar a la base <span class="math">\{|+\rangle, |-\rangle\}</span> con Hadamard) corrige fases y deja pasar bits. Hacen falta los dos a la vez.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Código de repetición: inyecta un error, mide el síndrome y corrige sin tocar el estado codificado</h3></div><p class="hint">Un simulador de 5 qubits (3 de datos y 2 auxiliares) con el estado del capítulo 2 (<span class="math">\theta = \pi/3</span>, <span class="math">\varphi = \pi/4</span>). Pulsa «Paso» para codificar, inyectar los errores que marcaste, medir el síndrome y corregir. Con un solo <span class="math">X</span> el síndrome lo ubica y la fidelidad vuelve a 1; con dos <span class="math">X</span> el código <b>corrige mal</b> (el error lógico <span class="math">3p^2</span>) y la fidelidad cae a <span class="math">0{,}375</span>; con un <span class="math">Z</span> el síndrome es <span class="math">00</span> y la fidelidad queda en <span class="math">0{,}25</span>: no lo ve.</p><style>
+[id="11-lab-1"] .cq11l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="11-lab-1"] .cq11l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="11-lab-1"] .cq11l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="11-lab-1"] .cq11l1-sc{overflow-x:auto}
+[id="11-lab-1"] .cq11l1-sc svg{display:block;width:100%;height:auto}
+[id="11-lab-1"] .cq11l1-err{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+[id="11-lab-1"] .cq11l1-err b{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+[id="11-lab-1"] .cq11l1-err button.z[aria-pressed="true"]{background:var(--warm);border-color:var(--warm)}
+</style>
+<div class="opciones">
+  <label>Ángulo θ del estado (φ = π/4): <output id="cq11l1-tv">π/3</output>
+    <input type="range" id="cq11l1-th" min="0" max="180" value="60" step="15">
+  </label>
+</div>
+<div class="cq11l1-err" role="group" aria-label="Errores a inyectar">
+  <b>Inyectar X (inversión de bit)</b>
+  <button type="button" id="cq11l1-x0" aria-pressed="false">X en q0</button>
+  <button type="button" id="cq11l1-x1" aria-pressed="false">X en q1</button>
+  <button type="button" id="cq11l1-x2" aria-pressed="false">X en q2</button>
+</div>
+<div class="cq11l1-err" role="group" aria-label="Errores de fase a inyectar" style="margin-top:6px">
+  <b>Inyectar Z (inversión de fase)</b>
+  <button type="button" class="z" id="cq11l1-z0" aria-pressed="false">Z en q0</button>
+  <button type="button" class="z" id="cq11l1-z1" aria-pressed="false">Z en q1</button>
+  <button type="button" class="z" id="cq11l1-z2" aria-pressed="false">Z en q2</button>
+</div>
+<div class="btns" role="group" aria-label="Acciones" style="margin-top:10px">
+  <button type="button" class="primary" id="cq11l1-paso">Paso</button>
+  <button type="button" id="cq11l1-todo">Correr todo</button>
+  <button type="button" id="cq11l1-reset">Reiniciar</button>
+</div>
+<div class="cq11l1-pan">
+  <div class="cq11l1-caja"><span class="cq11l1-rot">El circuito (el paso actual, resaltado)</span><div class="cq11l1-sc" id="cq11l1-circ"></div></div>
+  <div class="cq11l1-caja"><span class="cq11l1-rot">Amplitudes de los 3 qubits de datos</span><div class="cq11l1-sc" id="cq11l1-amps"></div>
+    <div class="legend"><span><i style="background:hsl(0 70% 50%)"></i>fase 0</span><span><i style="background:hsl(120 70% 50%)"></i>2π/3</span><span><i style="background:hsl(240 70% 50%)"></i>4π/3</span></div></div>
+</div>
+<div class="readout texto" id="cq11l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación exacta de 5 qubits con el núcleo del curso (q0 es el bit de la izquierda). Largo de la barra = |amplitud|; color = fase. El síndrome (s1, s2) mide Z0Z1 y Z1Z2 con los dos auxiliares q3 y q4. La fidelidad compara los 3 qubits de datos con el estado codificado ideal a|000⟩ + b|111⟩. Marca dos X para ver el fallo lógico y un Z para ver el error que este código no detecta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Codifica un qubit en tres, inyecta errores <span class="math">X</span> y <span class="math">Z</span> y mira cuáles corrige el código (Qiskit, con vectores de estado exactos)</h3></div><p>Necesitas la carpeta <code>cuantica</code> con su entorno virtual y Qiskit (<code>pip install qiskit</code>; ya lo tienes si hiciste el <a href="04-varios-qubits.html">capítulo 4</a>). En vez de medir los auxiliares, la corrección usa compuertas Toffoli (<i>CCNOT</i>: invierten un qubit si otros dos valen 1) controladas por el síndrome (el principio de la <b>medición diferida</b>, <i>deferred measurement</i>: dejar la medición para el final no cambia el resultado): da el mismo resultado y deja calcular con vectores de estado exactos. Crea <code>repeticion.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln">from math import pi</span>
+<span class="ln">from qiskit import QuantumCircuit</span>
+<span class="ln">from qiskit.quantum_info import Statevector, partial_trace, state_fidelity</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def codificar():</span>
+<span class="ln">    qc = QuantumCircuit(3)</span>
+<span class="ln">    qc.ry(pi / 3, 0)            # el estado del capítulo 2: theta = pi/3 ...</span>
+<span class="ln">    qc.p(pi / 4, 0)             # ... y phi = pi/4</span>
+<span class="ln">    qc.cx(0, 1)</span>
+<span class="ln">    qc.cx(0, 2)                 # a|0&gt; + b|1&gt;  -&gt;  a|000&gt; + b|111&gt;</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def circuito(errores_x=(), errores_z=()):</span>
+<span class="ln">    qc = QuantumCircuit(5)      # q0, q1, q2: datos; q3 y q4: síndrome</span>
+<span class="ln">    qc.compose(codificar(), qubits=[0, 1, 2], inplace=True)</span>
+<span class="ln">    for q in errores_x:</span>
+<span class="ln">        qc.x(q)</span>
+<span class="ln">    for q in errores_z:</span>
+<span class="ln">        qc.z(q)</span>
+<span class="ln">    qc.cx(0, 3); qc.cx(1, 3)    # q3 guarda Z0Z1</span>
+<span class="ln">    qc.cx(1, 4); qc.cx(2, 4)    # q4 guarda Z1Z2</span>
+<span class="ln">    qc.x(4); qc.ccx(3, 4, 0); qc.x(4)    # 10 -&gt; X en q0</span>
+<span class="ln">    qc.ccx(3, 4, 1)                      # 11 -&gt; X en q1</span>
+<span class="ln">    qc.x(3); qc.ccx(3, 4, 2); qc.x(3)    # 01 -&gt; X en q2</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">ideal = Statevector(codificar())</span>
+<span class="ln">casos = [("sin error", (), ()), ("X en q0", (0,), ()), ("X en q1", (1,), ()), ("X en q2", (2,), ()),</span>
+<span class="ln">         ("X en q0 y q1", (0, 1), ()), ("Z en q1", (), (1,))]</span>
+<span class="ln">print("caso            síndrome  fidelidad con el estado codificado")</span>
+<span class="ln">for nombre, ex, ez in casos:</span>
+<span class="ln">    estado = Statevector(circuito(ex, ez))</span>
+<span class="ln">    datos = partial_trace(estado, [3, 4])</span>
+<span class="ln">    p = estado.probabilities([3, 4])          # índices: q3 + 2*q4</span>
+<span class="ln">    q3, q4 = int(np.argmax(p)) &amp; 1, int(np.argmax(p)) &gt;&gt; 1</span>
+<span class="ln">    print(f"{nombre:14s}  {q3}{q4}        {state_fidelity(datos, ideal):.4f}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 40 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python repeticion.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 repeticion.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: los síndromes son <code>10</code>, <code>11</code> y <code>01</code> para un <span class="math">X</span> en <span class="math">q_0</span>, <span class="math">q_1</span> y <span class="math">q_2</span>, y la fidelidad vuelve a <span class="math">1{,}0000</span> en los tres. Con <span class="math">X</span> en dos qubits el síndrome apunta al tercero, el «arreglo» voltea los tres y la fidelidad cae a <span class="math">0{,}3750</span>. Con un <span class="math">Z</span> el síndrome es <code>00</code> (nadie lo ve) y la fidelidad es <span class="math">0{,}2500</span>. Prueba otro estado cambiando <code>pi / 3</code> por <code>0</code> (el estado <span class="math">|0\rangle</span>): ahora el <span class="math">Z</span> no se nota, porque <span class="math">Z|0\rangle = |0\rangle</span>; el error de fase solo hace daño cuando hay superposición.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Compara la fórmula <span class="math">3p^2 - 2p^3</span> con una simulación Monte Carlo y con códigos de repetición más largos</h3></div><p>Con NumPy (ya instalado) se simulan las inversiones de bit y la votación por mayoría, que es lo que el síndrome decide. Crea <code>repeticion_mc.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln">from math import comb</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(42)</span>
+<span class="ln">TIROS = 200_000</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def exacto(n, p):</span>
+<span class="ln">    """Probabilidad de que fallen más de la mitad de los n qubits."""</span>
+<span class="ln">    return sum(comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("   n      p    simulado    exacto")</span>
+<span class="ln">for n in (3, 5, 7):</span>
+<span class="ln">    for p in (0.01, 0.1, 0.3, 0.5):</span>
+<span class="ln">        fallos = (rng.random((TIROS, n)) &lt; p).sum(axis=1)</span>
+<span class="ln">        print(f"{n:4d} {p:6.2f} {np.mean(fallos &gt; n // 2):10.5f} {exacto(n, p):10.5f}")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo con el entorno virtual activo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python repeticion_mc.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 repeticion_mc.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: con <span class="math">n = 3</span> y <span class="math">p = 0{,}1</span> la simulación da cerca de <span class="math">0{,}028</span> y la fórmula, <span class="math">0{,}028</span>. Con <span class="math">p = 0{,}01</span> el error lógico baja a <span class="math">0{,}0003</span> para <span class="math">n = 3</span> y a <span class="math">0{,}00001</span> para <span class="math">n = 5</span>: cada par de qubits más multiplica la mejora. Con <span class="math">p = 0{,}5</span> el código no mejora nada (siempre <span class="math">0{,}5</span>) y con <span class="math">p = 0{,}3</span> la mejora es pequeña (<span class="math">0{,}216</span> con <span class="math">n = 3</span>). Es la forma que tendrá el umbral más adelante: <b>por debajo de un cierto <span class="math">p</span> agregar redundancia ayuda, y por encima no</b>.</p></div></section>
+<section><h2>El código de Shor de nueve qubits</h2><div class="prose"><p>Peter Shor mostró en 1995 que sí se pueden corregir <b>los dos</b> errores a la vez, con una idea de pura composición: <b>concatenar</b> (<i>concatenate</i>) dos códigos de repetición. Para el error de fase usa el código de repetición en la base <span class="math">\{|+\rangle, |-\rangle\}</span>, y para cada qubit de ese código usa otro código de repetición contra bits:</p><div class="math-display">|0_L\rangle = \frac{(|000\rangle + |111\rangle)^{\otimes 3}}{2\sqrt2}, \qquad |1_L\rangle = \frac{(|000\rangle - |111\rangle)^{\otimes 3}}{2\sqrt2}.</div><p>Nueve qubits en <b>tres bloques de tres</b>. Cada bloque es un código de repetición contra <span class="math">X</span> (dentro de un bloque se comparan los qubits de a pares, <span class="math">Z_1Z_2</span>, <span class="math">Z_2Z_3</span>, como antes). Un error <span class="math">Z</span> en cualquier qubit de un bloque cambia el signo relativo de <b>ese bloque</b>; para verlo se comparan los signos de los bloques de a pares (con productos de seis <span class="math">X</span>: <span class="math">X_1\cdots X_6</span> y <span class="math">X_4\cdots X_9</span>) y se corrige el bloque que desentona. Un <span class="math">Y = iXZ</span> es las dos cosas a la vez, y los dos síndromes lo localizan. En total son <b>8 mediciones de síndrome</b> (6 de paridad <span class="math">ZZ</span> y 2 de signo): 9 qubits menos 1 qubit lógico dejan 8 generadores.</p></div><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 800 380" style="min-width:700px" role="img" aria-label="El código de Shor de nueve qubits como tres bloques de tres qubits. Cada bloque es un código de repetición contra inversiones de bit: dentro de un bloque se miden las paridades Z1 Z2 y Z2 Z3. Los tres bloques, comparados de a pares, forman un código de repetición contra inversiones de fase: se miden seis X a la vez, X1 a X6 y X4 a X9. El estado lógico cero es el producto de tres veces cero cero cero más uno uno uno, y el lógico uno cambia el signo más por menos. Corrige cualquier error de un solo qubit." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f113-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f113-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f113-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f113-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f113-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL CÓDIGO DE SHOR [[9, 1, 3]]: TRES BLOQUES DE TRES</text>
+<text x="400" y="52" class="t t-mono t-xs" text-anchor="middle">|0_L⟩ = (|000⟩+|111⟩)(|000⟩+|111⟩)(|000⟩+|111⟩) / 2√2      |1_L⟩: los tres con |000⟩ − |111⟩</text>
+<rect x="50" y="84" width="210" height="150" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="155" y="106" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Bloque 1</text>
+<circle cx="85" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="85" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q1</text>
+<circle cx="155" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="155" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q2</text>
+<circle cx="225" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="225" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q3</text>
+<line x1="102" y1="156" x2="138" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<line x1="172" y1="156" x2="208" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<text x="120" y="143" class="t t-xs t-mono" text-anchor="middle">Z1Z2</text>
+<text x="190" y="143" class="t t-xs t-mono" text-anchor="middle">Z2Z3</text>
+<text x="155" y="208" class="t t-xs t-m" text-anchor="middle">corrige un X dentro</text>
+<text x="155" y="224" class="t t-xs t-m" text-anchor="middle">del bloque</text>
+<rect x="295" y="84" width="210" height="150" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="400" y="106" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Bloque 2</text>
+<circle cx="330" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="330" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q4</text>
+<circle cx="400" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="400" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q5</text>
+<circle cx="470" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="470" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q6</text>
+<line x1="347" y1="156" x2="383" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<line x1="417" y1="156" x2="453" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<text x="365" y="143" class="t t-xs t-mono" text-anchor="middle">Z4Z5</text>
+<text x="435" y="143" class="t t-xs t-mono" text-anchor="middle">Z5Z6</text>
+<text x="400" y="208" class="t t-xs t-m" text-anchor="middle">corrige un X dentro</text>
+<text x="400" y="224" class="t t-xs t-m" text-anchor="middle">del bloque</text>
+<rect x="540" y="84" width="210" height="150" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="645" y="106" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Bloque 3</text>
+<circle cx="575" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="575" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q7</text>
+<circle cx="645" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="645" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q8</text>
+<circle cx="715" cy="156" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<text x="715" y="161" class="t t-xs t-b t-mono" text-anchor="middle">q9</text>
+<line x1="592" y1="156" x2="628" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<line x1="662" y1="156" x2="698" y2="156" style="stroke:var(--accent);stroke-width:1.6" stroke-dasharray="3 3"/>
+<text x="610" y="143" class="t t-xs t-mono" text-anchor="middle">Z7Z8</text>
+<text x="680" y="143" class="t t-xs t-mono" text-anchor="middle">Z8Z9</text>
+<text x="645" y="208" class="t t-xs t-m" text-anchor="middle">corrige un X dentro</text>
+<text x="645" y="224" class="t t-xs t-m" text-anchor="middle">del bloque</text>
+<path d="M155,240 L155,268 L400,268 L400,240" style="fill:none;stroke:var(--warm);stroke-width:2"/>
+<path d="M400,240 L400,268 L645,268 L645,240" style="fill:none;stroke:var(--warm);stroke-width:2"/>
+<text x="278" y="290" class="t t-b t-mono" text-anchor="middle" style="fill:var(--warm)">X1…X6 (¿mismo signo?)</text>
+<text x="522" y="290" class="t t-b t-mono" text-anchor="middle" style="fill:var(--warm)">X4…X9 (¿mismo signo?)</text>
+<text x="400" y="316" class="t t-m" text-anchor="middle">compara los signos de los bloques: encuentra un error Z</text>
+<text x="400" y="346" class="t t-b" text-anchor="middle">8 síndromes = 6 de paridad ZZ + 2 de signo.  9 datos + 8 auxiliares = 17 qubits para 1 lógico.</text>
+</svg></div><figcaption><b>El código de Shor: tres bloques de tres.</b> Cada bloque (azul) codifica un qubit contra inversiones de bit; los tres bloques, comparados entre sí, lo codifican contra inversiones de fase. Los síndromes de <span class="math">X</span> se miden dentro de cada bloque (<span class="math">Z_1Z_2</span>, <span class="math">Z_2Z_3</span>, etc.); los de <span class="math">Z</span>, entre bloques (seis <span class="math">X</span> a la vez). Corrige cualquier error de un solo qubit, sea <span class="math">X</span>, <span class="math">Y</span> o <span class="math">Z</span>.</figcaption></figure><div class="prose"><p>El código de Shor corrige <b>cualquier error que afecte a un solo qubit</b>, aunque no sea un Pauli, porque todo error de un qubit es combinación de <span class="math">I</span>, <span class="math">X</span>, <span class="math">Y</span> y <span class="math">Z</span> y el síndrome proyecta sobre uno de ellos. Era la prueba de que la corrección cuántica existía (Shor, 1995; Steane lo logró casi a la vez con otro código, 1996, en el apartado siguiente). Su costo, 9 qubits de datos y 8 auxiliares para un único qubit lógico, mostró que sería caro, y por eso se buscaron códigos mejores.</p></div></section>
+<section><h2>El formalismo de estabilizadores y el código de Steane</h2><div class="prose"><p>Escribir cada código con sus vectores no escala. Daniel Gottesman (1997, <a href="https://arxiv.org/abs/quant-ph/9705052" target="_blank" rel="noopener">tesis</a>) lo reformuló con un lenguaje más corto: en lugar de decir qué estados forman el código, se dice <b>qué operadores lo dejan fijo</b>. Un <b>estabilizador</b> (<i>stabilizer</i>) <span class="math">\mathcal{S}</span> es un conjunto de productos de Paulis (como <span class="math">Z_0Z_1</span> o <span class="math">X_1X_2X_3X_4</span>) que <b>conmutan entre sí</b> y no incluyen <span class="math">-I</span>. El <b>código</b> es el subespacio de los estados que cumplen <span class="math">g|\psi\rangle = |\psi\rangle</span> para todo <span class="math">g \in \mathcal{S}</span>. Con <span class="math">r</span> generadores independientes sobre <span class="math">n</span> qubits, se codifican <span class="math">k = n - r</span> qubits lógicos.</p><p>Un error <span class="math">E</span> se <b>detecta</b> mirando qué generadores anticonmutan con él, y la razón cabe en una línea: si <span class="math">g|\psi\rangle = |\psi\rangle</span> y <span class="math">gE = -Eg</span>, entonces <span class="math">g(E|\psi\rangle) = -E(g|\psi\rangle) = -E|\psi\rangle</span>, y medir <span class="math">g</span> da <span class="math">-1</span>. Cada generador es un bit del síndrome. Ejemplos:</p><ul><li><b>Repetición</b>: <span class="math">\mathcal{S} = \langle Z_0Z_1,\ Z_1Z_2\rangle</span> (<span class="math">n = 3</span>, <span class="math">r = 2</span>, <span class="math">k = 1</span>). El operador lógico <span class="math">\bar X = X_0X_1X_2</span> cambia el estado codificado; <span class="math">\bar Z = Z_0</span> lo mide.</li><li><b>Shor</b>: 8 generadores sobre 9 qubits, <span class="math">k = 1</span>.</li><li><b>Steane</b>: 6 generadores sobre 7 qubits, <span class="math">k = 1</span> (abajo).</li></ul><p>La <b>distancia</b> (<i>distance</i>) <span class="math">d</span> de un código es el peso (número de qubits tocados) del operador lógico no trivial más corto. Un código con <span class="math">d</span> detecta hasta <span class="math">d-1</span> errores y corrige hasta <span class="math">\lfloor (d-1)/2\rfloor</span>. Se escribe con <b>tres números</b>: <span class="math">[[n, k, d]]</span> es un código de <span class="math">n</span> qubits físicos que guarda <span class="math">k</span> lógicos con distancia <span class="math">d</span>. La repetición contra inversiones de bit, vista como código cuántico, tiene <span class="math">d = 1</span> (porque <span class="math">\bar Z = Z_0</span> pesa 1: un solo <span class="math">Z</span> lo cambia); el código de Shor es <span class="math">[[9,1,3]]</span>.</p><p>El <b>código de Steane</b> (Andrew Steane, 1996) es <span class="math">[[7,1,3]]</span> y sale del <b>código de Hamming</b> clásico de 7 bits (de <span class="math">[7,4,3]</span>; los códigos clásicos están en <a href="https://aaramirez.github.io/teoria-de-la-informacion/temario.html" target="_blank" rel="noopener">Teoría de la información</a>). Con la matriz de paridad del Hamming,</p><div class="math-display">H = \begin{pmatrix}0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\ 0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\ 1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\end{pmatrix},</div><p>los seis generadores son un <span class="math">X</span> y un <span class="math">Z</span> por cada fila: <span class="math">X</span> en los qubits donde la fila vale 1, y <span class="math">Z</span> en los mismos. (Es un código <b>CSS</b>, por Calderbank, Shor y Steane: un código clásico para los bits y otro para las fases.) Lo bonito es el <b>síndrome</b>: la columna <span class="math">j</span> de <span class="math">H</span> es el número <span class="math">j</span> escrito en binario, así que <b>si hay un <span class="math">X</span> en el qubit <span class="math">j</span>, los tres generadores <span class="math">Z</span> dan, en orden, los dígitos binarios de <span class="math">j</span></b>. Con un <span class="math">X</span> en el qubit 5, las filas dan <span class="math">(1, 0, 1) = 101_2 = 5</span>: el síndrome <i>es</i> la posición del error. Con un <span class="math">Z</span> pasa igual con los generadores <span class="math">X</span>.</p><p>Dos ventajas prácticas sobre Shor: usa 7 qubits, no 9, y las compuertas lógicas <span class="math">H</span>, <span class="math">S</span> y CNOT se aplican <b>transversalmente</b> (<i>transversal</i>), es decir qubit por qubit (siete <span class="math">H</span> hacen la <span class="math">H</span> lógica), de modo que un error no se propaga dentro del bloque.</p><div class="tbl"><table><thead><tr><th>Código</th><th>[[n, k, d]]</th><th>Qué corrige</th><th>Nota</th></tr></thead><tbody><tr><td>Repetición (3 qubits)</td><td><code>[[3, 1, 1]]</code></td><td>un X</td><td>no ve Z</td></tr><tr><td>Shor</td><td><code>[[9, 1, 3]]</code></td><td>un error cualquiera</td><td>concatenación de dos repeticiones</td></tr><tr><td>Steane</td><td><code>[[7, 1, 3]]</code></td><td>un error cualquiera</td><td>sale del código de Hamming</td></tr><tr><td>De cinco qubits</td><td><code>[[5, 1, 3]]</code></td><td>un error cualquiera</td><td>el más corto que lo logra</td></tr><tr><td>Superficie rotado, d = 3</td><td><code>[[9, 1, 3]]</code></td><td>un error cualquiera</td><td>local en una rejilla</td></tr></tbody></table></div></div></section>
+<section><h2>El código de superficie: qubits en una rejilla</h2><div class="prose"><p>Los códigos anteriores piden CNOT entre qubits lejanos, pero un chip real solo habla con sus vecinos. El <b>código de superficie</b> (<i>surface code</i>; Bravyi y Kitaev, 1998, y Dennis, Kitaev, Landahl y Preskill, 2002; la versión práctica, de Fowler y otros, 2012) es un estabilizador diseñado para una <b>rejilla bidimensional</b> con interacciones solo entre vecinos.</p><p>La versión <b>rotada</b> más pequeña, de <b>distancia 3</b>, usa una cuadrícula de <span class="math">3\times3</span> qubits de <b>datos</b> (9) y 8 qubits de <b>medición</b> (<i>measure qubits</i>), 17 en total, que miden los estabilizadores. Cada qubit de medición mide un producto de Paulis sobre sus vecinos de datos: los hay de tipo <span class="math">Z</span> (detectan los <span class="math">X</span>) y de tipo <span class="math">X</span> (detectan los <span class="math">Z</span>), alternados como un tablero de ajedrez. Cuatro estabilizadores tocan cuatro qubits (los del centro) y cuatro, solo dos (los del borde). Un ciclo de revisión mide los 8 <b>a la vez</b>, y se repite sin parar.</p><p>Cuando ocurre un error en un qubit de datos, se encienden los dos estabilizadores vecinos que lo detectan (o uno solo, si está en el borde): son los <b>defectos</b> (<i>defects</i>). El <b>decodificador</b> (<i>decoder</i>) mira los defectos y adivina la cadena de errores más probable: emparejar los defectos por el camino más corto, el problema del <b>emparejamiento de peso mínimo</b> (<i>minimum-weight perfect matching</i>). Se aplica la corrección y se <b>falla</b> solo si el error original más la corrección forman una cadena que cruza la rejilla de un borde a otro, un <b>operador lógico</b>. Esa cadena tiene al menos <span class="math">d</span> qubits, y por eso hacen falta al menos <span class="math">(d+1)/2</span> errores para engañar al decodificador: con <span class="math">d = 3</span>, dos errores pueden fallar y uno nunca.</p><p>Con distancia <span class="math">d</span> el código usa <span class="math">d^2</span> qubits de datos y <span class="math">d^2 - 1</span> de medición, <span class="math">2d^2 - 1</span> en total: 17 para <span class="math">d = 3</span>, 49 para <span class="math">d = 5</span> y 97 para <span class="math">d = 7</span>. Las medidas de síndrome también pueden fallar, así que se repiten durante unos <span class="math">d</span> ciclos y se empareja en el espacio y el tiempo.</p></div><figure class="fig fig-esquema" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 800 440" style="min-width:700px" role="img" aria-label="Código de superficie rotado de distancia 3. Nueve qubits de datos, d0 a d8, en una cuadrícula de tres por tres, y ocho qubits de medición dibujados como estabilizadores: cuatro de peso cuatro en el centro y cuatro de peso dos en los bordes. Los azules, de tipo Z, detectan errores X; los rojos, de tipo X, detectan errores Z. Un error X en el qubit del centro, d4, enciende los dos estabilizadores Z centrales, en amarillo. Una línea punteada vertical por d1, d4 y d7 marca una cadena de X que cruza el código de arriba abajo: el operador lógico X, que ningún estabilizador ve." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f114-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f114-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f114-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f114-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f114-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CÓDIGO DE SUPERFICIE ROTADO, d = 3: 9 + 8 = 17 QUBITS</text>
+<path d="M150.0 110.0 L250.0 110.0 L250.0 210.0 L150.0 210.0 Z" style="fill:#e8b923;stroke:var(--accent);stroke-width:3"/>
+<circle cx="200" cy="160" r="8" style="fill:#e8b923;stroke:var(--accent);stroke-width:1.6"/>
+<path d="M250.0 210.0 L350.0 210.0 L350.0 310.0 L250.0 310.0 Z" style="fill:#e8b923;stroke:var(--accent);stroke-width:3"/>
+<circle cx="300" cy="260" r="8" style="fill:#e8b923;stroke:var(--accent);stroke-width:1.6"/>
+<path d="M150.0 210.0 A50.0 50.0 0 0 0 150.0 310.0 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="100" cy="260" r="6" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<path d="M350.0 110.0 A50.0 50.0 0 0 1 350.0 210.0 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="400" cy="160" r="6" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<path d="M250.0 110.0 L350.0 110.0 L350.0 210.0 L250.0 210.0 Z" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<circle cx="300" cy="160" r="6" style="fill:var(--card);stroke:var(--warm);stroke-width:1.6"/>
+<path d="M150.0 210.0 L250.0 210.0 L250.0 310.0 L150.0 310.0 Z" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<circle cx="200" cy="260" r="6" style="fill:var(--card);stroke:var(--warm);stroke-width:1.6"/>
+<path d="M150.0 110.0 A50.0 50.0 0 0 1 250.0 110.0 Z" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<circle cx="200" cy="60" r="6" style="fill:var(--card);stroke:var(--warm);stroke-width:1.6"/>
+<path d="M250.0 310.0 A50.0 50.0 0 0 0 350.0 310.0 Z" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<circle cx="300" cy="360" r="6" style="fill:var(--card);stroke:var(--warm);stroke-width:1.6"/>
+<line x1="250" y1="40" x2="250" y2="380" style="stroke:var(--ink);stroke-width:2.2" stroke-dasharray="6 5"/>
+<text x="258" y="48" class="t t-xs t-b" text-anchor="start">cadena de X: operador lógico X̄</text>
+<circle cx="150" cy="110" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="150" y="115" class="t t-b t-mono t-xs" text-anchor="middle">d0</text>
+<circle cx="250" cy="110" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="250" y="115" class="t t-b t-mono t-xs" text-anchor="middle">d1</text>
+<circle cx="350" cy="110" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="350" y="115" class="t t-b t-mono t-xs" text-anchor="middle">d2</text>
+<circle cx="150" cy="210" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="150" y="215" class="t t-b t-mono t-xs" text-anchor="middle">d3</text>
+<circle cx="250" cy="210" r="17" style="fill:var(--warm);stroke:var(--ink);stroke-width:2"/>
+<text x="250" y="215" class="t t-b t-mono" text-anchor="middle" style="fill:var(--card)">X</text>
+<circle cx="350" cy="210" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="350" y="215" class="t t-b t-mono t-xs" text-anchor="middle">d5</text>
+<circle cx="150" cy="310" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="150" y="315" class="t t-b t-mono t-xs" text-anchor="middle">d6</text>
+<circle cx="250" cy="310" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="250" y="315" class="t t-b t-mono t-xs" text-anchor="middle">d7</text>
+<circle cx="350" cy="310" r="17" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>
+<text x="350" y="315" class="t t-b t-mono t-xs" text-anchor="middle">d8</text>
+<rect x="520" y="96" width="262" height="250" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="536" y="120" class="t t-xs t-b t-m" text-anchor="start">CÓMO LEERLO</text>
+<rect x="536" y="136" width="26" height="20" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="574" y="151" class="t t-xs" text-anchor="start">estabilizador Z: detecta errores X</text>
+<rect x="536" y="170" width="26" height="20" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="574" y="185" class="t t-xs" text-anchor="start">estabilizador X: detecta errores Z</text>
+<rect x="536" y="204" width="26" height="20" rx="4" style="fill:#e8b923;stroke:var(--ink);stroke-width:1.6"/>
+<text x="574" y="219" class="t t-xs" text-anchor="start">encendido: un defecto</text>
+<circle cx="549" cy="254" r="12" style="fill:var(--warm);stroke:var(--ink);stroke-width:2"/>
+<text x="574" y="258" class="t t-xs" text-anchor="start">error X en d4</text>
+<text x="536" y="292" class="t t-xs" text-anchor="start">Un X en d4 enciende los dos Z</text>
+<text x="536" y="308" class="t t-xs" text-anchor="start">del centro; el decodificador</text>
+<text x="536" y="324" class="t t-xs" text-anchor="start">empareja los defectos.</text>
+<text x="400" y="420" class="t t-m" text-anchor="middle">Con distancia d: d² qubits de datos y d² − 1 de medición, 2d² − 1 en total. Solo hay interacciones entre vecinos.</text>
+</svg></div><figcaption><b>Código de superficie rotado de distancia 3.</b> Los nueve círculos negros, en una cuadrícula de <span class="math">3\times3</span>, son los qubits de datos (<span class="math">d_0</span> a <span class="math">d_8</span>, por filas). Los ocho estabilizadores: cuatro de peso 4 y cuatro de peso 2 en los bordes. Los azules, de tipo <span class="math">Z</span> (detectan <span class="math">X</span>); los rojos, de tipo <span class="math">X</span> (detectan <span class="math">Z</span>). Un <span class="math">X</span> en el qubit del centro, <span class="math">d_4</span>, enciende los dos estabilizadores <span class="math">Z</span> del centro. Una cadena de <span class="math">X</span> en una columna, de arriba abajo, no enciende ninguno: es el operador lógico <span class="math">\bar X</span> (peso 3).</figcaption></figure><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Código de superficie: pon errores en la rejilla, mira los síndromes encendidos y empareja para corregir</h3></div><p class="hint">Haz clic en un qubit de datos para ponerle un error <span class="math">X</span> (o <span class="math">Z</span>, con el selector). Los estabilizadores que detectan el error se encienden. «Corregir» busca la corrección de menor peso para esos defectos y la dibuja; el resultado dice si el error más la corrección dejan el estado intacto o forman un operador lógico. Con un error, siempre se corrige; con dos errores colocados en una columna (por ejemplo <span class="math">d_1</span> y <span class="math">d_4</span>), el decodificador puede equivocarse y dejar una cadena que cruza.</p><style>
+[id="11-lab-2"] .cq11l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="11-lab-2"] .cq11l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="11-lab-2"] .cq11l2-sc{overflow-x:auto}
+[id="11-lab-2"] .cq11l2-sc svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+[id="11-lab-2"] .cq11l2-sc g[data-q]{cursor:pointer}
+[id="11-lab-2"] .cq11l2-sc g[data-q]:focus-visible circle{stroke:var(--accent);stroke-width:3}
+</style>
+<div class="btns" role="group" aria-label="Tipo de error que se pone al hacer clic">
+  <button type="button" id="cq11l2-tx" aria-pressed="true">Poner errores X (los detectan los estabilizadores Z)</button>
+  <button type="button" id="cq11l2-tz" aria-pressed="false">Poner errores Z (los detectan los estabilizadores X)</button>
+</div>
+<div class="btns" role="group" aria-label="Acciones" style="margin-top:8px">
+  <button type="button" class="primary" id="cq11l2-cor">Corregir (emparejar los defectos)</button>
+  <button type="button" id="cq11l2-azar">Un error al azar</button>
+  <button type="button" id="cq11l2-dos">Dos errores en una columna</button>
+  <button type="button" id="cq11l2-lim">Limpiar</button>
+</div>
+<div class="cq11l2-caja" style="margin-top:12px"><span class="cq11l2-rot">Rejilla de 9 qubits de datos y 8 de medición (d = 3): haz clic en un qubit de datos</span>
+  <div class="cq11l2-sc" id="cq11l2-sc"></div>
+  <div class="legend"><span><i style="background:var(--warm)"></i>error X</span><span><i style="background:var(--accent)"></i>error Z</span><span><i style="background:var(--good)"></i>corrección</span><span><i style="background:#e8b923"></i>estabilizador encendido (defecto)</span></div>
+</div>
+<div class="readout texto" id="cq11l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Los estabilizadores azules son de tipo Z (un producto de Z sobre sus vecinos) y detectan errores X; los rojos son de tipo X y detectan errores Z. Un estabilizador se enciende cuando un número impar de sus qubits tiene el error. El decodificador es una tabla: busca, entre los 512 patrones posibles, el de menor peso con el mismo síndrome (el emparejamiento de peso mínimo, a esta escala). La corrección falla si el error y la corrección juntos forman un operador lógico: una cadena de tres qubits que cruza la rejilla (una columna de X o una fila de Z).</p></div></section>
+<section><h2>Tolerancia a fallas y el teorema del umbral</h2><div class="prose"><p>Falta lo más importante. Los <b>circuitos de revisión también tienen errores</b>: las CNOT que miden el síndrome fallan, los auxiliares se equivocan y un error de un qubit se puede <b>propagar</b> por una CNOT al otro. Si cada revisión introduce más errores que los que corrige, el código empeora todo. Una computación <b>tolerante a fallas</b> (<i>fault-tolerant</i>) se diseña para que <b>un solo fallo no cause más de un error por bloque</b>: compuertas transversales, auxiliares verificados antes de usarse, y el síndrome repetido varias veces antes de actuar.</p><p>El resultado central es el <b>teorema del umbral</b> (<i>threshold theorem</i>; Aharonov y Ben-Or, 1997, <a href="https://arxiv.org/abs/quant-ph/9906129" target="_blank" rel="noopener">artículo</a>; Kitaev, 1997; Knill, Laflamme y Zurek, 1998, <a href="https://arxiv.org/abs/quant-ph/9702058" target="_blank" rel="noopener">artículo</a>): <b>si la tasa de error por compuerta física es menor que un umbral <span class="math">p_{th}</span>, se puede calcular durante tanto tiempo como se quiera con un costo de recursos que crece solo de forma polilogarítmica en el tamaño del cálculo</b>. Por debajo del umbral, agregar redundancia <b>reduce</b> el error lógico; por encima, lo <b>aumenta</b>: el código revisa más de lo que arregla.</p><p>Con códigos concatenados (un código dentro de otro, <span class="math">k</span> niveles) el error lógico baja doblemente exponencial, <span class="math">p_L \approx p_{th}\,(p/p_{th})^{2^k}</span>. Con el código de superficie, que no se concatena sino que crece, baja de forma exponencial en la distancia. Un modelo de juguete, que usa el laboratorio de abajo:</p><div class="math-display">p_L \approx 0{,}03\,\Bigl(\frac{p}{p_{th}}\Bigr)^{(d+1)/2}, \qquad p_{th} = 1\,\%,</div><p>con un tope de <span class="math">0{,}5</span> (un qubit lógico no puede ser peor que una moneda). Por debajo del umbral, <b>cada aumento de la distancia de <span class="math">d</span> a <span class="math">d+2</span> divide el error por <span class="math">p_{th}/p</span></b>; por encima, lo multiplica. El umbral del código de superficie en los modelos de ruido realistas anda cerca del 1 %; es una de las razones de su popularidad. Con <span class="math">p = 0{,}1\,\%</span> (<span class="math">p/p_{th} = 0{,}1</span>), <span class="math">d = 3</span> da <span class="math">3\cdot10^{-4}</span>; <span class="math">d = 5</span>, <span class="math">3\cdot10^{-5}</span> y <span class="math">d = 7</span>, <span class="math">3\cdot10^{-6}</span>.</p><p>Un experimento de <b>Google Quantum AI</b> con su chip <b>Willow</b> (105 qubits, diciembre de 2024; <a href="https://arxiv.org/abs/2408.13687" target="_blank" rel="noopener">artículo</a>) mostró un código de superficie por debajo del umbral. Midió memorias de distancia 3, 5 y 7: cada aumento de distancia en dos <b>dividió el error lógico por <span class="math">\Lambda = 2{,}14 \pm 0{,}02</span></b>; la memoria de distancia 7 (101 qubits) tuvo un error de <span class="math">0{,}143\,\% \pm 0{,}003\,\%</span> por ciclo de corrección, con un ciclo de <span class="math">1{,}1\ \mu\mathrm{s}</span>, y vivió 2,4 veces más que su mejor qubit físico. Un <span class="math">\Lambda &gt; 1</span> es lo que significa «por debajo del umbral». Pero <span class="math">0{,}143\,\%</span> por ciclo está lejos de los <span class="math">10^{-12}</span> que pide un cálculo largo: falta mucho aumento de distancia y de calidad.</p></div><figure class="fig fig-comparacion" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 420" style="min-width:700px" role="img" aria-label="Error lógico frente al error físico en escala logarítmica en los dos ejes, modelo de juguete con umbral de 1 por ciento. Curvas para las distancias 3, 5, 7 y 9, que se cruzan todas en p igual a 1 por ciento con error lógico 0,03. A la izquierda del umbral, cada distancia mayor da un error lógico más bajo: con p igual a 0,1 por ciento, 3 por 10 a la menos 4, 3 por 10 a la menos 5, 3 por 10 a la menos 6 y 3 por 10 a la menos 7. A la derecha, más distancia es peor. La diagonal marca el error sin código." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f115-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f115-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f115-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f115-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f115-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL UMBRAL: p_L = 0,03 · (p / 1 %)^((d+1)/2), con tope de 0,5</text>
+<line x1="90" y1="360" x2="740" y2="360" style="stroke:var(--line);stroke-width:1"/>
+<text x="82" y="364" class="t t-xs t-mono t-m" text-anchor="end">10⁻⁹</text>
+<line x1="90" y1="325.6" x2="740" y2="325.6" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="291.1" x2="740" y2="291.1" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="256.7" x2="740" y2="256.7" style="stroke:var(--line);stroke-width:1"/>
+<text x="82" y="260.7" class="t t-xs t-mono t-m" text-anchor="end">10⁻⁶</text>
+<line x1="90" y1="222.2" x2="740" y2="222.2" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="187.8" x2="740" y2="187.8" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="153.3" x2="740" y2="153.3" style="stroke:var(--line);stroke-width:1"/>
+<text x="82" y="157.3" class="t t-xs t-mono t-m" text-anchor="end">10⁻³</text>
+<line x1="90" y1="118.9" x2="740" y2="118.9" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="84.4" x2="740" y2="84.4" style="stroke:var(--line);stroke-width:1"/>
+<line x1="90" y1="50" x2="740" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="82" y="54" class="t t-xs t-mono t-m" text-anchor="end">1</text>
+<line x1="90" y1="50" x2="90" y2="360" style="stroke:var(--line);stroke-width:1"/>
+<text x="90" y="378" class="t t-xs t-m" text-anchor="middle">0,1 %</text>
+<line x1="272.5" y1="50" x2="272.5" y2="360" style="stroke:var(--line);stroke-width:1"/>
+<text x="272.5" y="378" class="t t-xs t-m" text-anchor="middle">0,3 %</text>
+<line x1="472.6" y1="50" x2="472.6" y2="360" style="stroke:var(--line);stroke-width:1"/>
+<text x="472.6" y="378" class="t t-xs t-m" text-anchor="middle">1 %</text>
+<line x1="655.1" y1="50" x2="655.1" y2="360" style="stroke:var(--line);stroke-width:1"/>
+<text x="655.1" y="378" class="t t-xs t-m" text-anchor="middle">3 %</text>
+<text x="415" y="400" class="t t-m" text-anchor="middle">error físico p</text>
+<text x="20" y="205" class="t t-m" text-anchor="start">p_L</text>
+<line x1="472.6" y1="50" x2="472.6" y2="360" style="stroke:var(--ink);stroke-width:1.4" stroke-dasharray="5 4"/>
+<text x="478.6" y="64" class="t t-xs t-b" text-anchor="start">umbral 1 %</text>
+<line x1="90" y1="153.3" x2="740" y2="94.8" style="stroke:var(--warm);stroke-width:1.6" stroke-dasharray="6 4"/>
+<text x="599.8" y="93.4" class="t t-xs t-b" text-anchor="start" style="fill:var(--warm)">sin código: p_L = p</text>
+<polyline points="90,171.3 97.2,170 104.4,168.7 111.7,167.4 118.9,166.1 126.1,164.8 133.3,163.5 140.6,162.2 147.8,160.9 155,159.6 162.2,158.3 169.4,157 176.7,155.7 183.9,154.4 191.1,153.1 198.3,151.8 205.6,150.5 212.8,149.2 220,147.9 227.2,146.6 234.4,145.3 241.7,144 248.9,142.7 256.1,141.4 263.3,140.1 270.6,138.8 277.8,137.5 285,136.2 292.2,134.9 299.4,133.6 306.7,132.3 313.9,131 321.1,129.7 328.3,128.4 335.6,127.1 342.8,125.8 350,124.5 357.2,123.2 364.4,121.9 371.7,120.6 378.9,119.3 386.1,118 393.3,116.7 400.6,115.4 407.8,114.1 415,112.8 422.2,111.5 429.4,110.2 436.7,108.9 443.9,107.6 451.1,106.3 458.3,105 465.6,103.7 472.8,102.4 480,101.1 487.2,99.8 494.4,98.5 501.7,97.2 508.9,95.9 516.1,94.6 523.3,93.3 530.6,92 537.8,90.7 545,89.4 552.2,88.1 559.4,86.8 566.7,85.5 573.9,84.2 581.1,82.9 588.3,81.6 595.6,80.3 602.8,79 610,77.7 617.2,76.4 624.4,75.1 631.7,73.8 638.9,72.5 646.1,71.2 653.3,69.9 660.6,68.6 667.8,67.3 675,66 682.2,64.7 689.4,63.4 696.7,62.1 703.9,60.8 711.1,60.4 718.3,60.4 725.6,60.4 732.8,60.4 740,60.4" style="fill:none;stroke:var(--muted);stroke-width:1.8"/>
+<text x="96" y="164.3" class="t t-xs t-b t-mono" text-anchor="start" style="fill:var(--muted)">d = 3</text>
+<polyline points="90,205.8 97.2,203.8 104.4,201.9 111.7,199.9 118.9,198 126.1,196 133.3,194.1 140.6,192.1 147.8,190.2 155,188.2 162.2,186.3 169.4,184.3 176.7,182.4 183.9,180.4 191.1,178.5 198.3,176.5 205.6,174.6 212.8,172.6 220,170.7 227.2,168.7 234.4,166.8 241.7,164.8 248.9,162.9 256.1,160.9 263.3,159 270.6,157 277.8,155.1 285,153.1 292.2,151.2 299.4,149.2 306.7,147.3 313.9,145.3 321.1,143.4 328.3,141.4 335.6,139.5 342.8,137.5 350,135.6 357.2,133.6 364.4,131.7 371.7,129.7 378.9,127.8 386.1,125.8 393.3,123.9 400.6,121.9 407.8,120 415,118 422.2,116.1 429.4,114.1 436.7,112.2 443.9,110.2 451.1,108.3 458.3,106.3 465.6,104.4 472.8,102.4 480,100.5 487.2,98.5 494.4,96.6 501.7,94.6 508.9,92.6 516.1,90.7 523.3,88.7 530.6,86.8 537.8,84.8 545,82.9 552.2,80.9 559.4,79 566.7,77 573.9,75.1 581.1,73.1 588.3,71.2 595.6,69.2 602.8,67.3 610,65.3 617.2,63.4 624.4,61.4 631.7,60.4 638.9,60.4 646.1,60.4 653.3,60.4 660.6,60.4 667.8,60.4 675,60.4 682.2,60.4 689.4,60.4 696.7,60.4 703.9,60.4 711.1,60.4 718.3,60.4 725.6,60.4 732.8,60.4 740,60.4" style="fill:none;stroke:var(--muted);stroke-width:1.8"/>
+<text x="96" y="198.8" class="t t-xs t-b t-mono" text-anchor="start" style="fill:var(--muted)">d = 5</text>
+<polyline points="90,240.2 97.2,237.6 104.4,235 111.7,232.4 118.9,229.8 126.1,227.2 133.3,224.6 140.6,222 147.8,219.4 155,216.8 162.2,214.2 169.4,211.6 176.7,209 183.9,206.4 191.1,203.8 198.3,201.2 205.6,198.6 212.8,196 220,193.4 227.2,190.8 234.4,188.2 241.7,185.6 248.9,183 256.1,180.4 263.3,177.8 270.6,175.2 277.8,172.6 285,170 292.2,167.4 299.4,164.8 306.7,162.2 313.9,159.6 321.1,157 328.3,154.4 335.6,151.8 342.8,149.2 350,146.6 357.2,144 364.4,141.4 371.7,138.8 378.9,136.2 386.1,133.6 393.3,131 400.6,128.4 407.8,125.8 415,123.2 422.2,120.6 429.4,118 436.7,115.4 443.9,112.8 451.1,110.2 458.3,107.6 465.6,105 472.8,102.4 480,99.8 487.2,97.2 494.4,94.6 501.7,92 508.9,89.4 516.1,86.8 523.3,84.2 530.6,81.6 537.8,79 545,76.4 552.2,73.8 559.4,71.2 566.7,68.6 573.9,66 581.1,63.4 588.3,60.8 595.6,60.4 602.8,60.4 610,60.4 617.2,60.4 624.4,60.4 631.7,60.4 638.9,60.4 646.1,60.4 653.3,60.4 660.6,60.4 667.8,60.4 675,60.4 682.2,60.4 689.4,60.4 696.7,60.4 703.9,60.4 711.1,60.4 718.3,60.4 725.6,60.4 732.8,60.4 740,60.4" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>
+<text x="96" y="233.2" class="t t-xs t-b t-mono" text-anchor="start" style="fill:var(--accent)">d = 7</text>
+<polyline points="90,274.7 97.2,271.4 104.4,268.2 111.7,264.9 118.9,261.7 126.1,258.4 133.3,255.2 140.6,251.9 147.8,248.7 155,245.4 162.2,242.2 169.4,238.9 176.7,235.7 183.9,232.4 191.1,229.2 198.3,225.9 205.6,222.7 212.8,219.4 220,216.2 227.2,212.9 234.4,209.7 241.7,206.4 248.9,203.2 256.1,199.9 263.3,196.7 270.6,193.4 277.8,190.1 285,186.9 292.2,183.6 299.4,180.4 306.7,177.1 313.9,173.9 321.1,170.6 328.3,167.4 335.6,164.1 342.8,160.9 350,157.6 357.2,154.4 364.4,151.1 371.7,147.9 378.9,144.6 386.1,141.4 393.3,138.1 400.6,134.9 407.8,131.6 415,128.4 422.2,125.1 429.4,121.9 436.7,118.6 443.9,115.4 451.1,112.1 458.3,108.9 465.6,105.6 472.8,102.4 480,99.1 487.2,95.9 494.4,92.6 501.7,89.4 508.9,86.1 516.1,82.9 523.3,79.6 530.6,76.4 537.8,73.1 545,69.9 552.2,66.6 559.4,63.4 566.7,60.4 573.9,60.4 581.1,60.4 588.3,60.4 595.6,60.4 602.8,60.4 610,60.4 617.2,60.4 624.4,60.4 631.7,60.4 638.9,60.4 646.1,60.4 653.3,60.4 660.6,60.4 667.8,60.4 675,60.4 682.2,60.4 689.4,60.4 696.7,60.4 703.9,60.4 711.1,60.4 718.3,60.4 725.6,60.4 732.8,60.4 740,60.4" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>
+<text x="96" y="267.7" class="t t-xs t-b t-mono" text-anchor="start" style="fill:var(--accent)">d = 9</text>
+<circle cx="472.6" cy="102.5" r="5.5" style="fill:var(--ink);stroke:var(--card);stroke-width:2"/>
+<text x="464.6" y="92.5" class="t t-xs t-mono" text-anchor="end">(1 %, 0,03)</text>
+<text x="298.2" y="325.6" class="t t-xs t-m" text-anchor="start">debajo del umbral: más distancia,</text>
+<text x="298.2" y="340.6" class="t t-xs t-m" text-anchor="start">menos error. Encima: al revés.</text>
+</svg></div><figcaption><b>El umbral, con el modelo de juguete.</b> Error lógico <span class="math">p_L</span> frente al error físico <span class="math">p</span>, en escala logarítmica en los dos ejes, para distancias 3, 5, 7 y 9. Todas las curvas se cruzan en <span class="math">p = p_{th} = 1\,\%</span> (con <span class="math">p_L = 0{,}03</span>). A la izquierda (debajo del umbral), más distancia es mejor y cada curva queda por debajo de la anterior; a la derecha, más distancia es peor. La línea diagonal es <span class="math">p_L = p</span>: sin código.</figcaption></figure><div class="lab" id="11-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El umbral: mueve la tasa de error física y la distancia del código y mira la tasa de error lógica</h3></div><p class="hint">Con el modelo de juguete <span class="math">p_L \approx 0{,}03\,(p/p_{th})^{(d+1)/2}</span> y <span class="math">p_{th} = 1\,\%</span>, mueve el error físico <span class="math">p</span> y la distancia <span class="math">d</span>. Debajo del umbral, cada <span class="math">d</span> más (de dos en dos) baja el error lógico; encima, lo sube. La lectura da los qubits físicos necesarios (<span class="math">2d^2 - 1</span>) y la distancia que haría falta para llegar a <span class="math">10^{-12}</span> con ese <span class="math">p</span>. Prueba <span class="math">p = 0{,}1\,\%</span>, <span class="math">0{,}5\,\%</span> y <span class="math">0{,}9\,\%</span> y compara cuántos qubits cuesta cada uno.</p><style>
+[id="11-lab-3"] .cq11l3-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="11-lab-3"] .cq11l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="11-lab-3"] .cq11l3-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="11-lab-3"] .cq11l3-sc{overflow-x:auto}
+[id="11-lab-3"] .cq11l3-sc svg{display:block;width:100%;height:auto}
+[id="11-lab-3"] .cq11l3-st{width:100%;font:500 .84rem var(--f-mono);border-collapse:collapse}
+[id="11-lab-3"] .cq11l3-st th,[id="11-lab-3"] .cq11l3-st td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="11-lab-3"] .cq11l3-st th{font:700 .7rem var(--f-display);color:var(--muted);width:56%}
+[id="11-lab-3"] .cq11l3-st td.g{color:var(--good);font-weight:700}
+[id="11-lab-3"] .cq11l3-st td.w{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Error físico p: <output id="cq11l3-pv">0,100</output> %
+    <input type="range" id="cq11l3-p" min="0" max="300" value="100" step="1">
+  </label>
+  <label>Distancia del código d: <output id="cq11l3-dv">7</output>
+    <input type="range" id="cq11l3-d" min="3" max="25" value="7" step="2">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Valores de ejemplo">
+  <button type="button" id="cq11l3-a">p = 0,1 %</button>
+  <button type="button" id="cq11l3-b">p = 0,5 %</button>
+  <button type="button" id="cq11l3-c">p = 0,9 %</button>
+  <button type="button" id="cq11l3-e">p = 2 % (sobre el umbral)</button>
+</div>
+<div class="cq11l3-pan">
+  <div class="cq11l3-caja"><span class="cq11l3-rot">Error lógico frente al error físico (escala logarítmica)</span><div class="cq11l3-sc" id="cq11l3-sc"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>distancia elegida</span><span><i style="background:var(--muted)"></i>otras distancias (3, 5, 7, 9)</span><span><i style="background:var(--warm)"></i>sin código (p_L = p)</span></div></div>
+  <div class="cq11l3-caja"><span class="cq11l3-rot">Lo que cuesta proteger un qubit</span><table class="cq11l3-st" id="cq11l3-st"></table></div>
+</div>
+<div class="readout texto" id="cq11l3-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Modelo de juguete: p_L ≈ 0,03 · (p / p_th)^((d + 1)/2), con p_th = 1 % y un tope de 0,5. Qubits físicos de un código de superficie rotado: 2d² − 1 (d² de datos y d² − 1 de medición). El umbral real del código de superficie anda cerca del 1 %, pero depende del modelo de ruido y del decodificador: los números de aquí enseñan la forma de la curva, no predicen un chip.</p></div></section>
+<section><h2>Qubits físicos y qubits lógicos: el costo de proteger</h2><div class="prose"><p>Un <b>qubit lógico</b> (<i>logical qubit</i>) es la información de un qubit codificada en muchos <b>qubits físicos</b> (<i>physical qubits</i>). El costo de la protección es lo que separa el hardware de hoy de los algoritmos del <a href="09-shor.html">capítulo 9</a>. Con el modelo de juguete y un error físico de <span class="math">0{,}1\,\%</span>, para llegar a un error lógico de <span class="math">10^{-12}</span> hace falta <span class="math">d = 21</span>: <span class="math">2\cdot21^2 - 1 = 881</span> qubits físicos <b>por cada qubit lógico</b>. Con <span class="math">0{,}5\,\%</span> hace falta <span class="math">d = 69</span> y <span class="math">9\,521</span> qubits. La calidad del hardware importa tanto como la cantidad: <b>mejorar el error por cinco divide el costo por once</b>.</p><p>Las estimaciones para factorizar RSA-2048, el cifrado de clave pública (el <a href="09-shor.html">capítulo 9</a> y <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía</a>) cuentan casi todo en este costo: unos 20 millones de qubits ruidosos en ocho horas según Gidney y Ekerå (2019, <a href="https://arxiv.org/abs/1905.09749" target="_blank" rel="noopener">artículo</a>) y menos de un millón en menos de una semana según Gidney (2025, <a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">artículo</a>). La reducción no vino de un hardware mejor sino de mejores algoritmos y códigos.</p><p>Hay dos líneas de trabajo para bajar el costo:</p><ul><li><b>Códigos mejores.</b> Los códigos <b>LDPC cuánticos</b> (<i>quantum low-density parity-check</i>) guardan varios qubits lógicos en un solo bloque. Bravyi y otros (2024, <a href="https://arxiv.org/abs/2308.07915" target="_blank" rel="noopener">artículo</a>) propusieron una familia con umbral de <span class="math">0{,}8\,\%</span> que, con un error de <span class="math">0{,}1\,\%</span>, preserva 12 qubits lógicos con 288 físicos; con el código de superficie harían falta cerca de 3000. Piden conexiones más largas que una rejilla.</li><li><b>Hardware con conectividad flexible.</b> Un procesador de átomos neutros de Harvard, QuEra y colaboradores (Bluvstein y otros, <a href="https://arxiv.org/abs/2312.03982" target="_blank" rel="noopener">artículo</a>) operó con hasta 280 qubits físicos, mostró mejoras al subir el código de superficie de distancia 3 a 7 y generó circuitos con 48 qubits lógicos; con un código de detección de errores (de distancia 2), no de corrección completa.</li></ul><p>Y falta una pieza, la que explica por qué la compuerta <span class="math">T</span> del <a href="03-compuertas-de-un-qubit.html">capítulo 3</a> es la cara. Las compuertas <span class="math">H</span>, <span class="math">S</span> y CNOT salen transversales en códigos como el de Steane, pero <b>ningún código tiene un conjunto universal de compuertas transversales</b> (el teorema de Eastin y Knill, 2009), y la <span class="math">T</span> no es transversal en el código de superficie: no se puede aplicar qubit por qubit sin propagar errores. Se resuelve con un <b>estado mágico</b> (<i>magic state</i>), un estado auxiliar como <span class="math">T|{+}\rangle</span> que, consumido con unas pocas compuertas y una medición, aplica una <span class="math">T</span> al qubit lógico. El problema es que ese estado se prepara con error alto, y se purifica con la <b>destilación de estados mágicos</b> (<i>magic state distillation</i>, Bravyi y Kitaev, 2005): varios estados ruidosos dan uno bueno. En el protocolo de 15 a 1 de Bravyi y Kitaev, quince estados con error <span class="math">p</span> rinden uno con error cercano a <span class="math">35\,p^3</span>; para llegar al error que pide un algoritmo largo hacen falta varias rondas, y esas «fábricas» ocupan muchos qubits y mucho tiempo. Por eso <b>cada <span class="math">T</span> se paga con destilación</b> y el costo de un algoritmo tolerante a fallas se mide en número de compuertas <span class="math">T</span>, mientras que las demás casi no cuestan. Los códigos clásicos con que se compara todo esto, los de Hamming y los de verificación de paridad, están en <a href="https://aaramirez.github.io/teoria-de-la-informacion/temario.html" target="_blank" rel="noopener">Teoría de la información</a>.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Medir el síndrome, no el estado: se aprende <b>qué error hubo</b> (una paridad entre qubits) sin aprender <b>qué se calculaba</b>. Con ese truco el código de repetición, el de Shor, el de Steane y el de superficie protegen un qubit lógico con muchos físicos, y el teorema del umbral dice que, <b>por debajo de un error físico crítico</b> (cerca del 1 % para el código de superficie), agregar redundancia baja el error lógico tanto como se quiera. Google ya lo vio con <span class="math">\Lambda = 2{,}14</span>. El precio es enorme: cientos o miles de qubits físicos por cada qubit lógico, y de ahí vienen los millones de qubits de un Shor contra RSA-2048.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué no se puede proteger un qubit copiándolo tres veces y votando?</summary><p>Por tres razones: no se puede clonar un estado desconocido, leer las copias para votar colapsa la superposición, y los errores de un qubit son continuos, no un simple volteo de bit. Se codifica con entrelazamiento (<span class="math">a|000\rangle + b|111\rangle</span>), se miden paridades y la medición digitaliza el error en <span class="math">X</span>, <span class="math">Y</span> o <span class="math">Z</span>.</p></details><details><summary>En el código de repetición de tres qubits, ¿qué síndrome da un <span class="math">X</span> en <span class="math">q_2</span> y por qué el síndrome no revela las amplitudes <span class="math">a</span> y <span class="math">b</span>?</summary><p>Da <span class="math">(s_1, s_2) = (0, 1)</span>: <span class="math">q_0 = q_1</span> pero <span class="math">q_1 \ne q_2</span>. Es el mismo en las dos ramas <span class="math">|000\rangle</span> y <span class="math">|111\rangle</span> de la superposición, así que medirlo no distingue una de otra ni destruye la interferencia.</p></details><details><summary>Con <span class="math">p = 0{,}1</span>, ¿cuánto vale el error lógico del código de repetición de tres qubits? ¿Y con <span class="math">p = 0{,}5</span>?</summary><p><span class="math">3p^2 - 2p^3 = 0{,}03 - 0{,}002 = 0{,}028</span> con <span class="math">p = 0{,}1</span>, y exactamente <span class="math">0{,}5</span> con <span class="math">p = 0{,}5</span> (ahí el código no mejora nada).</p></details><details><summary>¿Qué síndrome da un <span class="math">X</span> en el qubit 6 del código de Steane?</summary><p>El número 6 en binario, <span class="math">110</span>: las filas 1 y 2 de <span class="math">H</span> valen 1 en la columna 6, y la fila 3 vale 0. Los generadores <span class="math">Z</span> dan <span class="math">(1, 1, 0)</span>.</p></details><details><summary>Un código tiene distancia 5. ¿Cuántos errores de un qubit corrige y cuántos detecta?</summary><p>Corrige <span class="math">\lfloor (5-1)/2\rfloor = 2</span> y detecta hasta 4.</p></details><details><summary>Con el modelo de juguete y <span class="math">p = 0{,}5\,\%</span>, ¿cuánto vale el error lógico para <span class="math">d = 3</span>, <span class="math">5</span> y <span class="math">7</span>? ¿Y cuántos qubits físicos cuesta <span class="math">d = 7</span>?</summary><p><span class="math">0{,}03 \cdot 0{,}5^{2} = 0{,}0075</span>, <span class="math">0{,}03 \cdot 0{,}5^{3} = 0{,}00375</span> y <span class="math">0{,}03 \cdot 0{,}5^{4} = 0{,}001875</span>; <span class="math">d = 7</span> cuesta <span class="math">2\cdot49 - 1 = 97</span> qubits.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo hace el decodificador de emparejamiento de peso mínimo para decidir, en una fracción de microsegundo, qué cadena de errores es la más probable?<small>Pista: busca «minimum weight perfect matching decoder surface code PyMatching».</small></li><li>¿Qué es el código de cinco qubits <span class="math">[[5,1,3]]</span> y por qué es el más corto que corrige un error cualquiera?<small>Pista: busca «five-qubit code Laflamme perfect code quantum Hamming bound».</small></li><li>¿Cómo se implementa la cirugía de redes (<i>lattice surgery</i>) para hacer una CNOT lógica entre dos parches de código de superficie?<small>Pista: busca «lattice surgery logical CNOT surface code Horsman».</small></li><li>¿Cómo se decodifican los códigos LDPC cuánticos (por ejemplo con propagación de creencias) y por qué es más difícil que emparejar defectos en el código de superficie?<small>Pista: busca «qLDPC decoder belief propagation bivariate bicycle».</small></li><li>¿Qué son los códigos de gato y otros códigos bosónicos, que protegen un qubit en un solo oscilador en lugar de en muchos qubits?<small>Pista: busca «bosonic codes cat code GKP code superconducting».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/2408.13687" target="_blank" rel="noopener">Quantum error correction below the surface code threshold <small>Google Quantum AI, 2024, el chip Willow</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9705052" target="_blank" rel="noopener">Stabilizer Codes and Quantum Error Correction <small>Gottesman, 1997, la tesis que introdujo el formalismo</small></a><a class="vid" href="https://arxiv.org/abs/1208.0928" target="_blank" rel="noopener">Surface codes: Towards practical large-scale quantum computation <small>Fowler, Mariantoni, Martinis y Cleland, 2012</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/0110143" target="_blank" rel="noopener">Topological quantum memory <small>Dennis, Kitaev, Landahl y Preskill, 2002</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9702058" target="_blank" rel="noopener">Resilient Quantum Computation: Error Models and Thresholds <small>Knill, Laflamme y Zurek, 1998, el teorema del umbral</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9705031" target="_blank" rel="noopener">Reliable Quantum Computers <small>Preskill, 1997, una introducción a la corrección de errores y la tolerancia a fallas</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="11-lab-1"]');
+const $=s=>raiz.querySelector(s);
+// ---- Núcleo del curso (partes usadas) ----
+const Q=(function(){
+  const S2=Math.SQRT1_2;
+  const G={X:[[0,0],[1,0],[1,0],[0,0]],Z:[[1,0],[0,0],[0,0],[-1,0]]};
+  const Ry=t=>[[Math.cos(t/2),0],[-Math.sin(t/2),0],[Math.sin(t/2),0],[Math.cos(t/2),0]];
+  const P=t=>[[1,0],[0,0],[0,0],[Math.cos(t),Math.sin(t)]];
+  function estado(n){const re=new Float64Array(1<<n),im=new Float64Array(1<<n);re[0]=1;return {n,re,im};}
+  const bit=(n,q)=>1<<(n-1-q);
+  function aplicar(s,m,q,controles){
+    const k=bit(s.n,q),N=1<<s.n;let cm=0;(controles||[]).forEach(c=>{cm|=bit(s.n,c);});
+    const [a,b,c,d]=m;
+    for(let i=0;i<N;i++){
+      if(i&k||(i&cm)!==cm)continue;
+      const j=i|k,r0=s.re[i],i0=s.im[i],r1=s.re[j],i1=s.im[j];
+      s.re[i]=a[0]*r0-a[1]*i0+b[0]*r1-b[1]*i1;s.im[i]=a[0]*i0+a[1]*r0+b[0]*i1+b[1]*r1;
+      s.re[j]=c[0]*r0-c[1]*i0+d[0]*r1-d[1]*i1;s.im[j]=c[0]*i0+c[1]*r0+d[0]*i1+d[1]*r1;
+    }
+    return s;
+  }
+  const cnot=(s,c,t)=>aplicar(s,G.X,t,[c]);
+  function azar(semilla){let a=semilla>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  function medir(s,q,rnd){
+    const k=bit(s.n,q),N=1<<s.n;let p1=0;
+    for(let i=0;i<N;i++)if(i&k)p1+=s.re[i]*s.re[i]+s.im[i]*s.im[i];
+    const r=rnd()<p1?1:0,norma=Math.sqrt(r?p1:1-p1);
+    for(let i=0;i<N;i++){if(((i&k)?1:0)!==r){s.re[i]=0;s.im[i]=0;}else{s.re[i]/=norma;s.im[i]/=norma;}}
+    return r;
+  }
+  const fase=(s,i)=>Math.atan2(s.im[i],s.re[i]);
+  const colorFase=f=>`hsl(${Math.round(((f*180/Math.PI)%360+360)%360)} 70% 50%)`;
+  const etiqueta=(n,i)=>i.toString(2).padStart(n,'0');
+  return {G,Ry,P,estado,aplicar,cnot,azar,medir,fase,colorFase,etiqueta};
+})();
+const PHI=Math.PI/4;
+const fx=(v,d)=>v.toFixed(d).replace('.',',');
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+let paso=0;
+function errores(){
+  const e={x:[],z:[]};
+  [0,1,2].forEach(q=>{if($('#cq11l1-x'+q).getAttribute('aria-pressed')==='true')e.x.push(q);if($('#cq11l1-z'+q).getAttribute('aria-pressed')==='true')e.z.push(q);});
+  return e;
+}
+// Corre el circuito hasta el paso dado (0 preparar, 1 codificar, 2 error, 3 síndrome, 4 corregir)
+function correr(hasta,th,e){
+  const s=Q.estado(5),rnd=Q.azar(42);
+  let sind=null;
+  Q.aplicar(s,Q.Ry(th),0);Q.aplicar(s,Q.P(PHI),0);
+  if(hasta>=1){Q.cnot(s,0,1);Q.cnot(s,0,2);}
+  if(hasta>=2){e.x.forEach(q=>Q.aplicar(s,Q.G.X,q));e.z.forEach(q=>Q.aplicar(s,Q.G.Z,q));}
+  if(hasta>=3){
+    Q.cnot(s,0,3);Q.cnot(s,1,3);Q.cnot(s,1,4);Q.cnot(s,2,4);
+    sind=[Q.medir(s,3,rnd),Q.medir(s,4,rnd)];
+  }
+  if(hasta>=4){
+    const k=sind[0]*2+sind[1];
+    if(k===2)Q.aplicar(s,Q.G.X,0);else if(k===3)Q.aplicar(s,Q.G.X,1);else if(k===1)Q.aplicar(s,Q.G.X,2);
+  }
+  return {s:s,sind:sind};
+}
+function datos(R,hasta){
+  const a=hasta>=3?(R.sind[0]*2+R.sind[1]):0;
+  const re=[],im=[];
+  for(let d=0;d<8;d++){re.push(R.s.re[(d<<2)|a]);im.push(R.s.im[(d<<2)|a]);}
+  return {re:re,im:im};
+}
+function fidelidad(D,th){
+  const a=Math.cos(th/2),b=Math.sin(th/2),ph=PHI;
+  // ideal: a|000> + b e^{i phi}|111>
+  const ire=[a,0,0,0,0,0,0,b*Math.cos(ph)],iim=[0,0,0,0,0,0,0,b*Math.sin(ph)];
+  let pr=0,pi=0;
+  for(let i=0;i<8;i++){pr+=ire[i]*D.re[i]+iim[i]*D.im[i];pi+=ire[i]*D.im[i]-iim[i]*D.re[i];}
+  return pr*pr+pi*pi;
+}
+function circuitoSvg(hasta,e,sind){
+  const W=470,H=250,ys=[34,70,106,160,196],xs={prep:36,e1:92,e2:128,err:176,sy:[226,250,274,298],med:326,cor:384};
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Circuito del código de repetición: codificar, error, síndrome y corrección">';
+  const gr=[[18,64,'Preparar'],[78,142,'Codificar'],[160,196,'Error'],[210,340,'Síndrome'],[354,420,'Corregir']];
+  gr.forEach((g,i)=>{
+    const act=(i===hasta);
+    s+='<rect x="'+g[0]+'" y="10" width="'+(g[1]-g[0])+'" height="'+(H-44)+'" rx="6" style="fill:'+(act?'var(--accent-soft)':'none')+';stroke:'+(act?'var(--accent)':'var(--line)')+';stroke-width:'+(act?1.8:1)+';stroke-dasharray:'+(act?'none':'3 3')+'"/>';
+    s+=el('text',{x:(g[0]+g[1])/2,y:H-14,'text-anchor':'middle',style:'font:600 10.5px var(--f-display);fill:'+(act?'var(--accent)':'var(--muted)')},g[2]);
+  });
+  const nom=['q0','q1','q2','s1 (q3)','s2 (q4)'];
+  ys.forEach((y,q)=>{s+='<line x1="30" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--muted);stroke-width:1.1"/>'+el('text',{x:2,y:y-5,style:'font:600 9.5px var(--f-mono);fill:var(--ink)'},nom[q]);});
+  const op=k=>hasta>=k?1:.38;
+  const caja=(x,y,t,k,col)=>'<g style="opacity:'+op(k)+'"><rect x="'+(x-12)+'" y="'+(y-12)+'" width="24" height="24" rx="3" style="fill:'+(col||'var(--accent-soft)')+';stroke:var(--accent);stroke-width:1.3"/>'+el('text',{x:x,y:y+4,'text-anchor':'middle',style:'font:700 9.5px var(--f-mono);fill:var(--ink)'},t)+'</g>';
+  const ctl=(x,yc,yt,k,col)=>'<g style="opacity:'+op(k)+'"><line x1="'+x+'" x2="'+x+'" y1="'+yc+'" y2="'+yt+'" style="stroke:var(--ink);stroke-width:1.5"/><circle cx="'+x+'" cy="'+yc+'" r="4" style="fill:var(--ink)"/><circle cx="'+x+'" cy="'+yt+'" r="8" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5"/><line x1="'+(x-8)+'" x2="'+(x+8)+'" y1="'+yt+'" y2="'+yt+'" style="stroke:var(--ink);stroke-width:1.5"/><line x1="'+x+'" x2="'+x+'" y1="'+(yt-8)+'" y2="'+(yt+8)+'" style="stroke:var(--ink);stroke-width:1.5"/></g>';
+  s+=caja(36,ys[0],'Ψ',0);
+  s+=ctl(100,ys[0],ys[1],1)+ctl(130,ys[0],ys[2],1);
+  // errores
+  [0,1,2].forEach(q=>{
+    if(e.x.indexOf(q)>=0)s+=caja(168,ys[q],'X',2,'var(--warm-soft)');
+    if(e.z.indexOf(q)>=0)s+=caja(190,ys[q],'Z',2,'var(--warm-soft)');
+  });
+  // síndrome
+  s+=ctl(226,ys[0],ys[3],3)+ctl(250,ys[1],ys[3],3)+ctl(274,ys[1],ys[4],3)+ctl(298,ys[2],ys[4],3);
+  [3,4].forEach(q=>{s+='<g style="opacity:'+op(3)+'"><rect x="318" y="'+(ys[q]-11)+'" width="22" height="22" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.3"/>'+el('text',{x:329,y:ys[q]+4,'text-anchor':'middle',style:'font:700 9px var(--f-mono);fill:var(--ink)'},sind?String(sind[q-3]):'?')+'</g>';});
+  // corrección
+  const k=sind?sind[0]*2+sind[1]:0,qc=k===2?0:(k===3?1:(k===1?2:-1));
+  s+='<g style="opacity:'+op(4)+'">'+(qc>=0?caja(388,ys[qc],'X',4,'var(--good-soft)'):el('text',{x:388,y:ys[1],'text-anchor':'middle',style:'font:500 10px var(--f-display);fill:var(--muted)'},'nada'))+'</g>';
+  return s+'</svg>';
+}
+function ampsSvg(D,hasta){
+  const W=330,H=270,m={l:50,t:8},fil=(H-m.t-12)/8,maxw=W-m.l-52;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Amplitud y fase de cada uno de los 8 estados base de los qubits de datos">';
+  for(let d=0;d<8;d++){
+    const y=m.t+d*fil,amp=Math.hypot(D.re[d],D.im[d]),ph=Math.atan2(D.im[d],D.re[d]);
+    s+=el('text',{x:m.l-6,y:y+fil/2+4,'text-anchor':'end',style:'font:500 11px var(--f-mono);fill:var(--ink)'},'|'+Q.etiqueta(3,d)+'⟩');
+    s+='<rect x="'+m.l+'" y="'+(y+4)+'" width="'+maxw+'" height="'+(fil-8)+'" rx="3" style="fill:var(--paper);stroke:var(--line);stroke-width:1"/>';
+    if(amp>1e-6)s+='<rect x="'+m.l+'" y="'+(y+4)+'" width="'+(maxw*amp)+'" height="'+(fil-8)+'" rx="3" style="fill:'+Q.colorFase(ph)+'"/>';
+    s+=el('text',{x:m.l+maxw+6,y:y+fil/2+4,style:'font:500 10.5px var(--f-mono);fill:var(--muted)'},amp>1e-6?fx(amp,3):'0');
+  }
+  return s+'</svg>';
+}
+const NOMPASO=['Preparar el estado en q0 (Ry y fase)','Codificar con dos CNOT: a|000⟩ + b|111⟩','Inyectar los errores marcados','Medir el síndrome con los auxiliares','Corregir según el síndrome'];
+function actualiza(){
+  const th=parseInt($('#cq11l1-th').value,10)*Math.PI/180;
+  $('#cq11l1-tv').textContent=(parseInt($('#cq11l1-th').value,10)===60?'π/3':$('#cq11l1-th').value+'°');
+  const e=errores(),R=correr(paso,th,e),D=datos(R,paso);
+  $('#cq11l1-circ').innerHTML=circuitoSvg(paso,e,R.sind);
+  $('#cq11l1-amps').innerHTML=ampsSvg(D,paso);
+  let msg='Paso '+paso+' de 4: '+NOMPASO[paso]+'. ';
+  if(paso===0)msg+='P(0) = '+fx(Math.pow(Math.cos(th/2),2),4)+'. Marca los errores que quieras y pulsa «Paso».';
+  else{
+    const F=fidelidad(D,th);
+    if(paso>=1&&paso<3){msg+=(paso===2&&(e.x.length+e.z.length)>0?'Errores inyectados: '+e.x.map(q=>'X en q'+q).concat(e.z.map(q=>'Z en q'+q)).join(', ')+'. ':'')+'Fidelidad con el estado codificado: '+fx(F,4)+'.';}
+    else{
+      const s1=R.sind[0],s2=R.sind[1];
+      msg+='Síndrome (s1, s2) = ('+s1+', '+s2+')'+(paso===3?'. Corrección que corresponde: '+(s1*2+s2===2?'X en q0':s1*2+s2===3?'X en q1':s1*2+s2===1?'X en q2':'ninguna')+'.':'.');
+      if(paso===4){
+        msg+=' Fidelidad final con el estado codificado: '+fx(F,4)+'. ';
+        if(F>0.9999)msg+='El estado quedó intacto y el síndrome nunca reveló a ni b.';
+        else if(e.x.length>=2)msg+='Con dos errores X el síndrome apunta al tercer qubit y la «corrección» completa una inversión lógica: es el error 3p² del código.';
+        else if(e.z.length>0)msg+='El síndrome fue 00: este código no ve los errores de fase, y un Z cambia el estado lógico a a|000⟩ − b|111⟩.';
+        else msg+='Hubo un error que el código no sabe corregir.';
+      }
+      else msg+=' Fidelidad antes de corregir: '+fx(F,4)+'.';
+    }
+  }
+  const o=$('#cq11l1-out');o.textContent='';const sp=document.createElement('span');sp.textContent=msg;o.appendChild(sp);
+}
+['x0','x1','x2','z0','z1','z2'].forEach(id=>{const b=$('#cq11l1-'+id);b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');actualiza();});});
+$('#cq11l1-th').addEventListener('input',actualiza);
+$('#cq11l1-paso').addEventListener('click',()=>{paso=Math.min(4,paso+1);actualiza();});
+$('#cq11l1-todo').addEventListener('click',()=>{paso=4;actualiza();});
+$('#cq11l1-reset').addEventListener('click',()=>{paso=0;['x0','x1','x2','z0','z1','z2'].forEach(id=>$('#cq11l1-'+id).setAttribute('aria-pressed','false'));$('#cq11l1-th').value='60';actualiza();});
+// estado inicial del laboratorio: un error X en q1 para ver el síndrome 11
+$('#cq11l1-x1').setAttribute('aria-pressed','true');
+actualiza();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="11-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const azar=(function(semilla){let a=semilla>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};})(42);
+// Qubits de datos d0..d8 por filas; estabilizadores: tipo 'Z' detecta X, tipo 'X' detecta Z
+const PL=[
+  {t:'Z',q:[0,1,3,4],c:[0.5,0.5]},{t:'Z',q:[4,5,7,8],c:[1.5,1.5]},{t:'Z',q:[3,6],c:[1.5,-0.5],b:'izq'},{t:'Z',q:[2,5],c:[0.5,2.5],b:'der'},
+  {t:'X',q:[1,2,4,5],c:[0.5,1.5]},{t:'X',q:[3,4,6,7],c:[1.5,0.5]},{t:'X',q:[0,1],c:[-0.5,0.5],b:'arr'},{t:'X',q:[7,8],c:[2.5,1.5],b:'aba'}
+];
+const LOGICO={X:[3,4,5],Z:[1,4,7]}; // X-residuo es lógico si cruza la fila 1 un número impar de veces; Z-residuo, la columna 1
+let err={X:new Array(9).fill(0),Z:new Array(9).fill(0)};
+let tipo='X',corregido=false,corr={X:new Array(9).fill(0),Z:new Array(9).fill(0)};
+// síndrome de un patrón de errores de tipo T: lo miden los estabilizadores del tipo contrario
+function sind(pat,T){
+  const opuesto=T==='X'?'Z':'X';
+  return PL.map(p=>p.t===opuesto?(p.q.reduce((a,q)=>a+pat[q],0)%2):0);
+}
+// decodificador de tabla: patrón de menor peso con el mismo síndrome
+const tabla={};
+(function(){
+  for(const T of ['X','Z']){
+    const m={};
+    for(let n=0;n<512;n++){
+      const pat=[];for(let q=0;q<9;q++)pat.push((n>>q)&1);
+      const key=sind(pat,T).join(''),w=pat.reduce((a,b)=>a+b,0);
+      if(!(key in m)||w<m[key].w)m[key]={w:w,pat:pat};
+    }
+    tabla[T]=m;
+  }
+})();
+const fx=(v,d)=>v.toFixed(d).replace('.',',');
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+const S=84,X0=92,Y0=58;
+const pos=(r,c)=>[X0+c*S,Y0+r*S];
+function plaqPath(p){
+  const [r,c]=[p.c[0],p.c[1]];
+  const P=(rr,cc)=>pos(rr,cc).map(v=>v.toFixed(1)).join(' ');
+  if(!p.b)return 'M'+P(r-.5,c-.5)+' L'+P(r-.5,c+.5)+' L'+P(r+.5,c+.5)+' L'+P(r+.5,c-.5)+' Z';
+  // semicírculo hacia afuera sobre los dos qubits del borde
+  const R=S/2;
+  if(p.b==='arr')return 'M'+P(0,c-.5)+' A'+R+' '+R+' 0 0 1 '+P(0,c+.5)+' Z';
+  if(p.b==='aba')return 'M'+P(2,c-.5)+' A'+R+' '+R+' 0 0 0 '+P(2,c+.5)+' Z';
+  if(p.b==='izq')return 'M'+P(r-.5,0)+' A'+R+' '+R+' 0 0 0 '+P(r+.5,0)+' Z';
+  return 'M'+P(r-.5,2)+' A'+R+' '+R+' 0 0 1 '+P(r+.5,2)+' Z';
+}
+function estadoVista(){
+  // lo que se ve: errores actuales; si ya se corrigió, el residuo (error + corrección)
+  const res={X:err.X.map((v,i)=>(v+(corregido?corr.X[i]:0))%2),Z:err.Z.map((v,i)=>(v+(corregido?corr.Z[i]:0))%2)};
+  return res;
+}
+function dibuja(){
+  const res=estadoVista();
+  const sX=sind(res.X,'X'),sZ=sind(res.Z,'Z');
+  let s='<svg viewBox="0 0 352 290" role="img" aria-label="Código de superficie de distancia 3: nueve qubits de datos, cuatro estabilizadores de peso cuatro y cuatro de peso dos">';
+  PL.forEach((p,i)=>{
+    const enc=(p.t==='Z'?sX[i]:sZ[i])===1;
+    const base=p.t==='Z'?'var(--accent-soft)':'var(--warm-soft)',borde=p.t==='Z'?'var(--accent)':'var(--warm)';
+    s+='<path d="'+plaqPath(p)+'" style="fill:'+(enc?'#e8b923':base)+';fill-opacity:'+(enc?.55:1)+';stroke:'+borde+';stroke-width:'+(enc?3:1.4)+'"/>';
+    const C=pos(p.c[0],p.c[1]);
+    s+='<circle cx="'+C[0]+'" cy="'+C[1]+'" r="'+(enc?8:6)+'" style="fill:'+(enc?'#e8b923':'var(--card)')+';stroke:'+borde+';stroke-width:1.5"/>';
+  });
+  for(let q=0;q<9;q++){
+    const [x,y]=pos(Math.floor(q/3),q%3);
+    const ex=res.X[q],ez=res.Z[q],cx=corregido&&corr.X[q],cz=corregido&&corr.Z[q];
+    const col=ex&&ez?'var(--ink)':ex?'var(--warm)':ez?'var(--accent)':'var(--card)';
+    s+='<g data-q="'+q+'" tabindex="0" role="button" aria-label="Qubit de datos d'+q+(ex?', con error X':'')+(ez?', con error Z':'')+'">';
+    if(cx||cz)s+='<circle cx="'+x+'" cy="'+y+'" r="19" style="fill:none;stroke:var(--good);stroke-width:3.5"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="14" style="fill:'+col+';stroke:var(--ink);stroke-width:1.6"/>';
+    s+=el('text',{x:x,y:y+4,'text-anchor':'middle',style:'font:700 12px var(--f-mono);fill:'+((ex||ez)?'var(--card)':'var(--ink)')},ex&&ez?'Y':ex?'X':ez?'Z':'d'+q);
+    s+='</g>';
+  }
+  return s+'</svg>';
+}
+function actualizaVista(){
+  $('#cq11l2-sc').innerHTML=dibuja();
+  raiz.querySelectorAll('g[data-q]').forEach(g=>{
+    const q=parseInt(g.getAttribute('data-q'),10);
+    const alt=()=>{err[tipo][q]^=1;corregido=false;actualiza();};
+    g.addEventListener('click',alt);
+    g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();alt();}});
+  });
+}
+function nombres(pat,T){const l=[];pat.forEach((v,i)=>{if(v)l.push(T+i);});return l;}
+function esLogico(res,T){return res[T].reduce((a,v,i)=>a+(LOGICO[T].indexOf(i)>=0?v:0),0)%2===1;}
+function mensaje(){
+  const nx=err.X.reduce((a,b)=>a+b,0),nz=err.Z.reduce((a,b)=>a+b,0);
+  const sX=sind(err.X,'X'),sZ=sind(err.Z,'Z');
+  let m='';
+  if(nx+nz===0){return 'Sin errores: ningún estabilizador está encendido. Haz clic en un qubit de datos para ponerle un error '+tipo+', o prueba «Dos errores en una columna».';}
+  m+='Errores puestos: '+nombres(err.X,'X').concat(nombres(err.Z,'Z')).map(s=>s.replace(/^([XZ])(\d)/,'$1 en d$2')).join(', ')+'. ';
+  const ni=sX.reduce((a,b)=>a+b,0)+sZ.reduce((a,b)=>a+b,0);
+  m+='Estabilizadores encendidos: '+ni+'. ';
+  if(!corregido)return m+'Pulsa «Corregir» para que el decodificador elija la corrección de menor peso.';
+  const res=estadoVista();
+  const lx=esLogico(res,'X'),lz=esLogico(res,'Z');
+  const cw=corr.X.reduce((a,b)=>a+b,0)+corr.Z.reduce((a,b)=>a+b,0);
+  m+='Corrección elegida: '+nombres(corr.X,'X').concat(nombres(corr.Z,'Z')).map(s=>s.replace(/^([XZ])(\d)/,'$1 en d$2')).join(', ')+' ('+cw+' qubit'+(cw===1?'':'s')+'). ';
+  if(!lx&&!lz)m+='Resultado: el error más la corrección es un producto de estabilizadores, así que el qubit lógico quedó intacto.';
+  else m+='Resultado: FALLO LÓGICO. El error y la corrección juntos forman una cadena de tres qubits que cruza la rejilla (un operador lógico '+(lx&&lz?'Y':lx?'X':'Z')+') y no se enciende ningún estabilizador, así que el código no la ve: dos errores bastan para engañar a un código de distancia 3.';
+  return m;
+}
+function actualiza(){
+  actualizaVista();
+  $('#cq11l2-tx').setAttribute('aria-pressed',tipo==='X'?'true':'false');$('#cq11l2-tz').setAttribute('aria-pressed',tipo==='Z'?'true':'false');
+  const o=$('#cq11l2-out');o.textContent='';const sp=document.createElement('span');sp.textContent=mensaje();o.appendChild(sp);
+}
+function corrige(){
+  ['X','Z'].forEach(T=>{const k=sind(err[T],T).join('');corr[T]=tabla[T][k].pat.slice();});
+  corregido=true;actualiza();
+}
+$('#cq11l2-tx').addEventListener('click',()=>{tipo='X';actualiza();});
+$('#cq11l2-tz').addEventListener('click',()=>{tipo='Z';actualiza();});
+$('#cq11l2-cor').addEventListener('click',corrige);
+$('#cq11l2-lim').addEventListener('click',()=>{err={X:new Array(9).fill(0),Z:new Array(9).fill(0)};corregido=false;actualiza();});
+$('#cq11l2-azar').addEventListener('click',()=>{
+  err={X:new Array(9).fill(0),Z:new Array(9).fill(0)};
+  const q=Math.floor(azar()*9),T=azar()<0.5?'X':'Z';err[T][q]=1;tipo=T;corregido=false;actualiza();
+});
+$('#cq11l2-dos').addEventListener('click',()=>{
+  err={X:new Array(9).fill(0),Z:new Array(9).fill(0)};
+  err.X[1]=1;err.X[4]=1;tipo='X';corregido=false;actualiza();
+});
+// al empezar: un error X en el qubit central, d4
+err.X[4]=1;
+actualiza();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="11-lab-3"]');
+const $=s=>raiz.querySelector(s);
+const PTH=0.01,A=0.03,TOPE=0.5,OBJ=1e-12;
+const pl=(p,d)=>Math.min(TOPE,A*Math.pow(p/PTH,(d+1)/2));
+let fijo=null;
+const pDe=s=>fijo!==null?fijo:0.0001*Math.pow(10,s/100);      // 0,01 % a 10 %: s = 0..300
+const fx=(v,d)=>v.toFixed(d).replace('.',',');
+const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v){
+  if(v>=0.01)return fx(v,v>=0.1?3:4);
+  const e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e);
+  const exp=String(-e).split('').map(c=>sup[+c]).join('');
+  return fx(m,1)+'·10⁻'+exp;
+}
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+function distNecesaria(p){
+  if(p>=PTH)return null;
+  for(let d=3;d<2001;d+=2)if(pl(p,d)<=OBJ)return d;
+  return null;
+}
+function grafico(p,d){
+  const W=360,H=300,m={l:44,r:10,t:10,b:36};
+  const lx0=-4,lx1=-1,ly0=-15,ly1=0;
+  const X=v=>m.l+(W-m.l-m.r)*(Math.log10(v)-lx0)/(lx1-lx0),Y=v=>H-m.b-(H-m.t-m.b)*(Math.log10(v)-ly0)/(ly1-ly0);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Error lógico frente al error físico para distintas distancias del código de superficie">';
+  [-15,-12,-9,-6,-3,0].forEach(e=>{s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(Math.pow(10,e))+'" y2="'+Y(Math.pow(10,e))+'" style="stroke:var(--line);stroke-width:1"/>'+el('text',{x:m.l-4,y:Y(Math.pow(10,e))+3,'text-anchor':'end',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},'10'+(e===0?'⁰':'⁻'+String(-e).split('').map(c=>sup[+c]).join('')));});
+  [[1e-4,'0,01 %'],[1e-3,'0,1 %'],[1e-2,'1 %'],[1e-1,'10 %']].forEach(a=>{if(Math.log10(a[0])<=lx1+1e-9)s+='<line x1="'+X(a[0])+'" x2="'+X(a[0])+'" y1="'+m.t+'" y2="'+(H-m.b)+'" style="stroke:var(--line);stroke-width:1"/>'+el('text',{x:X(a[0]),y:H-m.b+14,'text-anchor':'middle',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},a[1]);});
+  s+=el('text',{x:(W+m.l)/2,y:H-3,'text-anchor':'middle',style:'font:500 10px var(--f-display);fill:var(--muted)'},'error físico p');
+  s+='<line x1="'+X(PTH)+'" x2="'+X(PTH)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3"/>'+el('text',{x:X(PTH)+4,y:m.t+12,style:'font:600 10px var(--f-display);fill:var(--ink)'},'umbral');
+  s+='<line x1="'+X(1e-4)+'" y1="'+Y(1e-4)+'" x2="'+X(1e-1)+'" y2="'+Y(1e-1)+'" style="stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 3"/>';
+  const curva=(dd,col,w)=>{const pts=[];for(let i=0;i<=60;i++){const pp=Math.pow(10,lx0+(lx1-lx0)*i/60),v=pl(pp,dd);if(v>0)pts.push(X(pp).toFixed(1)+','+Math.max(m.t,Math.min(H-m.b,Y(v))).toFixed(1));}return '<polyline points="'+pts.join(' ')+'" style="fill:none;stroke:'+col+';stroke-width:'+w+(col==='var(--muted)'?';opacity:.65':'')+'"/>';};
+  [3,5,7,9].forEach(dd=>{if(dd!==d)s+=curva(dd,'var(--muted)',1.3);});
+  s+=curva(d,'var(--accent)',2.8);
+  const v=pl(p,d);
+  s+='<circle cx="'+X(p)+'" cy="'+Math.max(m.t,Math.min(H-m.b,Y(v)))+'" r="6" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>';
+  return s+'</svg>';
+}
+function actualiza(){
+  const p=pDe(parseInt($('#cq11l3-p').value,10)),d=parseInt($('#cq11l3-d').value,10);
+  $('#cq11l3-pv').textContent=fx(p*100,p<0.001?3:(p<0.01?2:1));$('#cq11l3-dv').textContent=d;
+  const v=pl(p,d),dn=distNecesaria(p),qf=2*d*d-1;
+  $('#cq11l3-sc').innerHTML=grafico(p,d);
+  const t=$('#cq11l3-st');t.textContent='';
+  const fila=(a,b,c)=>{const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=a;const td=document.createElement('td');td.textContent=b;if(c)td.className=c;tr.appendChild(th);tr.appendChild(td);t.appendChild(tr);};
+  fila('Error físico p',fx(p*100,3)+' %');
+  fila('p / p_th',fx(p/PTH,3),p<PTH?'g':'w');
+  fila('Error lógico p_L (d = '+d+')',sci(v),v<p?'g':'w');
+  fila('Mejora p / p_L',v<p?'× '+fx(p/v,p/v<10?2:0):'ninguna: p_L ≥ p',v<p?'g':'w');
+  fila('Qubits físicos por qubit lógico (2d² − 1)',String(qf));
+  fila('Distancia para p_L ≤ 10⁻¹²',dn===null?'no se alcanza':String(dn),dn===null?'w':'');
+  fila('Qubits físicos para ese d',dn===null?'—':String(2*dn*dn-1));
+  const o=$('#cq11l3-out');o.textContent='';const sp=document.createElement('span');
+  let m='Con p = '+fx(p*100,2)+' % y d = '+d+': p_L = '+sci(v)+'. ';
+  if(p<PTH)m+='Estás debajo del umbral: cada aumento de la distancia en dos divide el error lógico por p_th/p = '+fx(PTH/p,1)+'. '+(dn?'Para llegar a 10⁻¹² hace falta d = '+dn+', es decir '+(2*dn*dn-1)+' qubits físicos por qubit lógico.':'');
+  else if(p===PTH)m+='Justo en el umbral: todas las distancias dan lo mismo (0,03), y agregar redundancia no ayuda ni estorba.';
+  else m+='Estás encima del umbral: más distancia empeora el resultado (la curva sube con d) y ningún tamaño de código alcanza un error lógico bajo. Hay que mejorar el hardware antes de agregar qubits.';
+  sp.textContent=m;o.appendChild(sp);
+}
+$('#cq11l3-p').addEventListener('input',()=>{fijo=null;actualiza();});$('#cq11l3-d').addEventListener('input',actualiza);
+[['a',100,0.001],['b',170,0.005],['c',195,0.009],['e',230,0.02]].forEach(a=>$('#cq11l3-'+a[0]).addEventListener('click',()=>{$('#cq11l3-p').value=String(a[1]);fijo=a[2];actualiza();}));
+actualiza();
+})();
+</script>
+</body>
+</html>

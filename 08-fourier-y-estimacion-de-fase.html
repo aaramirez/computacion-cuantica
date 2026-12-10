@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fourier y estimación de fase · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="fourier-y-estimacion-de-fase">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 12</span><h1>La transformada cuántica de Fourier y la estimación de fase</h1><p class="lede">Casi todos los algoritmos cuánticos que dan una ventaja exponencial esconden la misma herramienta: la transformada cuántica de Fourier, que convierte un período escondido en una amplitud que se puede medir. En este capítulo recuerdas la transformada discreta de Fourier, demuestras que un circuito de unas n² compuertas la implementa sobre las amplitudes de n qubits, entiendes por qué eso no sirve para calcular la transformada de una hoja de datos, y la usas para leer el autovalor de una compuerta unitaria con la estimación de fase. El simulador gana la transformada cuántica de Fourier y su inversa, y la estimación de fase queda lista para ser el motor del algoritmo de Shor.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: el simulador ya tiene qubits, compuertas, medición y las cajas de Grover. En este capítulo gana el bloque que más se reutiliza después: la transformada cuántica de Fourier (QFT, del inglés Quantum Fourier Transform) y su inversa, con un laboratorio que muestra los picos que salen de un estado periódico y otro que lee una fase escondida. Todo lo que sigue, el <a href="09-shor.html">algoritmo de Shor</a> incluido, es estas dos piezas bien conectadas.</i></p></div></section>
+<section><h2>La transformada discreta de Fourier en una línea</h2><div class="prose"><p>Una analogía: tocas un acorde en una guitarra y grabas el sonido. La grabación es una lista de números (la presión del aire en cada instante) y, a simple vista, no se ve qué notas suenan. La <b>transformada de Fourier</b> convierte esa lista en otra: cuánto hay de cada frecuencia. Una nota pura que se repite cada <span class="math">r</span> muestras aparece como un pico en la frecuencia <span class="math">1/r</span>. Pasar del tiempo a la frecuencia es leer los períodos escondidos.</p><p>La versión para <span class="math">N</span> datos es la <b>transformada discreta de Fourier</b> (<i>discrete Fourier transform</i>, DFT). Con <span class="math">\omega = e^{2\pi i/N}</span>, una raíz <span class="math">N</span>-ésima de la unidad (<span class="math">\omega^N = 1</span>; para <span class="math">N = 8</span>, las ocho de la figura), la DFT lleva el vector <span class="math">(x_0, \ldots, x_{N-1})</span> al vector <span class="math">(y_0, \ldots, y_{N-1})</span> con</p><div class="math-display">y_k = \frac{1}{\sqrt{N}} \sum_{j=0}^{N-1} \omega^{jk}\, x_j .</div><p>Es la matriz <span class="math">F</span> con entrada <span class="math">F_{kj} = \omega^{jk}/\sqrt{N}</span>. Con <span class="math">N = 4</span> y <span class="math">\omega = i</span> son los números <span class="math">1, i, -1, -i</span> de la figura. Dos propiedades hacen que sirva para esto:</p><ul><li><b>Es unitaria.</b> Las columnas de <span class="math">F</span> son ortonormales: el producto interno de las columnas <span class="math">j</span> y <span class="math">j'</span> es <span class="math">\frac1N \sum_k \omega^{-jk}\omega^{j'k} = \frac1N \sum_k \omega^{(j'-j)k}</span>, que vale <span class="math">1</span> si <span class="math">j = j'</span> y <span class="math">0</span> si no (una suma geométrica de raíces de la unidad que da vuelta completa). Así que <span class="math">F^\dagger F = I</span> y es una compuerta cuántica legítima.</li><li><b>Convierte un período en un pico.</b> Si <span class="math">x</span> es periódico con período <span class="math">r</span> (y <span class="math">r</span> divide a <span class="math">N</span>), <span class="math">y</span> tiene picos en los múltiplos de <span class="math">N/r</span> y es cero en el resto. Es el ejemplo de la guitarra: un período <span class="math">r</span> en el tiempo es una frecuencia <span class="math">N/r</span> en el espectro. Lo comprobarás con números en el laboratorio de abajo.</li></ul></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 400" style="min-width:760px" role="img" aria-label="La transformada discreta de Fourier con N igual a 8 y N igual a 4. A la izquierda, las ocho raíces octavas de la unidad omega elevado a k, con omega igual a e elevado a 2 pi i sobre 8, equiespaciadas en el círculo unitario. A la derecha, la matriz de la DFT de 4 por 4, cuya entrada en la fila j y la columna k es omega elevado a j por k, dividida entre la raíz de 4; sus entradas son 1, i, menos 1 y menos i." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f81-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f81-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f81-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f81-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">LA DFT EN UNA LÍNEA: LA ENTRADA (j, k) ES ω^(j·k)/√N, CON ω = e^(2πi/N)</text>
+<circle cx="230.0" cy="196.0" r="125" style="fill:none;stroke:var(--line);stroke-width:1.4"/>
+<line x1="91.0" y1="196.0" x2="369.0" y2="196.0" style="stroke:var(--line);stroke-width:1"/>
+<line x1="230.0" y1="335.0" x2="230.0" y2="57.0" style="stroke:var(--line);stroke-width:1"/>
+<line x1="230.0" y1="196.0" x2="355.0" y2="196.0" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="355.0" cy="196.0" r="7" style="fill:hsl(0 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="383.0" y="200.0" class="t t-s t-b" text-anchor="middle">ω⁰</text>
+<line x1="230.0" y1="196.0" x2="318.4" y2="107.6" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="318.4" cy="107.6" r="7" style="fill:hsl(45 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="338.2" y="91.8" class="t t-s t-b" text-anchor="middle">ω¹</text>
+<line x1="230.0" y1="196.0" x2="230.0" y2="71.0" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="230.0" cy="71.0" r="7" style="fill:hsl(90 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="230.0" y="47.0" class="t t-s t-b" text-anchor="middle">ω²</text>
+<line x1="230.0" y1="196.0" x2="141.6" y2="107.6" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="141.6" cy="107.6" r="7" style="fill:hsl(135 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="121.8" y="91.8" class="t t-s t-b" text-anchor="middle">ω³</text>
+<line x1="230.0" y1="196.0" x2="105.0" y2="196.0" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="105.0" cy="196.0" r="7" style="fill:hsl(180 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="77.0" y="200.0" class="t t-s t-b" text-anchor="middle">ω⁴</text>
+<line x1="230.0" y1="196.0" x2="141.6" y2="284.4" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="141.6" cy="284.4" r="7" style="fill:hsl(225 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="121.8" y="308.2" class="t t-s t-b" text-anchor="middle">ω⁵</text>
+<line x1="230.0" y1="196.0" x2="230.0" y2="321.0" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="230.0" cy="321.0" r="7" style="fill:hsl(270 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="230.0" y="353.0" class="t t-s t-b" text-anchor="middle">ω⁶</text>
+<line x1="230.0" y1="196.0" x2="318.4" y2="284.4" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="318.4" cy="284.4" r="7" style="fill:hsl(315 70% 50%);stroke:none;stroke-width:1.2"/>
+<text x="338.2" y="308.2" class="t t-s t-b" text-anchor="middle">ω⁷</text>
+<path d="M270 196 A 40 40 0 0 0 258.3 167.7" style="fill:none;stroke:var(--ink);stroke-width:1.3"/>
+<text x="282.0" y="190.0" class="t t-xs" text-anchor="start">2π/8</text>
+<text x="230.0" y="377.0" class="t t-xs t-m" text-anchor="middle">las 8 raíces de x⁸ = 1 (eje horizontal: real; vertical: imaginario)</text>
+<text x="720.0" y="76.0" class="t t-s t-b" text-anchor="middle">F para N = 4 (ω = i)</text>
+<text x="531.0" y="218.0" class="t t-b" text-anchor="end" style="font-size:30px">½</text>
+<text x="607.0" y="94.0" class="t t-xs t-m" text-anchor="middle">k = 0</text>
+<text x="565.0" y="132.0" class="t t-xs t-m" text-anchor="end">j = 0</text>
+<rect x="571.0" y="106.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="607.0" y="124.0" class="t t-b" text-anchor="middle">1</text>
+<text x="607.0" y="141.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="655.0" y="106.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="691.0" y="124.0" class="t t-b" text-anchor="middle">1</text>
+<text x="691.0" y="141.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="739.0" y="106.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="775.0" y="124.0" class="t t-b" text-anchor="middle">1</text>
+<text x="775.0" y="141.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="823.0" y="106.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="859.0" y="124.0" class="t t-b" text-anchor="middle">1</text>
+<text x="859.0" y="141.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<text x="691.0" y="94.0" class="t t-xs t-m" text-anchor="middle">k = 1</text>
+<text x="565.0" y="184.0" class="t t-xs t-m" text-anchor="end">j = 1</text>
+<rect x="571.0" y="158.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="607.0" y="176.0" class="t t-b" text-anchor="middle">1</text>
+<text x="607.0" y="193.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="655.0" y="158.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="691.0" y="176.0" class="t t-b" text-anchor="middle">i</text>
+<text x="691.0" y="193.0" class="t t-xs t-m" text-anchor="middle">ω¹</text>
+<rect x="739.0" y="158.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="775.0" y="176.0" class="t t-b" text-anchor="middle">−1</text>
+<text x="775.0" y="193.0" class="t t-xs t-m" text-anchor="middle">ω²</text>
+<rect x="823.0" y="158.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="859.0" y="176.0" class="t t-b" text-anchor="middle">−i</text>
+<text x="859.0" y="193.0" class="t t-xs t-m" text-anchor="middle">ω³</text>
+<text x="775.0" y="94.0" class="t t-xs t-m" text-anchor="middle">k = 2</text>
+<text x="565.0" y="236.0" class="t t-xs t-m" text-anchor="end">j = 2</text>
+<rect x="571.0" y="210.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="607.0" y="228.0" class="t t-b" text-anchor="middle">1</text>
+<text x="607.0" y="245.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="655.0" y="210.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="691.0" y="228.0" class="t t-b" text-anchor="middle">−1</text>
+<text x="691.0" y="245.0" class="t t-xs t-m" text-anchor="middle">ω²</text>
+<rect x="739.0" y="210.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="775.0" y="228.0" class="t t-b" text-anchor="middle">1</text>
+<text x="775.0" y="245.0" class="t t-xs t-m" text-anchor="middle">ω⁴</text>
+<rect x="823.0" y="210.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="859.0" y="228.0" class="t t-b" text-anchor="middle">−1</text>
+<text x="859.0" y="245.0" class="t t-xs t-m" text-anchor="middle">ω⁶</text>
+<text x="859.0" y="94.0" class="t t-xs t-m" text-anchor="middle">k = 3</text>
+<text x="565.0" y="288.0" class="t t-xs t-m" text-anchor="end">j = 3</text>
+<rect x="571.0" y="262.0" width="72.0" height="42.0" rx="5" style="fill:var(--accent-soft);stroke:var(--line);stroke-width:1"/>
+<text x="607.0" y="280.0" class="t t-b" text-anchor="middle">1</text>
+<text x="607.0" y="297.0" class="t t-xs t-m" text-anchor="middle">ω⁰</text>
+<rect x="655.0" y="262.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="691.0" y="280.0" class="t t-b" text-anchor="middle">−i</text>
+<text x="691.0" y="297.0" class="t t-xs t-m" text-anchor="middle">ω³</text>
+<rect x="739.0" y="262.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="775.0" y="280.0" class="t t-b" text-anchor="middle">−1</text>
+<text x="775.0" y="297.0" class="t t-xs t-m" text-anchor="middle">ω⁶</text>
+<rect x="823.0" y="262.0" width="72.0" height="42.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="859.0" y="280.0" class="t t-b" text-anchor="middle">i</text>
+<text x="859.0" y="297.0" class="t t-xs t-m" text-anchor="middle">ω⁹</text>
+<text x="720.0" y="330.0" class="t t-s" text-anchor="middle">Cada fila j mide cuánto «gira» la entrada j veces por vuelta:</text>
+<text x="720.0" y="348.0" class="t t-s" text-anchor="middle">un vector periódico de período N/j queda alineado con la fila j.</text>
+<text x="720.0" y="380.0" class="t t-s t-b" text-anchor="middle">F es unitaria: F·F† = I. Por eso es una compuerta cuántica.</text>
+</svg></div><figcaption><b>La DFT en una línea.</b> A la izquierda, las ocho raíces octavas de la unidad <span class="math">\omega^k</span> con <span class="math">\omega = e^{2\pi i/8}</span>, equiespaciadas en el círculo unitario. A la derecha, la matriz de la DFT para <span class="math">N = 4</span>: la entrada de la fila <span class="math">j</span> y la columna <span class="math">k</span> es <span class="math">\omega^{jk}</span> (con <span class="math">\omega = i</span>), dividida entre <span class="math">\sqrt{4} = 2</span>. Las entradas de la primera fila y la primera columna son 1; las demás recorren <span class="math">i</span>, <span class="math">-1</span> y <span class="math">-i</span>.</figcaption></figure><div class="prose"><p>Clásicamente, la transformada rápida (<b>FFT</b>, <i>fast Fourier transform</i>) calcula la DFT de <span class="math">N</span> datos en unas <span class="math">N \log N</span> operaciones. Con <span class="math">N = 2^n</span> son unas <span class="math">n\,2^n</span>. La pregunta de la sección siguiente es si un circuito cuántico puede hacer algo parecido sobre las <b>amplitudes</b>. El repaso de álgebra lineal necesario (matrices unitarias, bases ortonormales) está en <a href="https://aaramirez.github.io/mate-algebra-lineal/temario.html" target="_blank" rel="noopener">Álgebra lineal</a>.</p></div></section>
+<section><h2>La QFT como circuito: Hadamard, rotaciones controladas e intercambios</h2><div class="prose"><p>La <b>QFT</b>, la transformada cuántica de Fourier, es esa misma matriz <span class="math">F</span> aplicada a las amplitudes de <span class="math">n</span> qubits, con <span class="math">N = 2^n</span>:</p><div class="math-display">\mathrm{QFT}\,|j\rangle = \frac{1}{\sqrt{N}} \sum_{k=0}^{N-1} e^{2\pi i\, jk/N}\, |k\rangle, \qquad \text{y por linealidad}\quad \sum_j x_j|j\rangle \mapsto \sum_k y_k|k\rangle .</div><p>Las amplitudes de entrada son <span class="math">x_j</span> y las de salida, los <span class="math">y_k</span> de la DFT. La sorpresa es que hay un circuito con del orden de <span class="math">n^2</span> compuertas, exponencialmente menos que los <span class="math">n\,2^n</span> pasos de la FFT. Para verlo hay que escribir <span class="math">j</span> y <span class="math">k</span> en binario. Con la convención del curso, el qubit 0 es el bit más significativo: <span class="math">j = j_1 j_2 \ldots j_n</span> vale <span class="math">\sum_{l=1}^{n} j_l\,2^{n-l}</span>. Usaremos también la <b>fracción binaria</b> <span class="math">0.j_l j_{l+1}\ldots j_n = \sum_{m=1}^{n-l+1} j_{l+m-1}\,2^{-m}</span>.</p></div><div class="enunciado enunciado-teorema" id="c8-producto"><p class="enunciado-t"><b>Teorema 8.1</b> <span class="nombre">(Fórmula del producto de la QFT)</span></p><p>Para <span class="math">j = j_1 \ldots j_n</span> en binario,</p><div class="math-display">\mathrm{QFT}\,|j_1 \ldots j_n\rangle = \frac{1}{\sqrt{2^n}}\;\big(|0\rangle + e^{2\pi i\,0.j_n}|1\rangle\big)\otimes\big(|0\rangle + e^{2\pi i\,0.j_{n-1}j_n}|1\rangle\big)\otimes\cdots\otimes\big(|0\rangle + e^{2\pi i\,0.j_1 j_2\ldots j_n}|1\rangle\big),</div><p>y el resultado es un estado <b>producto</b>: cada qubit queda solo, sin entrelazamiento con los demás.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-producto">Teorema 8.1</a></summary><p>Escribe <span class="math">k = k_1\ldots k_n</span> en binario, así que <span class="math">\frac{k}{2^n} = \sum_{m=1}^{n} k_m\,2^{-m}</span>. Entonces</p><div class="math-display">e^{2\pi i\,jk/2^n} = \prod_{m=1}^{n} e^{2\pi i\, j\,k_m\,2^{-m}},</div><p>y la suma sobre todos los <span class="math">k</span> se <b>factoriza</b>, porque cada <span class="math">k_m</span> aparece solo en su factor:</p><div class="math-display">\mathrm{QFT}\,|j\rangle = \frac{1}{\sqrt{2^n}} \sum_{k_1,\ldots,k_n \in \{0,1\}} \ \bigotimes_{m=1}^{n} e^{2\pi i\,j\,k_m\,2^{-m}}\,|k_m\rangle = \bigotimes_{m=1}^{n} \frac{|0\rangle + e^{2\pi i\, j/2^m}\,|1\rangle}{\sqrt{2}} .</div><p>Falta ver cuánto vale <span class="math">e^{2\pi i\,j/2^m}</span>. Como <span class="math">e^{2\pi i} = 1</span>, solo importa la parte fraccionaria de <span class="math">j/2^m</span>, y esa depende solo de los últimos <span class="math">m</span> bits de <span class="math">j</span>: <span class="math">j/2^m \bmod 1 = 0.j_{n-m+1}\ldots j_n</span>. Así el factor <span class="math">m</span> es <span class="math">\big(|0\rangle + e^{2\pi i\,0.j_{n-m+1}\ldots j_n}|1\rangle\big)/\sqrt2</span>, que son exactamente los factores del enunciado (el primero, con <span class="math">m = 1</span>, depende solo de <span class="math">j_n</span>; el último, con <span class="math">m = n</span>, de todos los bits). <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>De esa fórmula sale el circuito, en una línea por qubit. Toma el qubit <span class="math">q_0</span> (que tiene <span class="math">j_1</span>):</p><ol class="steps"><li><span>Una <b>Hadamard</b> lo lleva a <span class="math">(|0\rangle + e^{2\pi i\,0.j_1}|1\rangle)/\sqrt2</span>, porque <span class="math">e^{2\pi i\, 0.j_1} = e^{i\pi j_1} = (-1)^{j_1}</span> y <span class="math">H|j_1\rangle = (|0\rangle + (-1)^{j_1}|1\rangle)/\sqrt2</span>.</span></li><li><span>Una <b>rotación de fase controlada</b> por <span class="math">q_1</span> (que tiene <span class="math">j_2</span>) le suma la fase <span class="math">e^{2\pi i\,j_2/4}</span> cuando <span class="math">j_2 = 1</span>: el exponente pasa de <span class="math">0.j_1</span> a <span class="math">0.j_1 j_2</span>. Esa compuerta es <span class="math">R_2 = \mathrm{diag}(1, e^{2\pi i/2^2}) = S</span>.</span></li><li><span>Lo mismo con <span class="math">q_2</span> y <span class="math">R_3 = \mathrm{diag}(1, e^{2\pi i/2^3}) = T</span>, y así hasta <span class="math">q_{n-1}</span> con <span class="math">R_n</span>: al final el exponente es <span class="math">0.j_1 j_2\ldots j_n</span>, el factor <span class="math">m = n</span> de la fórmula.</span></li></ol><p>Luego se repite con <span class="math">q_1</span> (una Hadamard y las rotaciones <span class="math">R_2, \ldots, R_{n-1}</span> controladas por los qubits siguientes, que deja el factor <span class="math">m = n-1</span>), después con <span class="math">q_2</span>, y así hasta el último, que solo recibe una Hadamard (factor <span class="math">m = 1</span>). El resultado tiene los factores en el orden <b>inverso</b>: el qubit de arriba lleva el factor <span class="math">m = n</span> y el de abajo, el <span class="math">m = 1</span>. Se corrige con <span class="math">\lfloor n/2 \rfloor</span> compuertas de <b>intercambio</b> (<i>SWAP</i>) al final.</p></div><figure class="fig fig-flujo" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 920 400" style="min-width:760px" role="img" aria-label="Circuito de la transformada cuántica de Fourier de cuatro qubits. Para cada qubit, de arriba abajo, una Hadamard seguida de rotaciones de fase controladas por los qubits siguientes: R2, R3 y R4 sobre el qubit 0; R2 y R3 sobre el qubit 1; R2 sobre el qubit 2; y una Hadamard en el qubit 3. Al final, dos intercambios (SWAP) invierten el orden de los qubits. En total, 4 Hadamard, 6 rotaciones controladas y 2 intercambios: del orden de n al cuadrado compuertas." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f82-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f82-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f82-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f82-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">LA QFT DE 4 QUBITS: H, ROTACIONES CONTROLADAS Y UN ÚLTIMO INTERCAMBIO</text>
+<line x1="50.0" y1="90.0" x2="880.0" y2="90.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="94.0" class="t t-s t-m" text-anchor="start">q0</text>
+<line x1="50.0" y1="150.0" x2="880.0" y2="150.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="154.0" class="t t-s t-m" text-anchor="start">q1</text>
+<line x1="50.0" y1="210.0" x2="880.0" y2="210.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="214.0" class="t t-s t-m" text-anchor="start">q2</text>
+<line x1="50.0" y1="270.0" x2="880.0" y2="270.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="274.0" class="t t-s t-m" text-anchor="start">q3</text>
+<rect x="73.0" y="75.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="90.0" y="94.0" class="t t-s t-b" text-anchor="middle">H</text>
+<circle cx="150.0" cy="150.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="150.0" y1="150.0" x2="150.0" y2="90.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="133.0" y="76.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="150.0" y="94.0" class="t t-s t-b" text-anchor="middle">R2</text>
+<circle cx="210.0" cy="210.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="210.0" y1="210.0" x2="210.0" y2="90.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="193.0" y="76.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="210.0" y="94.0" class="t t-s t-b" text-anchor="middle">R3</text>
+<circle cx="270.0" cy="270.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="270.0" y1="270.0" x2="270.0" y2="90.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="253.0" y="76.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="270.0" y="94.0" class="t t-s t-b" text-anchor="middle">R4</text>
+<rect x="323.0" y="135.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="340.0" y="154.0" class="t t-s t-b" text-anchor="middle">H</text>
+<circle cx="400.0" cy="210.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="400.0" y1="210.0" x2="400.0" y2="150.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="383.0" y="136.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="400.0" y="154.0" class="t t-s t-b" text-anchor="middle">R2</text>
+<circle cx="460.0" cy="270.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="460.0" y1="270.0" x2="460.0" y2="150.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="443.0" y="136.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="460.0" y="154.0" class="t t-s t-b" text-anchor="middle">R3</text>
+<rect x="513.0" y="195.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="530.0" y="214.0" class="t t-s t-b" text-anchor="middle">H</text>
+<circle cx="590.0" cy="270.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="590.0" y1="270.0" x2="590.0" y2="210.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="573.0" y="196.0" width="34.0" height="28.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="590.0" y="214.0" class="t t-s t-b" text-anchor="middle">R2</text>
+<rect x="643.0" y="255.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="660.0" y="274.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="745.0" y1="90.0" x2="745.0" y2="270.0" style="stroke:var(--ink);stroke-width:1.6"/>
+<line x1="739.0" y1="84.0" x2="751.0" y2="96.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="739.0" y1="96.0" x2="751.0" y2="84.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="739.0" y1="264.0" x2="751.0" y2="276.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="739.0" y1="276.0" x2="751.0" y2="264.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="800.0" y1="150.0" x2="800.0" y2="210.0" style="stroke:var(--ink);stroke-width:1.6"/>
+<line x1="794.0" y1="144.0" x2="806.0" y2="156.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="794.0" y1="156.0" x2="806.0" y2="144.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="794.0" y1="204.0" x2="806.0" y2="216.0" style="stroke:var(--ink);stroke-width:2"/>
+<line x1="794.0" y1="216.0" x2="806.0" y2="204.0" style="stroke:var(--ink);stroke-width:2"/>
+<text x="772.0" y="310.0" class="t t-xs t-m" text-anchor="middle">SWAP: invierten</text>
+<text x="772.0" y="322.0" class="t t-xs t-m" text-anchor="middle">el orden de los bits</text>
+<text x="210.0" y="310.0" class="t t-xs t-m" text-anchor="middle">qubit 0: H y 3 rotaciones</text>
+<text x="430.0" y="310.0" class="t t-xs t-m" text-anchor="middle">qubit 1: H y 2</text>
+<text x="630.0" y="310.0" class="t t-xs t-m" text-anchor="middle">qubit 2: H y 1</text>
+<rect x="40.0" y="340.0" width="840.0" height="46.0" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="60.0" y="360.0" class="t t-s" text-anchor="start">R_k = diag(1, e^(2πi/2ᵏ)): R2 = S (un cuarto de vuelta), R3 = T (un octavo), R4 = un dieciseisavo de vuelta.</text>
+<text x="60.0" y="378.0" class="t t-s t-m" text-anchor="start">Cuenta de compuertas: n Hadamard + n(n−1)/2 rotaciones + ⌊n/2⌋ SWAP, o sea del orden de n² (aquí 4 + 6 + 2 = 12).</text>
+</svg></div><figcaption><b>La QFT de 4 qubits.</b> Para cada qubit, de arriba abajo: una Hadamard y las rotaciones <span class="math">R_k = \mathrm{diag}(1, e^{2\pi i/2^k})</span> controladas por los qubits de más abajo (<span class="math">R_2, R_3, R_4</span> sobre <span class="math">q_0</span>; <span class="math">R_2, R_3</span> sobre <span class="math">q_1</span>; <span class="math">R_2</span> sobre <span class="math">q_2</span>; solo una Hadamard en <span class="math">q_3</span>). Al final, dos intercambios invierten el orden de los qubits. En total son 4 Hadamard, 6 rotaciones controladas y 2 intercambios: del orden de <span class="math">n^2</span> compuertas.</figcaption></figure><div class="prose"><p>La cuenta general: <span class="math">n</span> Hadamard, <span class="math">n(n-1)/2</span> rotaciones y <span class="math">\lfloor n/2 \rfloor</span> intercambios, es decir <span class="math">O(n^2)</span> compuertas, contra <span class="math">O(n\,2^n)</span> de la FFT. Con 20 qubits (<span class="math">N = 10^6</span> amplitudes) son unas 220 compuertas. En la práctica se pueden <b>omitir</b> las rotaciones de ángulo muy pequeño (las <span class="math">R_k</span> con <span class="math">k</span> grande) sin perder casi nada: es la QFT aproximada de Coppersmith (<a href="https://arxiv.org/abs/quant-ph/0201067" target="_blank" rel="noopener">artículo</a>), que baja el costo a unas <span class="math">O(n \log n)</span> compuertas y es la que se usa en máquinas reales. Aviso de ordenación: Qiskit usa el orden de qubits inverso al de este curso (explicado en el <a href="04-varios-qubits.html">capítulo 4</a>); su <code>QFTGate</code> equivale a la misma matriz <span class="math">F</span> y sirve igual, porque la matriz de la QFT se define sobre el índice entero <span class="math">j</span>.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La QFT de un estado periódico: elige el período y mira los picos en el histograma de salida</h3></div><p class="hint">Elige el período r de la entrada (picos de amplitud igual separados r lugares en un registro de 4 qubits) y mira la salida del circuito de la QFT: con r = 4 salen picos exactos en 0, 4, 8 y 12, cada uno con probabilidad 1/4; con r = 2, dos picos en 0 y 8; con r = 8, ocho picos en los pares. Si r no divide a 16 (por ejemplo r = 3 o 5), los picos se reparten alrededor de los múltiplos de 16/r. Cambia el desplazamiento s y mira que solo cambian las fases (los colores), no el histograma.</p><style>
+[id="08-lab-1"] .cq8l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-top:12px;align-items:start}
+[id="08-lab-1"] .cq8l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-1"] .cq8l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="08-lab-1"] svg{display:block;width:100%;height:auto}
+[id="08-lab-1"] svg text{font:500 11px var(--f-mono);fill:var(--ink)}
+[id="08-lab-1"] svg text.cq8l1-m{fill:var(--muted)}
+[id="08-lab-1"] svg text.cq8l1-b{font-weight:700}
+[id="08-lab-1"] svg text.cq8l1-acc{fill:var(--accent)}
+[id="08-lab-1"] svg text.cq8l1-warm{fill:var(--warm)}
+[id="08-lab-1"] svg text.cq8l1-good{fill:var(--good)}
+[id="08-lab-1"] svg text.cq8l1-blanco{fill:var(--card)}
+[id="08-lab-1"] svg .cq8l1-ln{stroke:var(--muted);stroke-width:1.2;fill:none}
+[id="08-lab-1"] svg .cq8l1-rej{stroke:var(--line);stroke-width:1;fill:none}
+[id="08-lab-1"] svg .cq8l1-gate{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+[id="08-lab-1"] svg .cq8l1-act{fill:var(--accent);stroke:var(--accent)}
+[id="08-lab-1"] svg .cq8l1-hecho{fill:var(--accent-soft);stroke:var(--accent)}
+[id="08-lab-1"] svg .cq8l1-media{stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+[id="08-lab-1"] svg .cq8l1-vec{stroke:var(--accent);stroke-width:2.5;fill:none}
+[id="08-lab-1"] svg .cq8l1-curva{stroke:var(--accent);stroke-width:2;fill:none}
+[id="08-lab-1"] svg .cq8l1-bien{stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+[id="08-lab-1"] .cq8l1-tbl{width:100%;font:500 .78rem var(--f-mono);border-collapse:collapse}
+[id="08-lab-1"] .cq8l1-tbl th,[id="08-lab-1"] .cq8l1-tbl td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="08-lab-1"] .cq8l1-tbl th{font:700 .66rem var(--f-display);color:var(--muted)}
+[id="08-lab-1"] .cq8l1-tbl td.ok{color:var(--good);font-weight:700}
+[id="08-lab-1"] .cq8l1-tbl td.mal{color:var(--warm);font-weight:700}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="cq8l1-r">Período r del estado de entrada</label><output id="cq8l1-rv">4</output><input type="range" id="cq8l1-r" min="1" max="16" step="1" value="4"></div>
+  <div class="ctl"><label for="cq8l1-s">Desplazamiento s (empieza en x = s)</label><output id="cq8l1-sv">0</output><input type="range" id="cq8l1-s" min="0" max="15" step="1" value="0"></div>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq8l1-sh">Desplazar el estado en 1</button>
+  <button type="button" id="cq8l1-rs">Valores del curso (r = 4, s = 0)</button>
+</div>
+<div class="cq8l1-pan">
+  <div class="cq8l1-caja"><span class="cq8l1-rot">Entrada: amplitudes de los 16 estados (4 qubits)</span><svg id="cq8l1-ent" viewBox="0 0 520 190" role="img" aria-label="Amplitudes de la entrada: un peine de picos separados por el período."></svg></div>
+  <div class="cq8l1-caja"><span class="cq8l1-rot">Salida de la QFT: amplitudes y fase</span><svg id="cq8l1-sal" viewBox="0 0 520 190" role="img" aria-label="Amplitudes de la salida de la QFT con su color de fase."></svg></div>
+  <div class="cq8l1-caja"><span class="cq8l1-rot">Histograma de 1000 mediciones de la salida (semilla 42)</span><svg id="cq8l1-his" viewBox="0 0 520 190" role="img" aria-label="Histograma de 1000 mediciones de la salida de la QFT."></svg></div>
+</div>
+<div class="readout texto" id="cq8l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">La entrada es la superposición uniforme de los x = s, s + r, s + 2r… menores que 16. El circuito de la QFT (H, rotaciones controladas e intercambios, sobre 4 qubits) la convierte en picos en múltiplos de 16/r. Si r divide a 16 (1, 2, 4, 8, 16) los picos son exactos; si no, la energía se reparte alrededor de los múltiplos de 16/r. El desplazamiento s cambia solo la <b>fase</b> de la salida (los colores), no el histograma: por eso la QFT sirve para leer un período sin saber dónde empieza.</p></div><figure class="fig fig-comparacion" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 920 440" style="min-width:760px" role="img" aria-label="La QFT de 4 qubits convierte un estado periódico en picos. Con período 2, la entrada tiene ocho picos en los pares y la salida tiene dos picos, en 0 y 8, con probabilidad un medio cada uno. Con período 4, la entrada tiene picos en 0, 4, 8 y 12 y la salida tiene picos en 0, 4, 8 y 12 con un cuarto cada uno. Con período 8, la entrada tiene picos en 0 y 8 y la salida tiene ocho picos en los pares con un octavo cada uno. El período de la entrada y la separación de los picos son inversos." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f83-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f83-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f83-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f83-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">CADA PERÍODO r DE LA ENTRADA DA PICOS SEPARADOS 16/r EN LA SALIDA</text>
+<text x="20.0" y="100.0" class="t t-b" text-anchor="start">r = 2</text>
+<line x1="120.0" y1="134.0" x2="472.0" y2="134.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="131.0" y="148.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="153.0" y="148.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="175.0" y="148.0" class="t t-xs t-b" text-anchor="middle">2</text>
+<text x="197.0" y="148.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="219.0" y="148.0" class="t t-xs t-b" text-anchor="middle">4</text>
+<text x="241.0" y="148.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="263.0" y="148.0" class="t t-xs t-b" text-anchor="middle">6</text>
+<text x="285.0" y="148.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="307.0" y="148.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="329.0" y="148.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="351.0" y="148.0" class="t t-xs t-b" text-anchor="middle">10</text>
+<text x="373.0" y="148.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="395.0" y="148.0" class="t t-xs t-b" text-anchor="middle">12</text>
+<text x="417.0" y="148.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="439.0" y="148.0" class="t t-xs t-b" text-anchor="middle">14</text>
+<text x="461.0" y="148.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="123.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="167.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="211.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="255.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="299.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="343.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="387.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="431.0" y="103.0" width="16.0" height="31.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<text x="296.0" y="54.0" class="t t-xs t-m" text-anchor="middle">entrada (amplitudes iguales en los picos)</text>
+<line x1="540.0" y1="134.0" x2="892.0" y2="134.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="551.0" y="148.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="573.0" y="148.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="595.0" y="148.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="617.0" y="148.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="639.0" y="148.0" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="661.0" y="148.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="683.0" y="148.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="705.0" y="148.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="727.0" y="148.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="749.0" y="148.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="771.0" y="148.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="793.0" y="148.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="815.0" y="148.0" class="t t-xs t-m" text-anchor="middle">12</text>
+<text x="837.0" y="148.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="859.0" y="148.0" class="t t-xs t-m" text-anchor="middle">14</text>
+<text x="881.0" y="148.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="543.0" y="72.0" width="16.0" height="62.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="719.0" y="72.0" width="16.0" height="62.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="716.0" y="54.0" class="t t-xs t-m" text-anchor="middle">salida: probabilidad de cada pico = 1/2</text>
+<line x1="490.0" y1="100.0" x2="520.0" y2="100.0" style="stroke:var(--muted);stroke-width:1.6" marker-end="url(#f83-m)"/>
+<text x="505.0" y="90.0" class="t t-xs t-b" text-anchor="middle">QFT</text>
+<text x="20.0" y="228.0" class="t t-b" text-anchor="start">r = 4</text>
+<line x1="120.0" y1="262.0" x2="472.0" y2="262.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="131.0" y="276.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="153.0" y="276.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="175.0" y="276.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="197.0" y="276.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="219.0" y="276.0" class="t t-xs t-b" text-anchor="middle">4</text>
+<text x="241.0" y="276.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="263.0" y="276.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="285.0" y="276.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="307.0" y="276.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="329.0" y="276.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="351.0" y="276.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="373.0" y="276.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="395.0" y="276.0" class="t t-xs t-b" text-anchor="middle">12</text>
+<text x="417.0" y="276.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="439.0" y="276.0" class="t t-xs t-m" text-anchor="middle">14</text>
+<text x="461.0" y="276.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="123.0" y="218.2" width="16.0" height="43.8" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="211.0" y="218.2" width="16.0" height="43.8" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="299.0" y="218.2" width="16.0" height="43.8" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="387.0" y="218.2" width="16.0" height="43.8" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<text x="296.0" y="182.0" class="t t-xs t-m" text-anchor="middle">entrada (amplitudes iguales en los picos)</text>
+<line x1="540.0" y1="262.0" x2="892.0" y2="262.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="551.0" y="276.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="573.0" y="276.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="595.0" y="276.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="617.0" y="276.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="639.0" y="276.0" class="t t-xs t-b" text-anchor="middle">4</text>
+<text x="661.0" y="276.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="683.0" y="276.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="705.0" y="276.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="727.0" y="276.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="749.0" y="276.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="771.0" y="276.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="793.0" y="276.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="815.0" y="276.0" class="t t-xs t-b" text-anchor="middle">12</text>
+<text x="837.0" y="276.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="859.0" y="276.0" class="t t-xs t-m" text-anchor="middle">14</text>
+<text x="881.0" y="276.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="543.0" y="231.0" width="16.0" height="31.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="631.0" y="231.0" width="16.0" height="31.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="719.0" y="231.0" width="16.0" height="31.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="807.0" y="231.0" width="16.0" height="31.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="716.0" y="182.0" class="t t-xs t-m" text-anchor="middle">salida: probabilidad de cada pico = 1/4</text>
+<line x1="490.0" y1="228.0" x2="520.0" y2="228.0" style="stroke:var(--muted);stroke-width:1.6" marker-end="url(#f83-m)"/>
+<text x="505.0" y="218.0" class="t t-xs t-b" text-anchor="middle">QFT</text>
+<text x="20.0" y="356.0" class="t t-b" text-anchor="start">r = 8</text>
+<line x1="120.0" y1="390.0" x2="472.0" y2="390.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="131.0" y="404.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="153.0" y="404.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="175.0" y="404.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="197.0" y="404.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="219.0" y="404.0" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="241.0" y="404.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="263.0" y="404.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="285.0" y="404.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="307.0" y="404.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="329.0" y="404.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="351.0" y="404.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="373.0" y="404.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="395.0" y="404.0" class="t t-xs t-m" text-anchor="middle">12</text>
+<text x="417.0" y="404.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="439.0" y="404.0" class="t t-xs t-m" text-anchor="middle">14</text>
+<text x="461.0" y="404.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="123.0" y="328.0" width="16.0" height="62.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="299.0" y="328.0" width="16.0" height="62.0" rx="2" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<text x="296.0" y="310.0" class="t t-xs t-m" text-anchor="middle">entrada (amplitudes iguales en los picos)</text>
+<line x1="540.0" y1="390.0" x2="892.0" y2="390.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="551.0" y="404.0" class="t t-xs t-b" text-anchor="middle">0</text>
+<text x="573.0" y="404.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="595.0" y="404.0" class="t t-xs t-b" text-anchor="middle">2</text>
+<text x="617.0" y="404.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="639.0" y="404.0" class="t t-xs t-b" text-anchor="middle">4</text>
+<text x="661.0" y="404.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="683.0" y="404.0" class="t t-xs t-b" text-anchor="middle">6</text>
+<text x="705.0" y="404.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="727.0" y="404.0" class="t t-xs t-b" text-anchor="middle">8</text>
+<text x="749.0" y="404.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="771.0" y="404.0" class="t t-xs t-b" text-anchor="middle">10</text>
+<text x="793.0" y="404.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="815.0" y="404.0" class="t t-xs t-b" text-anchor="middle">12</text>
+<text x="837.0" y="404.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="859.0" y="404.0" class="t t-xs t-b" text-anchor="middle">14</text>
+<text x="881.0" y="404.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<rect x="543.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="587.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="631.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="675.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="719.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="763.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="807.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<rect x="851.0" y="374.5" width="16.0" height="15.5" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="716.0" y="310.0" class="t t-xs t-m" text-anchor="middle">salida: probabilidad de cada pico = 1/8</text>
+<line x1="490.0" y1="356.0" x2="520.0" y2="356.0" style="stroke:var(--muted);stroke-width:1.6" marker-end="url(#f83-m)"/>
+<text x="505.0" y="346.0" class="t t-xs t-b" text-anchor="middle">QFT</text>
+</svg></div><figcaption><b>Cada período de la entrada da picos separados <span class="math">16/r</span> en la salida.</b> Con <span class="math">N = 16</span>: período <span class="math">r = 2</span> (entrada con ocho picos, los pares) da dos picos en 0 y 8, de probabilidad <span class="math">1/2</span>; <span class="math">r = 4</span> da cuatro picos en 0, 4, 8 y 12, de <span class="math">1/4</span>; <span class="math">r = 8</span> (entrada con dos picos, en 0 y 8) da ocho picos en los pares, de <span class="math">1/8</span>. Cuanto más corto el período de la entrada, más separados quedan los picos de la salida.</figcaption></figure></section>
+<section><h2>Por qué la QFT no acelera calcular la DFT de un vector de datos</h2><div class="prose"><p>La comparación <span class="math">O(n^2)</span> contra <span class="math">O(n\,2^n)</span> tienta a decir que la QFT calcula la DFT exponencialmente más rápido. <b>No es cierto</b>, y la razón enseña dónde está la ventaja cuántica.</p><ul><li><b>Entrada.</b> Para usarla sobre datos <span class="math">x_0, \ldots, x_{N-1}</span> hay que <b>preparar</b> el estado <span class="math">\sum_j x_j|j\rangle</span> (normalizado). En general, cargar <span class="math">N</span> números arbitrarios en las amplitudes cuesta del orden de <span class="math">N</span> operaciones: tanto como leer los datos. Si el estado lo prepara un algoritmo con una fórmula corta (como el peine periódico de Shor), no hay ese costo.</li><li><b>Salida.</b> El resultado es el estado <span class="math">\sum_k y_k|k\rangle</span>, pero las amplitudes <b>no se pueden leer</b>: medir da un solo <span class="math">k</span>, con probabilidad <span class="math">|y_k|^2</span> (el <a href="02-qubit-y-medicion.html">capítulo 2</a>: medir destruye la superposición). Para estimar todos los <span class="math">y_k</span> habría que repetir el cálculo del orden de <span class="math">N</span> veces.</li></ul><p>Entonces la QFT <b>no</b> es un sustituto de la FFT para analizar una grabación o una imagen. Sirve cuando la entrada se prepara de manera eficiente y de la salida solo se necesita <b>una muestra</b>: justo los problemas de «¿cuál es el período?» o «¿cuál es el autovalor?», que son las dos secciones siguientes. Ese es el patrón de los algoritmos con ventaja, y también de sus límites: la rapidez está en lo que se hace con las amplitudes por dentro, no en el costo de entrarlas o sacarlas.</p></div></section>
+<section><h2>Autovectores y autovalores de un unitario</h2><div class="prose"><p>Para la estimación de fase hace falta recordar un concepto de álgebra lineal (completo en <a href="https://aaramirez.github.io/mate-algebra-lineal/temario.html" target="_blank" rel="noopener">Álgebra lineal</a>). Un <b>autovector</b> (<i>eigenvector</i>) <span class="math">|u\rangle</span> de una matriz <span class="math">U</span> es uno que <span class="math">U</span> solo multiplica por un número, el <b>autovalor</b> (<i>eigenvalue</i>):</p><div class="math-display">U|u\rangle = \lambda\,|u\rangle .</div><p>Si <span class="math">U</span> es unitaria, el autovalor tiene módulo 1: <span class="math">|\lambda|^2\langle u|u\rangle = \langle u|U^\dagger U|u\rangle = \langle u|u\rangle</span>. Así que siempre se puede escribir</p><div class="math-display">\lambda = e^{2\pi i\,\varphi}, \qquad \varphi \in [0, 1),</div><p>y el número que importa es la <b>fase</b> <span class="math">\varphi</span>, una fracción de vuelta. Ejemplos: la compuerta <span class="math">T = \mathrm{diag}(1, e^{i\pi/4})</span> tiene el autovector <span class="math">|1\rangle</span> con autovalor <span class="math">e^{i\pi/4} = e^{2\pi i \cdot 1/8}</span>, es decir <span class="math">\varphi = 1/8</span>; <span class="math">Z</span> tiene <span class="math">|1\rangle</span> con <span class="math">\varphi = 1/2</span>; <span class="math">S</span>, con <span class="math">\varphi = 1/4</span>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una manecilla de reloj que cada vez que aplicas <span class="math">U</span> gira una fracción <span class="math">\varphi</span> de vuelta. Aplicar <span class="math">U</span> dos veces la gira <span class="math">2\varphi</span>, <span class="math">U^x</span> la gira <span class="math">x\varphi</span>. Si no sabes cuánto gira por vez, basta con ver dónde queda después de 1, 2, 4, 8 aplicaciones, ya que cada una duplica el ángulo y da un bit más de <span class="math">\varphi</span>. Eso es la estimación de fase: medir esa fracción de vuelta con tantos bits de precisión como relojes tengas.</p></div><div class="prose"><p>El retroceso de fase del <a href="06-primeros-algoritmos.html">capítulo 6</a> da el ladrillo: una compuerta <span class="math">U</span> <b>controlada</b> por un qubit de control, aplicada a un autovector <span class="math">|u\rangle</span>, no cambia a <span class="math">|u\rangle</span> (ya es autovector) y le «patea» la fase al control:</p><div class="math-display">(|0\rangle + |1\rangle)|u\rangle\ \longmapsto\ (|0\rangle + e^{2\pi i\,\varphi}|1\rangle)|u\rangle .</div><p>El control aprende <span class="math">\varphi</span> como una fase relativa. Lo que falta es leerla.</p></div></section>
+<section><h2>Estimación de fase cuántica (QPE)</h2><div class="prose"><p>La <b>estimación de fase cuántica</b> (<i>Quantum Phase Estimation</i>, QPE; Kitaev, 1995, <a href="https://arxiv.org/abs/quant-ph/9511026" target="_blank" rel="noopener">artículo</a>) lee <span class="math">\varphi</span> con <span class="math">t</span> qubits de lectura. Se tiene la compuerta <span class="math">U</span> (de la que se sabe aplicar <span class="math">U^{2^j}</span> controlada), un autovector <span class="math">|u\rangle</span> y un registro de <span class="math">t</span> qubits en <span class="math">|0\rangle</span>:</p><ol class="steps"><li><span><b>Hadamard</b> en los <span class="math">t</span> qubits de lectura: <span class="math">\frac{1}{\sqrt{2^t}}\sum_{x=0}^{2^t-1}|x\rangle|u\rangle</span>.</span></li><li><span><b>Controlled-<span class="math">U^{2^j}</span></b>: el qubit de lectura <span class="math">j</span> controla <span class="math">U^{2^{t-1-j}}</span> sobre <span class="math">|u\rangle</span>. Cada término <span class="math">|x\rangle</span> recibe el factor <span class="math">e^{2\pi i\,\varphi x}</span> (la suma de los pesos <span class="math">2^{t-1-j}</span> de los bits de <span class="math">x</span> en 1 es <span class="math">x</span>). Queda <span class="math">\frac{1}{\sqrt{2^t}}\sum_x e^{2\pi i\,\varphi x}|x\rangle\,|u\rangle</span>.</span></li><li><span><b>QFT inversa</b> sobre los <span class="math">t</span> qubits de lectura.</span></li><li><span><b>Medir</b> esos <span class="math">t</span> qubits: sale un entero <span class="math">y</span> y la estimación es <span class="math">\varphi \approx y/2^t</span>.</span></li></ol><p>El paso 3 funciona porque el estado de la lectura es una QFT de algo simple. Si <span class="math">\varphi = y_0/2^t</span> para un entero <span class="math">y_0</span> (<b>fase exacta</b>), el estado es <span class="math">\frac{1}{\sqrt{2^t}}\sum_x e^{2\pi i\,y_0 x/2^t}|x\rangle = \mathrm{QFT}|y_0\rangle</span>, y la inversa lo deja en <span class="math">|y_0\rangle</span> con probabilidad 1.</p><p>Con el ejemplo del curso, la compuerta <span class="math">T</span> (autovector <span class="math">|1\rangle</span>, <span class="math">\varphi = 1/8</span>) y <span class="math">t = 3</span> qubits de lectura: <span class="math">2^3 \varphi = 1</span>, un entero, así que la lectura es <span class="math">y = 001</span> con <b>probabilidad 1</b>. Las compuertas controladas son <span class="math">T^4 = Z</span>, <span class="math">T^2 = S</span> y <span class="math">T</span>.</p></div><figure class="fig fig-flujo" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 920 380" style="min-width:760px" role="img" aria-label="Circuito de estimación de fase con tres qubits de lectura para la compuerta T. Los tres qubits de lectura empiezan en cero y reciben una Hadamard; el último cable guarda el autovector uno. El qubit 0 controla T elevada a la 4, que es Z; el qubit 1 controla T al cuadrado, que es S; el qubit 2 controla T. Después, la QFT inversa sobre los tres qubits y la medición. Como T tiene autovalor e elevado a 2 pi i por un octavo, la lectura es 001 con probabilidad 1." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f84-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f84-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f84-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f84-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">ESTIMACIÓN DE FASE (QPE) PARA LA COMPUERTA T: φ = 1/8, t = 3</text>
+<line x1="70.0" y1="80.0" x2="880.0" y2="80.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="84.0" class="t t-s t-m" text-anchor="start">q0</text>
+<text x="46.0" y="84.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<line x1="70.0" y1="140.0" x2="880.0" y2="140.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="144.0" class="t t-s t-m" text-anchor="start">q1</text>
+<text x="46.0" y="144.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<line x1="70.0" y1="200.0" x2="880.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="204.0" class="t t-s t-m" text-anchor="start">q2</text>
+<text x="46.0" y="204.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<line x1="70.0" y1="270.0" x2="880.0" y2="270.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="274.0" class="t t-s t-m" text-anchor="start">q3</text>
+<text x="46.0" y="274.0" class="t t-xs t-b" text-anchor="start">|1⟩</text>
+<rect x="93.0" y="65.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="84.0" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="93.0" y="125.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="144.0" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="93.0" y="185.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="204.0" class="t t-s t-b" text-anchor="middle">H</text>
+<circle cx="200.0" cy="80.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="200.0" y1="80.0" x2="200.0" y2="270.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="162.0" y="255.0" width="76.0" height="30.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="200.0" y="275.0" class="t t-s t-b" text-anchor="middle">T⁴ = Z</text>
+<circle cx="320.0" cy="140.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="320.0" y1="140.0" x2="320.0" y2="270.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="282.0" y="255.0" width="76.0" height="30.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="320.0" y="275.0" class="t t-s t-b" text-anchor="middle">T² = S</text>
+<circle cx="440.0" cy="200.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="440.0" y1="200.0" x2="440.0" y2="270.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="402.0" y="255.0" width="76.0" height="30.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="440.0" y="275.0" class="t t-s t-b" text-anchor="middle">T</text>
+<text x="200.0" y="56.0" class="t t-xs t-m" text-anchor="middle">peso 4</text>
+<text x="320.0" y="56.0" class="t t-xs t-m" text-anchor="middle">peso 2</text>
+<text x="440.0" y="56.0" class="t t-xs t-m" text-anchor="middle">peso 1</text>
+<rect x="530.0" y="56.0" width="90.0" height="168.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="575.0" y="144.0" class="t t-b" text-anchor="middle">QFT⁻¹</text>
+<rect x="674.0" y="66.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M681 86 A 10 10 0 0 1 699 86" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="690.0" y1="86.0" x2="697.0" y2="73.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="674.0" y="126.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M681 146 A 10 10 0 0 1 699 146" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="690.0" y1="146.0" x2="697.0" y2="133.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="674.0" y="186.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M681 206 A 10 10 0 0 1 699 206" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="690.0" y1="206.0" x2="697.0" y2="193.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<text x="740.0" y="84.0" class="t t-b" text-anchor="start">0</text>
+<text x="740.0" y="144.0" class="t t-b" text-anchor="start">0</text>
+<text x="740.0" y="204.0" class="t t-b" text-anchor="start">1</text>
+<text x="790.0" y="144.0" class="t t-s t-b" text-anchor="start">y = 001 = 1</text>
+<rect x="40.0" y="304.0" width="840.0" height="60.0" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="60.0" y="324.0" class="t t-s" text-anchor="start">El qubit j controla U elevada a 2^(t−1−j): la lectura queda en Σₓ e^(2πiφx)|x⟩/√8 (la «patada de fase»).</text>
+<text x="60.0" y="342.0" class="t t-s" text-anchor="start">La QFT inversa convierte ese estado en |y⟩ con y = φ·2ᵗ = 1/8 · 8 = 1: probabilidad 1, porque φ·2ᵗ es entero.</text>
+<text x="60.0" y="358.0" class="t t-s t-m" text-anchor="start">T |1⟩ = e^(iπ/4) |1⟩ = e^(2πi·1/8) |1⟩: el autovalor es una fase, y la QPE lee esa fase en binario.</text>
+</svg></div><figcaption><b>Estimación de fase para la compuerta <span class="math">T</span> con tres qubits de lectura.</b> Los qubits <span class="math">q_0, q_1, q_2</span> empiezan en <span class="math">|0\rangle</span> y reciben una Hadamard; el último cable guarda el autovector <span class="math">|1\rangle</span>. <span class="math">q_0</span> controla <span class="math">T^4 = Z</span>, <span class="math">q_1</span> controla <span class="math">T^2 = S</span> y <span class="math">q_2</span> controla <span class="math">T</span>. Después, la QFT inversa y la medición de los tres qubits. Como <span class="math">T</span> tiene autovalor <span class="math">e^{2\pi i \cdot 1/8}</span>, la lectura es <span class="math">001</span> con probabilidad 1.</figcaption></figure><div class="prose"><p>¿Y si el estado de entrada no es un autovector? Por linealidad, si <span class="math">|\psi\rangle = \sum_u c_u|u\rangle</span> es una combinación de autovectores, la QPE mide el autovalor de <b>uno</b> de ellos, elegido con probabilidad <span class="math">|c_u|^2</span>. Eso es justo lo que aprovechará Shor: no necesita conocer los autovectores, solo partir de un estado que sea una mezcla de todos.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Estimación de fase: mueve la fase oculta y el número de qubits de lectura y mira la precisión</h3></div><p class="hint">Mueve la fase φ y los qubits de lectura t. El circuito se simula entero (H, controladas, QFT inversa) y el histograma muestra la probabilidad de cada lectura y. Con φ = 1/8 y t = 3 el pico es exacto y vale 1; con φ = 1/3, que no es una fracción binaria exacta, la probabilidad se reparte entre los vecinos y el mejor resultado ronda 0,68. Agrega qubits de lectura: la estimación gana un bit de precisión por cada uno.</p><style>
+[id="08-lab-2"] .cq8l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-top:12px;align-items:start}
+[id="08-lab-2"] .cq8l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-2"] .cq8l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="08-lab-2"] svg{display:block;width:100%;height:auto}
+[id="08-lab-2"] svg text{font:500 11px var(--f-mono);fill:var(--ink)}
+[id="08-lab-2"] svg text.cq8l2-m{fill:var(--muted)}
+[id="08-lab-2"] svg text.cq8l2-b{font-weight:700}
+[id="08-lab-2"] svg text.cq8l2-acc{fill:var(--accent)}
+[id="08-lab-2"] svg text.cq8l2-warm{fill:var(--warm)}
+[id="08-lab-2"] svg text.cq8l2-good{fill:var(--good)}
+[id="08-lab-2"] svg text.cq8l2-blanco{fill:var(--card)}
+[id="08-lab-2"] svg .cq8l2-ln{stroke:var(--muted);stroke-width:1.2;fill:none}
+[id="08-lab-2"] svg .cq8l2-rej{stroke:var(--line);stroke-width:1;fill:none}
+[id="08-lab-2"] svg .cq8l2-gate{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+[id="08-lab-2"] svg .cq8l2-act{fill:var(--accent);stroke:var(--accent)}
+[id="08-lab-2"] svg .cq8l2-hecho{fill:var(--accent-soft);stroke:var(--accent)}
+[id="08-lab-2"] svg .cq8l2-media{stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+[id="08-lab-2"] svg .cq8l2-vec{stroke:var(--accent);stroke-width:2.5;fill:none}
+[id="08-lab-2"] svg .cq8l2-curva{stroke:var(--accent);stroke-width:2;fill:none}
+[id="08-lab-2"] svg .cq8l2-bien{stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+[id="08-lab-2"] .cq8l2-tbl{width:100%;font:500 .78rem var(--f-mono);border-collapse:collapse}
+[id="08-lab-2"] .cq8l2-tbl th,[id="08-lab-2"] .cq8l2-tbl td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="08-lab-2"] .cq8l2-tbl th{font:700 .66rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .cq8l2-tbl td.ok{color:var(--good);font-weight:700}
+[id="08-lab-2"] .cq8l2-tbl td.mal{color:var(--warm);font-weight:700}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="cq8l2-ph">Fase oculta φ (el autovalor es e^(2πiφ))</label><output id="cq8l2-phv">0,125</output><input type="range" id="cq8l2-ph" min="0" max="960" step="1" value="120"></div>
+  <div class="ctl"><label for="cq8l2-t">Qubits de lectura t</label><output id="cq8l2-tv">3</output><input type="range" id="cq8l2-t" min="1" max="8" step="1" value="3"></div>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq8l2-b1">Compuerta T: φ = 1/8</button>
+  <button type="button" id="cq8l2-b2">φ = 1/3 (no exacta)</button>
+  <button type="button" id="cq8l2-b3">Más lectura (t + 1)</button>
+</div>
+<div class="cq8l2-pan">
+  <div class="cq8l2-caja"><span class="cq8l2-rot">El circuito de estimación de fase</span><svg id="cq8l2-circ" viewBox="0 0 520 200" role="img" aria-label="Circuito de estimación de fase: Hadamard en los qubits de lectura, U elevada a potencias de 2 controlada, QFT inversa y medición; el autovector va en el último cable."></svg></div>
+  <div class="cq8l2-caja"><span class="cq8l2-rot">Probabilidad de cada resultado y (histograma exacto)</span><svg id="cq8l2-his" viewBox="0 0 520 260" role="img" aria-label="Probabilidad de medir cada valor y; la línea discontinua marca φ por 2 elevado a t."></svg></div>
+</div>
+<div class="readout texto" id="cq8l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">El circuito está simulado entero con el núcleo del curso: t qubits de lectura (arriba) y un qubit con el autovector |1⟩ de la fase P(2πφ) (abajo). El qubit de lectura j controla U elevada a 2^(t−1−j); la «patada de fase» deja en la lectura Σ e^(2πiφx)|x⟩ y la QFT inversa la convierte en un pico en y ≈ φ·2ᵗ. Si φ·2ᵗ es entero (φ = 1/8 con t ≥ 3) el pico es exacto y vale probabilidad 1; si no, la probabilidad queda repartida y la estimación y/2ᵗ tiene un error de hasta 1/2ᵗ⁺¹. Cada qubit de lectura que agregas duplica la resolución.</p></div></section>
+<section><h2>Precisión y probabilidad de éxito</h2><div class="prose"><p>Casi ninguna fase es una fracción binaria exacta. Con <span class="math">\varphi = 1/3</span>, por ejemplo, <span class="math">2^t\varphi</span> nunca es entero. La amplitud de medir <span class="math">y</span> es</p><div class="math-display">\alpha_y = \frac{1}{2^t}\sum_{x=0}^{2^t-1} e^{2\pi i\,(\varphi - y/2^t)\,x} = \frac{1}{2^t}\cdot\frac{1 - e^{2\pi i\,2^t\delta}}{1 - e^{2\pi i\,\delta}}, \qquad \delta = \varphi - \frac{y}{2^t},</div><p>una suma geométrica, y su módulo es <span class="math">|\alpha_y| = \dfrac{|\sin(\pi\,2^t\delta)|}{2^t\,|\sin(\pi\delta)|}</span>.</p></div><div class="enunciado enunciado-teorema" id="c8-qpe"><p class="enunciado-t"><b>Teorema 8.2</b> <span class="nombre">(Probabilidad de la mejor estimación)</span></p><p>Sea <span class="math">y</span> el entero con <span class="math">|\delta| = |\varphi - y/2^t| \le 2^{-(t+1)}</span> (la mejor aproximación de <span class="math">\varphi</span> con <span class="math">t</span> bits). Entonces la QPE da ese <span class="math">y</span> con probabilidad</p><div class="math-display">P(y) = |\alpha_y|^2 \;\ge\; \frac{4}{\pi^2} \approx 0{,}405 .</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-qpe">Teorema 8.2</a></summary><p>Para <span class="math">x \in [0, \pi/2]</span> se cumple <span class="math">\sin x \ge \frac{2}{\pi}x</span> (la cuerda de <span class="math">\sin</span> entre <span class="math">0</span> y <span class="math">\pi/2</span> queda por debajo de la curva, que es cóncava). Con <span class="math">|\delta| \le 2^{-(t+1)}</span>, el argumento <span class="math">\pi\,2^t|\delta|</span> está en <span class="math">[0, \pi/2]</span>, y entonces <span class="math">|\sin(\pi\,2^t\delta)| \ge \frac{2}{\pi}\cdot \pi\,2^t|\delta| = 2^{t+1}|\delta|</span>. Por otro lado <span class="math">|\sin(\pi\delta)| \le \pi|\delta|</span>. Dividiendo,</p><div class="math-display">|\alpha_y| \ge \frac{2^{t+1}|\delta|}{2^t\cdot \pi|\delta|} = \frac{2}{\pi},</div><p>y elevando al cuadrado, <span class="math">P(y) \ge 4/\pi^2</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Es una cota de peor caso: los valores reales son bastante mejores. Los dos enteros que rodean a <span class="math">2^t\varphi</span> juntan al menos <span class="math">8/\pi^2 \approx 0{,}81</span> de la probabilidad (el mismo argumento, con los dos vecinos) y el error de la estimación <span class="math">y/2^t</span> es, con esa probabilidad, de a lo más <span class="math">2^{-t}</span>. Con <span class="math">\varphi = 1/3</span>:</p><div class="tbl"><table><thead><tr><th>Qubits de lectura <span class="math">t</span></th><th>Resultado más probable <span class="math">y</span></th><th>Estimación <span class="math">y/2^t</span></th><th><span class="math">P(y)</span></th><th>Los dos vecinos suman</th></tr></thead><tbody><tr><td>3</td><td>3</td><td>0,375</td><td>0,6878</td><td>0,8628</td></tr><tr><td>4</td><td>5</td><td>0,3125</td><td>0,6849</td><td>0,8569</td></tr><tr><td>5</td><td>11</td><td>0,34375</td><td>0,6842</td><td>0,8554</td></tr></tbody></table></div><p>La probabilidad del mejor resultado <b>no sube</b> al agregar qubits (queda cerca de <span class="math">0{,}68</span>): lo que mejora es la resolución, con un bit más por cada qubit de lectura. Para tener <span class="math">b</span> bits correctos de <span class="math">\varphi</span> con probabilidad de al menos <span class="math">1-\varepsilon</span> se usan <span class="math">t = b + \big\lceil \log_2\!\big(2 + \frac{1}{2\varepsilon}\big) \big\rceil</span> qubits de lectura (Nielsen y Chuang, sección 5.2.1): algunos qubits extra compran confianza.</p></div><figure class="fig fig-comparacion" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 920 420" style="min-width:760px" role="img" aria-label="Estimación de fase cuando la fase no es exacta: φ igual a un tercio. Con 3 qubits de lectura el resultado más probable es 3, con probabilidad 0,6878, y los dos enteros más cercanos suman 0,8628. Con 4 qubits es 5 con 0,6849 y con 5 qubits es 11 con 0,6842. La probabilidad del mejor resultado no sube del 0,68; lo que mejora al añadir qubits es la resolución, el error baja a la mitad por cada qubit." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f85-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f85-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f85-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f85-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">φ = 1/3 NO ES UNA FRACCIÓN BINARIA EXACTA: LA PROBABILIDAD SE REPARTE</text>
+<text x="160.0" y="52.0" class="t t-s t-b" text-anchor="middle">t = 3 qubits de lectura (2ᵗ = 8)</text>
+<line x1="30.0" y1="300.0" x2="290.0" y2="300.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line x1="30.0" y1="200.0" x2="290.0" y2="200.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="26.0" y="204.0" class="t t-xs t-m" text-anchor="end">0,5</text>
+<line x1="30.0" y1="100.0" x2="290.0" y2="100.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="26.0" y="104.0" class="t t-xs t-m" text-anchor="end">1</text>
+<rect x="31.0" y="296.9" width="30.5" height="3.1" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="46.2" y="314.0" class="t t-xs t-m" text-anchor="middle">0</text>
+<rect x="63.5" y="293.7" width="30.5" height="6.3" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="78.8" y="314.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<rect x="96.0" y="265.0" width="30.5" height="35.0" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="111.2" y="314.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<rect x="128.5" y="162.4" width="30.5" height="137.6" rx="1" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<text x="143.8" y="314.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<rect x="161.0" y="290.6" width="30.5" height="9.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="176.2" y="314.0" class="t t-xs t-m" text-anchor="middle">4</text>
+<rect x="193.5" y="296.3" width="30.5" height="3.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="208.8" y="314.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<rect x="226.0" y="297.5" width="30.5" height="2.5" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="241.2" y="314.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<rect x="258.5" y="297.6" width="30.5" height="2.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="273.8" y="314.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<line x1="116.7" y1="302.0" x2="116.7" y2="70.0" style="stroke:var(--good);stroke-width:1.5" stroke-dasharray="4 3"/>
+<text x="160.0" y="340.0" class="t t-s t-b" text-anchor="middle">más probable: y = 3, P = 0,6878</text>
+<text x="160.0" y="358.0" class="t t-xs" text-anchor="middle">estimación 3/8 = 0,37500</text>
+<text x="160.0" y="374.0" class="t t-xs t-m" text-anchor="middle">los 2 vecinos de φ·2ᵗ = 2,667: 0,8628</text>
+<text x="460.0" y="52.0" class="t t-s t-b" text-anchor="middle">t = 4 qubits de lectura (2ᵗ = 16)</text>
+<line x1="330.0" y1="300.0" x2="590.0" y2="300.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line x1="330.0" y1="200.0" x2="590.0" y2="200.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="326.0" y="204.0" class="t t-xs t-m" text-anchor="end">0,5</text>
+<line x1="330.0" y1="100.0" x2="590.0" y2="100.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="326.0" y="104.0" class="t t-xs t-m" text-anchor="end">1</text>
+<rect x="331.0" y="299.2" width="14.2" height="0.8" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="338.1" y="314.0" class="t t-xs t-m" text-anchor="middle">0</text>
+<rect x="347.2" y="299.0" width="14.2" height="1.0" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="354.4" y="314.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<rect x="363.5" y="298.4" width="14.2" height="1.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="370.6" y="314.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<rect x="379.8" y="297.0" width="14.2" height="3.0" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="386.9" y="314.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<rect x="396.0" y="291.3" width="14.2" height="8.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="403.1" y="314.0" class="t t-xs t-m" text-anchor="middle">4</text>
+<rect x="412.2" y="163.0" width="14.2" height="137.0" rx="1" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<text x="419.4" y="314.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<rect x="428.5" y="265.6" width="14.2" height="34.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="435.6" y="314.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<rect x="444.8" y="294.3" width="14.2" height="5.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="451.9" y="314.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<rect x="461.0" y="297.7" width="14.2" height="2.3" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="468.1" y="314.0" class="t t-xs t-m" text-anchor="middle">8</text>
+<rect x="477.2" y="298.7" width="14.2" height="1.3" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="484.4" y="314.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<rect x="493.5" y="299.1" width="14.2" height="0.9" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="500.6" y="314.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<rect x="509.8" y="299.3" width="14.2" height="0.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="516.9" y="314.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<rect x="526.0" y="299.4" width="14.2" height="0.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="533.1" y="314.0" class="t t-xs t-m" text-anchor="middle">12</text>
+<rect x="542.2" y="299.4" width="14.2" height="0.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="549.4" y="314.0" class="t t-xs t-m" text-anchor="middle">13</text>
+<rect x="558.5" y="299.4" width="14.2" height="0.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="565.6" y="314.0" class="t t-xs t-m" text-anchor="middle">14</text>
+<rect x="574.8" y="299.3" width="14.2" height="0.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="581.9" y="314.0" class="t t-xs t-m" text-anchor="middle">15</text>
+<line x1="416.7" y1="302.0" x2="416.7" y2="70.0" style="stroke:var(--good);stroke-width:1.5" stroke-dasharray="4 3"/>
+<text x="460.0" y="340.0" class="t t-s t-b" text-anchor="middle">más probable: y = 5, P = 0,6849</text>
+<text x="460.0" y="358.0" class="t t-xs" text-anchor="middle">estimación 5/16 = 0,31250</text>
+<text x="460.0" y="374.0" class="t t-xs t-m" text-anchor="middle">los 2 vecinos de φ·2ᵗ = 5,333: 0,8569</text>
+<text x="760.0" y="52.0" class="t t-s t-b" text-anchor="middle">t = 5 qubits de lectura (2ᵗ = 32)</text>
+<line x1="630.0" y1="300.0" x2="890.0" y2="300.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line x1="630.0" y1="200.0" x2="890.0" y2="200.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="626.0" y="204.0" class="t t-xs t-m" text-anchor="end">0,5</text>
+<line x1="630.0" y1="100.0" x2="890.0" y2="100.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="626.0" y="104.0" class="t t-xs t-m" text-anchor="end">1</text>
+<rect x="631.0" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="639.1" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="647.2" y="299.7" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="655.4" y="299.7" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="663.5" y="299.6" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="671.6" y="299.5" width="6.1" height="0.5" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="679.8" y="299.3" width="6.1" height="0.7" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="687.9" y="298.8" width="6.1" height="1.2" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="696.0" y="297.8" width="6.1" height="2.2" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="704.1" y="294.5" width="6.1" height="5.5" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="712.2" y="265.8" width="6.1" height="34.2" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="720.4" y="163.2" width="6.1" height="136.8" rx="1" style="fill:var(--accent);stroke:none;stroke-width:0"/>
+<rect x="728.5" y="291.4" width="6.1" height="8.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="736.6" y="297.2" width="6.1" height="2.8" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="744.8" y="298.6" width="6.1" height="1.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="752.9" y="299.1" width="6.1" height="0.9" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="761.0" y="299.4" width="6.1" height="0.6" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="769.1" y="299.6" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="777.2" y="299.7" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="785.4" y="299.7" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="793.5" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="801.6" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="809.8" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="817.9" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="826.0" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="834.1" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="842.2" y="299.9" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="850.4" y="299.9" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="858.5" y="299.9" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="866.6" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="874.8" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<rect x="882.9" y="299.8" width="6.1" height="0.4" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<line x1="716.7" y1="302.0" x2="716.7" y2="70.0" style="stroke:var(--good);stroke-width:1.5" stroke-dasharray="4 3"/>
+<text x="760.0" y="340.0" class="t t-s t-b" text-anchor="middle">más probable: y = 11, P = 0,6842</text>
+<text x="760.0" y="358.0" class="t t-xs" text-anchor="middle">estimación 11/32 = 0,34375</text>
+<text x="760.0" y="374.0" class="t t-xs t-m" text-anchor="middle">los 2 vecinos de φ·2ᵗ = 10,667: 0,8554</text>
+<text x="900.0" y="22.0" class="t t-xs" text-anchor="end" style="fill:var(--good)">línea verde: φ·2ᵗ</text>
+</svg></div><figcaption><b>Cuando la fase no es exacta: <span class="math">\varphi = 1/3</span>.</b> Probabilidad de cada resultado <span class="math">y</span> con <span class="math">t = 3</span>, <span class="math">4</span> y <span class="math">5</span> qubits de lectura (la línea verde marca <span class="math">\varphi\cdot 2^t</span>). El más probable (azul) es <span class="math">y = 3</span> con <span class="math">0{,}6878</span>, <span class="math">y = 5</span> con <span class="math">0{,}6849</span> y <span class="math">y = 11</span> con <span class="math">0{,}6842</span>; los dos vecinos de <span class="math">\varphi\cdot 2^t</span> suman <span class="math">0{,}8628</span>, <span class="math">0{,}8569</span> y <span class="math">0{,}8554</span>. Más qubits dan un pico más angosto, no más alto.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Verifica en Qiskit que su QFT es la matriz de la DFT</h3></div><p>Con la carpeta <code>cuantica</code> y su entorno virtual con Qiskit (como en el <a href="07-grover.html">capítulo 7</a>), crea <code>qft.py</code>. Comprueba tres cosas: que la matriz <span class="math">F</span> es unitaria, que el circuito de Qiskit es exactamente esa matriz y que un estado periódico de período 4 da los picos del laboratorio.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln">from qiskit import QuantumCircuit</span>
+<span class="ln">from qiskit.circuit.library import QFTGate</span>
+<span class="ln">from qiskit.quantum_info import Operator, Statevector</span>
+<span class="ln"></span>
+<span class="ln">n = 4</span>
+<span class="ln">N = 2 ** n</span>
+<span class="ln"></span>
+<span class="ln"># 1. La matriz de la DFT: F[j, k] = exp(2*pi*i*j*k/N) / sqrt(N)</span>
+<span class="ln">F = np.array([[np.exp(2j * np.pi * j * k / N) for k in range(N)] for j in range(N)]) / np.sqrt(N)</span>
+<span class="ln">print("F es unitaria:", np.allclose(F.conj().T @ F, np.eye(N)))</span>
+<span class="ln"></span>
+<span class="ln"># 2. El circuito de Qiskit (H, rotaciones controladas e intercambios) implementa esa matriz</span>
+<span class="ln">U = Operator(QFTGate(n)).data</span>
+<span class="ln">print("el circuito QFT de Qiskit = F:", np.allclose(U, F))</span>
+<span class="ln"></span>
+<span class="ln"># 3. Un estado periódico (período 4) pasa por la QFT: picos en 0, 4, 8 y 12</span>
+<span class="ln">v = np.zeros(N)</span>
+<span class="ln">v[::4] = 1</span>
+<span class="ln">v /= np.linalg.norm(v)</span>
+<span class="ln">qc = QuantumCircuit(n)</span>
+<span class="ln">qc.initialize(v, range(n))</span>
+<span class="ln">qc.append(QFTGate(n), range(n))</span>
+<span class="ln">probs = Statevector(qc).probabilities()</span>
+<span class="ln">print("probabilidades distintas de cero:", {i: round(float(p), 4) for i, p in enumerate(probs) if p &gt; 1e-9})</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 25 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python qft.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 qft.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> las dos primeras líneas dicen <code>True</code> (el circuito de <span class="math">H</span>, rotaciones controladas e intercambios del capítulo <b>es</b> la matriz <span class="math">F</span>) y la tercera da <code>{0: 0.25, 4: 0.25, 8: 0.25, 12: 0.25}</code>, las cifras del laboratorio. Cambia el 4 de <code>v[::4]</code> por 2 u 8 y compara con la figura de períodos. Si cambias <code>QFTGate(n)</code> por <code>QFTGate(n).inverse()</code>, la matriz es <span class="math">F^\dagger</span> y los picos se mantienen (su módulo no cambia).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide con estimación de fase la compuerta T (fase exacta) y una fase que no lo es</h3></div><p>En la misma carpeta, crea <code>qpe.py</code>. Usa <span class="math">t</span> qubits de lectura (los qubits <span class="math">0</span> a <span class="math">t-1</span> de Qiskit, con el menos significativo primero) y el qubit <span class="math">t</span> como autovector <span class="math">|1\rangle</span> de una fase <span class="math">P(2\pi\varphi)</span>, con <span class="math">\varphi</span> y <span class="math">t</span> como argumentos.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import math</span>
+<span class="ln">import sys</span>
+<span class="ln">from fractions import Fraction</span>
+<span class="ln"></span>
+<span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit.circuit.library import QFTGate</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def qpe(fase, t):</span>
+<span class="ln">    """Estimación de fase de P(2*pi*fase) con t qubits de lectura.</span>
+<span class="ln">    Qiskit: los qubits 0..t-1 son la lectura (el qubit 0 es el menos significativo) y el qubit t guarda el autovector |1&gt;."""</span>
+<span class="ln">    qc = QuantumCircuit(t + 1, t)</span>
+<span class="ln">    qc.x(t)                          # |1&gt; es autovector de P(lambda) con autovalor e^{i lambda}</span>
+<span class="ln">    qc.h(range(t))</span>
+<span class="ln">    for j in range(t):               # U^(2^j) controlada por el qubit j</span>
+<span class="ln">        qc.cp(2 * math.pi * fase * 2 ** j, j, t)</span>
+<span class="ln">    qc.append(QFTGate(t).inverse(), range(t))</span>
+<span class="ln">    qc.measure(range(t), range(t))</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    fase = float(Fraction(sys.argv[1])) if len(sys.argv) &gt; 1 else 1 / 8   # acepta 1/3</span>
+<span class="ln">    t = int(sys.argv[2]) if len(sys.argv) &gt; 2 else 3</span>
+<span class="ln">    sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln">    conteos = sim.run(transpile(qpe(fase, t), sim), shots=1000).result().get_counts()</span>
+<span class="ln">    print(f"fase = {fase:.6f}, t = {t}")</span>
+<span class="ln">    for bits, c in sorted(conteos.items(), key=lambda kv: -kv[1])[:4]:</span>
+<span class="ln">        y = int(bits, 2)</span>
+<span class="ln">        print(f"  y = {bits} ({y})  estimación y/2^t = {y / 2 ** t:.5f}  conteos {c}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 31 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python qpe.py 1/8 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python qpe.py 1/3 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python qpe.py 1/3 5</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 qpe.py 1/8 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 qpe.py 1/3 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 qpe.py 1/3 5</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con <code>1/8</code> y 3 qubits sale <code>001</code> los 1000 tiros (probabilidad 1: la fase de la compuerta <span class="math">T</span>). Con <code>1/3</code> y 3 qubits el más frecuente es <code>011</code> (y = 3, estimación 0,375) con unos 700 de 1000, y le siguen <code>010</code> y <code>100</code>; con 5 qubits, <code>01011</code> (y = 11, estimación 0,34375), también con unos 700: las probabilidades del capítulo, <span class="math">0{,}6878</span> y <span class="math">0{,}6842</span>. El resto de los conteos se reparte entre los vecinos. Con <code>t</code> mayor, la estimación se acerca a <span class="math">1/3</span> y sigue siendo la mejor, pero no más probable.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La transformada cuántica de Fourier aplica la matriz <span class="math">F</span> de la DFT a las amplitudes de <span class="math">n</span> qubits con unas <span class="math">n^2</span> compuertas, porque su resultado es un producto de <span class="math">n</span> qubits con fases <span class="math">e^{2\pi i\,0.j_l\ldots j_n}</span> que Hadamard y rotaciones controladas escriben de un tirón. No acelera la DFT de un vector de datos, porque cargar las amplitudes y leerlas cuesta tanto como la FFT; pero sí <b>convierte un período escondido en un pico</b> que se mide con unas pocas repeticiones. La estimación de fase es la misma idea al revés: el retroceso de fase deja <span class="math">\varphi</span> escrita como <span class="math">\sum_x e^{2\pi i\,\varphi x}|x\rangle</span> y la QFT inversa la lee, con <span class="math">t</span> bits de precisión y una probabilidad de éxito de al menos <span class="math">4/\pi^2</span> en el peor caso. <b>La QFT convierte un período escondido en amplitudes en un pico que se puede medir</b>, y eso es el motor del algoritmo de Shor.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuántas compuertas de cada tipo tiene la QFT de 4 qubits y cómo crece la cuenta con <span class="math">n</span>?</summary><p>4 Hadamard, 6 rotaciones controladas (<span class="math">4\cdot 3/2</span>) y 2 intercambios; en general <span class="math">n</span>, <span class="math">n(n-1)/2</span> y <span class="math">\lfloor n/2\rfloor</span>: del orden de <span class="math">n^2</span>.</p></details><details><summary>¿Por qué la QFT de un estado periódico de período 4 sobre 16 estados tiene picos en 0, 4, 8 y 12?</summary><p>Los períodos y las frecuencias son inversos: un período <span class="math">r</span> en el índice es una frecuencia <span class="math">N/r = 4</span> en la salida, así que solo sobreviven los múltiplos de 4, cada uno con probabilidad <span class="math">1/4</span> (la suma de todos tiene que ser 1).</p></details><details><summary>¿Por qué el circuito de la QFT termina con intercambios?</summary><p>La fórmula del producto deja el factor que depende solo del último bit <span class="math">j_n</span> en el primer lugar y el que depende de todos los bits en el último; el circuito los produce en el orden contrario y hay que invertirlos.</p></details><details><summary>¿Por qué decir «la QFT calcula la FFT exponencialmente más rápido» es engañoso?</summary><p>Porque la comparación omite el costo de cargar los datos en las amplitudes (del orden de <span class="math">N</span>) y de leer el resultado (las amplitudes no se pueden leer, solo muestrear).</p></details><details><summary>La compuerta <span class="math">S = \mathrm{diag}(1, i)</span> tiene el autovector <span class="math">|1\rangle</span>. ¿Cuánto vale su <span class="math">\varphi</span> y qué lectura da la QPE con 2 qubits?</summary><p><span class="math">i = e^{2\pi i\cdot 1/4}</span>, así que <span class="math">\varphi = 1/4</span> y <span class="math">2^2\varphi = 1</span>: la lectura es <span class="math">y = 01</span> con probabilidad 1.</p></details><details><summary>Con <span class="math">\varphi = 1/3</span> y <span class="math">t = 3</span>, ¿cuál es el resultado más probable y por qué no tiene probabilidad 1?</summary><p><span class="math">y = 3</span> (estimación <span class="math">0{,}375</span>) con <span class="math">0{,}6878</span>: como <span class="math">2^3/3 = 2{,}67</span> no es entero, la amplitud se reparte entre <span class="math">y = 2</span> y <span class="math">y = 3</span> y un poco en los demás.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el problema del subgrupo oculto y por qué la QFT sobre otros grupos generaliza a Shor y a Simon?<small>Pista: busca «hidden subgroup problem quantum Fourier transform abelian».</small></li><li>¿Qué es la estimación de fase iterativa (de Kitaev) y cómo mide <span class="math">\varphi</span> con un solo qubit de lectura reutilizado?<small>Pista: busca «iterative phase estimation Kitaev single ancilla».</small></li><li>¿Cómo se estima la energía de una molécula con la QPE (el Hamiltoniano como unitario <span class="math">e^{-iHt}</span>)?<small>Pista: busca «quantum phase estimation ground state energy Trotter».</small></li><li>¿Cuál es el error de truncar la QFT a las rotaciones con <span class="math">k \le m</span> y cuántas compuertas ahorra?<small>Pista: busca «approximate QFT Coppersmith error bound».</small></li><li>¿Qué es la matriz de Hadamard-Walsh y qué relación tiene con la QFT sobre <span class="math">\mathbb{Z}_2^n</span> usada en Bernstein-Vazirani y Simon?<small>Pista: busca «Walsh-Hadamard transform quantum Fourier transform over Z_2^n».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/9511026" target="_blank" rel="noopener">Quantum measurements and the Abelian Stabilizer Problem <small>Kitaev, 1995, el origen de la estimación de fase, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9708016" target="_blank" rel="noopener">Quantum Algorithms Revisited <small>Cleve, Ekert, Macchiavello y Mosca, 1998, la QPE tal como se enseña hoy</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/0201067" target="_blank" rel="noopener">An approximate Fourier transform useful in quantum factoring <small>Coppersmith, la QFT aproximada</small></a><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms" target="_blank" rel="noopener">Fundamentals of quantum algorithms <small>curso de IBM Quantum Learning, con la QFT y la estimación de fase en Qiskit</small></a><a class="vid" href="https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.QFTGate" target="_blank" rel="noopener">QFTGate en la documentación de Qiskit <small>la compuerta usada en las prácticas</small></a><a class="vid" href="https://algassert.com/quirk" target="_blank" rel="noopener">Quirk <small>simulador público en el navegador, sin registro, con una QFT lista en su caja de herramientas</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="08-lab-1"]');
+  const $ = s => raiz.querySelector(s);
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+  // QFT sobre los qubits 0..m-1 de s (q0 = bit más significativo): H, rotaciones controladas e intercambios (Nielsen y Chuang, fig. 5.1).
+  // Con inv = true es la inversa: las mismas compuertas en orden contrario y con el signo de los ángulos cambiado.
+  function qft(s, m, inv) {
+    const ops = [];
+    for (let j = 0; j < m; j++) {
+      ops.push(["H", j]);
+      for (let k = j + 1; k < m; k++) ops.push(["R", k, j, k - j + 1]);
+    }
+    for (let i = 0; i < Math.floor(m / 2); i++) ops.push(["S", i, m - 1 - i]);
+    if (inv) ops.reverse();
+    ops.forEach(o => {
+      if (o[0] === "H") Q.aplicar(s, Q.G.H, o[1]);
+      else if (o[0] === "R") Q.aplicar(s, Q.P((inv ? -1 : 1) * 2 * Math.PI / Math.pow(2, o[3])), o[2], [o[1]]);
+      else Q.swap(s, o[1], o[2]);
+    });
+    return s;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function E(tag, attrs, padre, texto) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  const f = (x, d) => x.toFixed(d === undefined ? 4 : d).replace(".", ",");
+  const limpia = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  function salida(el, t) { el.textContent = ""; const s = document.createElement("span"); s.textContent = t; el.appendChild(s); }
+  // Leyenda de la fase: doce muestras del círculo cromático (fase 0 en rojo).
+  function leyendaFase(svg, x, y) {
+    E("text", { x: x, y: y - 6, class: "cq8l1-t cq8l1-m" }, svg, "fase");
+    for (let i = 0; i < 12; i++) E("rect", { x: x + 34 + i * 9, y: y - 14, width: 9, height: 10, style: "fill:" + Q.colorFase(i * Math.PI / 6) }, svg);
+    E("text", { x: x + 34, y: y + 8, class: "cq8l1-t cq8l1-m" }, svg, "0");
+    E("text", { x: x + 34 + 54, y: y + 8, class: "cq8l1-t cq8l1-m", "text-anchor": "middle" }, svg, "π");
+    E("text", { x: x + 34 + 108, y: y + 8, class: "cq8l1-t cq8l1-m", "text-anchor": "end" }, svg, "2π");
+  }
+
+  const n = 4, N = 16;
+  const rEl = $("#cq8l1-r"), sEl = $("#cq8l1-s");
+  function barras(svg, s, rotulo, resalta, conFase) {
+    limpia(svg);
+    const x0 = 30, ancho = 484, base = 140, alto = 112, bw = ancho / N;
+    [0, 0.5, 1].forEach(v => {
+      E("line", { x1: x0, y1: base - v * alto, x2: x0 + ancho, y2: base - v * alto, class: v === 0 ? "cq8l1-ln" : "cq8l1-rej" }, svg);
+      E("text", { x: x0 - 4, y: base - v * alto + 4, "text-anchor": "end", class: "cq8l1-t cq8l1-m" }, svg, String(v).replace(".", ","));
+    });
+    const p = Q.probs(s);
+    for (let i = 0; i < N; i++) {
+      const a = Math.sqrt(p[i]), h = a * alto, x = x0 + i * bw + 3;
+      if (a > 1e-6) E("rect", { x: x, y: base - h, width: bw - 6, height: Math.max(h, 1), style: "fill:" + (conFase ? Q.colorFase(Q.fase(s, i)) : "var(--accent)") }, svg);
+      E("text", { x: x + (bw - 6) / 2, y: base + 13, "text-anchor": "middle", class: "cq8l1-t" + (resalta(i) ? " cq8l1-b cq8l1-acc" : " cq8l1-m") }, svg, String(i));
+      if (a > 0.04) E("text", { x: x + (bw - 6) / 2, y: base - h - 4, "text-anchor": "middle", class: "cq8l1-t" }, svg, f(a, 2));
+    }
+    E("text", { x: x0, y: 12, class: "cq8l1-t cq8l1-m" }, svg, rotulo);
+    if (conFase) leyendaFase(svg, 360, 176);
+  }
+  function histograma(svg, s, resalta) {
+    limpia(svg);
+    const cuenta = Q.muestrear(s, 1000, Q.azar(42));
+    const x0 = 36, ancho = 478, base = 140, alto = 112, bw = ancho / N;
+    [0, 0.25, 0.5].forEach(v => {
+      E("line", { x1: x0, y1: base - v * 2 * alto, x2: x0 + ancho, y2: base - v * 2 * alto, class: v === 0 ? "cq8l1-ln" : "cq8l1-rej" }, svg);
+      E("text", { x: x0 - 4, y: base - v * 2 * alto + 4, "text-anchor": "end", class: "cq8l1-t cq8l1-m" }, svg, String(Math.round(v * 1000)));
+    });
+    for (let i = 0; i < N; i++) {
+      const h = Math.min(cuenta[i] / 500, 1) * alto, x = x0 + i * bw + 3;
+      E("rect", { x: x, y: base - h, width: bw - 6, height: Math.max(h, 0.5), style: "fill:var(--good)" }, svg);
+      E("text", { x: x + (bw - 6) / 2, y: base + 13, "text-anchor": "middle", class: "cq8l1-t cq8l1-m" }, svg, String(i));
+      if (cuenta[i] > 0) E("text", { x: x + (bw - 6) / 2, y: base - h - 4, "text-anchor": "middle", class: "cq8l1-t" }, svg, String(cuenta[i]));
+    }
+    E("text", { x: x0, y: 12, class: "cq8l1-t cq8l1-m" }, svg, "conteos de 1000 mediciones (altura máxima: 500)");
+    return cuenta;
+  }
+  function pinta() {
+    const r = +rEl.value;
+    sEl.max = Math.max(0, r - 1);
+    if (+sEl.value > r - 1) sEl.value = r - 1;
+    const sh = +sEl.value;
+    $("#cq8l1-rv").textContent = r; $("#cq8l1-sv").textContent = sh;
+    const e = Q.estado(n); e.re[0] = 0;
+    let cuantos = 0;
+    for (let x = sh; x < N; x += r) cuantos++;
+    for (let x = sh; x < N; x += r) e.re[x] = 1 / Math.sqrt(cuantos);
+    barras($("#cq8l1-ent"), e, "|x⟩ con x = s, s + r, …", i => i >= sh && (i - sh) % r === 0, false);
+    const s = Q.estado(n); s.re.set(e.re); s.im.set(e.im);
+    qft(s, n, false);
+    barras($("#cq8l1-sal"), s, "QFT |x⟩ = Σ e^(2πi·xy/16) |y⟩ / 4", i => (i * r) % N === 0, true);
+    const cuenta = histograma($("#cq8l1-his"), s);
+    const p = Q.probs(s), picos = [];
+    p.forEach((v, i) => { if (v > 0.1) picos.push(i + " (" + f(v, 4) + ")"); });
+    let t;
+    if (N % r === 0 && r > 1) {
+      t = "r = " + r + " divide a 16: la QFT concentra todo en los " + r + " múltiplos de 16/r = " + (N / r) + ": " + p.map((v, i) => v > 1e-9 ? i : -1).filter(i => i >= 0).slice(0, 8).join(", ") + ", cada uno con probabilidad " + f(1 / r, 4) + ". El período 4 del curso da los picos 0, 4, 8 y 12 con 1/4 cada uno.";
+    } else if (r === 1) {
+      t = "r = 1: la entrada es la superposición uniforme de los 16 estados, y la QFT la devuelve a |0⟩ con probabilidad 1 (la QFT de la constante es un pico en 0, lo contrario de r = 16).";
+    } else {
+      t = "r = " + r + " no divide a 16: los picos quedan repartidos alrededor de los múltiplos de 16/r = " + f(N / r, 2) + ". Los más altos: " + picos.join(", ") + ". Ya no son exactos, pero se siguen viendo (esa es la situación real del algoritmo de Shor).";
+    }
+    if (r === N) t = "r = 16: la entrada es un solo estado |s⟩ y la QFT lo reparte con la misma probabilidad (1/16 = 0,0625) en los 16 estados; solo cambia la fase.";
+    t += " Desplazamiento s = " + sh + (sh ? ": las probabilidades son las mismas que con s = 0; solo cambiaron los colores (las fases)." : ".");
+    salida($("#cq8l1-out"), t);
+  }
+  [rEl, sEl].forEach(e => e.addEventListener("input", pinta));
+  $("#cq8l1-sh").addEventListener("click", () => { const r = +rEl.value; sEl.value = (+sEl.value + 1) % r; pinta(); });
+  $("#cq8l1-rs").addEventListener("click", () => { rEl.value = 4; sEl.value = 0; pinta(); });
+  pinta();
+})();
+</script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="08-lab-2"]');
+  const $ = s => raiz.querySelector(s);
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+  // QFT sobre los qubits 0..m-1 de s (q0 = bit más significativo): H, rotaciones controladas e intercambios (Nielsen y Chuang, fig. 5.1).
+  // Con inv = true es la inversa: las mismas compuertas en orden contrario y con el signo de los ángulos cambiado.
+  function qft(s, m, inv) {
+    const ops = [];
+    for (let j = 0; j < m; j++) {
+      ops.push(["H", j]);
+      for (let k = j + 1; k < m; k++) ops.push(["R", k, j, k - j + 1]);
+    }
+    for (let i = 0; i < Math.floor(m / 2); i++) ops.push(["S", i, m - 1 - i]);
+    if (inv) ops.reverse();
+    ops.forEach(o => {
+      if (o[0] === "H") Q.aplicar(s, Q.G.H, o[1]);
+      else if (o[0] === "R") Q.aplicar(s, Q.P((inv ? -1 : 1) * 2 * Math.PI / Math.pow(2, o[3])), o[2], [o[1]]);
+      else Q.swap(s, o[1], o[2]);
+    });
+    return s;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function E(tag, attrs, padre, texto) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  const f = (x, d) => x.toFixed(d === undefined ? 4 : d).replace(".", ",");
+  const limpia = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  function salida(el, t) { el.textContent = ""; const s = document.createElement("span"); s.textContent = t; el.appendChild(s); }
+  // Leyenda de la fase: doce muestras del círculo cromático (fase 0 en rojo).
+  function leyendaFase(svg, x, y) {
+    E("text", { x: x, y: y - 6, class: "cq8l2-t cq8l2-m" }, svg, "fase");
+    for (let i = 0; i < 12; i++) E("rect", { x: x + 34 + i * 9, y: y - 14, width: 9, height: 10, style: "fill:" + Q.colorFase(i * Math.PI / 6) }, svg);
+    E("text", { x: x + 34, y: y + 8, class: "cq8l2-t cq8l2-m" }, svg, "0");
+    E("text", { x: x + 34 + 54, y: y + 8, class: "cq8l2-t cq8l2-m", "text-anchor": "middle" }, svg, "π");
+    E("text", { x: x + 34 + 108, y: y + 8, class: "cq8l2-t cq8l2-m", "text-anchor": "end" }, svg, "2π");
+  }
+
+  const phEl = $("#cq8l2-ph"), tEl = $("#cq8l2-t");
+  function simula(phi, t) { // t qubits de lectura (q0..q_{t-1}) y el autovector en el qubit t
+    const s = Q.estado(t + 1);
+    Q.aplicar(s, Q.G.X, t);
+    for (let j = 0; j < t; j++) Q.aplicar(s, Q.G.H, j);
+    for (let j = 0; j < t; j++) Q.aplicar(s, Q.P(2 * Math.PI * phi * Math.pow(2, t - 1 - j)), t, [j]);
+    qft(s, t, true);
+    const p = Q.probs(s), py = new Array(1 << t).fill(0);
+    p.forEach((v, i) => { py[i >> 1] += v; });
+    return py;
+  }
+  function circuito(t) {
+    const svg = $("#cq8l2-circ"); limpia(svg);
+    const mostrar = t <= 4 ? Array.from({ length: t }, (_, j) => j) : [0, 1, -1, t - 1];
+    const ys = mostrar.map((_, i) => 24 + i * 34), yt = 24 + mostrar.length * 34 + 6;
+    const xa = 36, xb = 510;
+    mostrar.forEach((j, i) => {
+      if (j < 0) { E("text", { x: 230, y: ys[i] + 5, "text-anchor": "middle", class: "cq8l2-t cq8l2-m" }, svg, "⋮"); return; }
+      E("line", { x1: xa, y1: ys[i], x2: xb, y2: ys[i], class: "cq8l2-ln" }, svg);
+      E("text", { x: 4, y: ys[i] + 4, class: "cq8l2-t cq8l2-m" }, svg, "q" + j);
+      E("rect", { x: 48, y: ys[i] - 12, width: 24, height: 24, rx: 4, class: "cq8l2-gate" }, svg);
+      E("text", { x: 60, y: ys[i] + 4, "text-anchor": "middle", class: "cq8l2-t cq8l2-b" }, svg, "H");
+      E("circle", { cx: 120, cy: ys[i], r: 4, style: "fill:var(--ink)" }, svg);
+      E("line", { x1: 120, y1: ys[i], x2: 120, y2: yt, class: "cq8l2-ln" }, svg);
+      const pot = String(Math.pow(2, t - 1 - j));
+      E("text", { x: 130, y: ys[i] - 5, class: "cq8l2-t cq8l2-m" }, svg, "U" + (t - 1 - j === 0 ? "" : "^" + pot));
+      E("rect", { x: 380, y: ys[i] - 12, width: 24, height: 24, rx: 4, class: "cq8l2-gate" }, svg);
+      E("text", { x: 392, y: ys[i] + 4, "text-anchor": "middle", class: "cq8l2-t cq8l2-b" }, svg, "M");
+    });
+    // línea de q_{t-1} etc. y U
+    E("line", { x1: xa, y1: yt, x2: xb, y2: yt, class: "cq8l2-ln" }, svg);
+    E("text", { x: 4, y: yt + 4, class: "cq8l2-t cq8l2-m" }, svg, "q" + t);
+    E("rect", { x: 100, y: yt - 12, width: 130, height: 24, rx: 4, class: "cq8l2-hecho" }, svg);
+    E("text", { x: 165, y: yt + 4, "text-anchor": "middle", class: "cq8l2-t cq8l2-b" }, svg, "U |1⟩ = e^(2πiφ) |1⟩");
+    const yu = ys[ys.length - 1] + 16;
+    E("rect", { x: 290, y: 8, width: 70, height: yu - 8, rx: 5, class: "cq8l2-gate" }, svg);
+    E("text", { x: 325, y: (yu + 8) / 2 + 4, "text-anchor": "middle", class: "cq8l2-t cq8l2-b" }, svg, "QFT⁻¹");
+    E("text", { x: 36, y: yt + 30, class: "cq8l2-t cq8l2-m" }, svg, "autovector |1⟩ en el último cable · mediciones de q0…q" + (t - 1) + " dan y");
+  }
+  function pinta() {
+    const t = +tEl.value, phi = +phEl.value / 960;
+    $("#cq8l2-tv").textContent = t; $("#cq8l2-phv").textContent = f(phi, 4);
+    circuito(t);
+    const Qn = Math.pow(2, t), py = simula(phi, t);
+    const svg = $("#cq8l2-his"); limpia(svg);
+    const x0 = 34, ancho = 476, base = 210, alto = 170, bw = ancho / Qn;
+    [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+      E("line", { x1: x0, y1: base - v * alto, x2: x0 + ancho, y2: base - v * alto, class: v === 0 ? "cq8l2-ln" : "cq8l2-rej" }, svg);
+      E("text", { x: x0 - 4, y: base - v * alto + 4, "text-anchor": "end", class: "cq8l2-t cq8l2-m" }, svg, String(v).replace(".", ","));
+    });
+    let mejor = 0;
+    py.forEach((v, i) => { if (v > py[mejor]) mejor = i; });
+    for (let y = 0; y < Qn; y++) {
+      const h = py[y] * alto;
+      E("rect", { x: x0 + y * bw + (bw > 4 ? 1 : 0), y: base - h, width: Math.max(bw - (bw > 4 ? 2 : 0), 1), height: Math.max(h, 0.5), style: "fill:" + (y === mejor ? "var(--accent)" : "var(--muted)"), opacity: y === mejor ? 1 : 0.6 }, svg);
+      if (Qn <= 16) E("text", { x: x0 + y * bw + bw / 2, y: base + 13, "text-anchor": "middle", class: "cq8l2-t cq8l2-m" }, svg, String(y));
+    }
+    if (Qn > 16) [0, Qn / 4, Qn / 2, 3 * Qn / 4, Qn - 1].forEach(y => E("text", { x: x0 + (y + 0.5) * bw, y: base + 13, "text-anchor": "middle", class: "cq8l2-t cq8l2-m" }, svg, String(Math.round(y))));
+    const xv = x0 + phi * Qn * bw + bw / 2 * 0;
+    if (phi < 1) E("line", { x1: xv, y1: base + 2, x2: xv, y2: 20, class: "cq8l2-bien" }, svg);
+    E("text", { x: Math.min(xv + 4, x0 + ancho - 4), y: 18, "text-anchor": xv > x0 + ancho - 130 ? "end" : "start", class: "cq8l2-t cq8l2-good" }, svg, "φ·2ᵗ = " + f(phi * Qn, 3));
+    E("text", { x: x0, y: 245, class: "cq8l2-t cq8l2-m" }, svg, "y (la lectura de t = " + t + " qubits, en decimal)");
+    // lectura
+    const cerca = [Math.floor(phi * Qn), Math.ceil(phi * Qn)];
+    const dos = cerca[0] === cerca[1] ? py[cerca[0] % Qn] : py[cerca[0] % Qn] + py[cerca[1] % Qn];
+    const bin = mejor.toString(2).padStart(t, "0");
+    let tx = "φ = " + f(phi, 4) + " con t = " + t + ": el resultado más probable es y = " + bin + " (" + mejor + ") con probabilidad " + f(py[mejor], 4) + ", y la estimación y/2ᵗ = " + f(mejor / Qn, 5) + " difiere de φ en " + f(Math.abs(mejor / Qn - phi), 5) + " (cota 1/2ᵗ⁺¹ = " + f(1 / Math.pow(2, t + 1), 5) + "). Los dos enteros más cercanos a φ·2ᵗ suman " + f(dos, 4) + ". ";
+    tx += Math.abs(phi * Qn - Math.round(phi * Qn)) < 1e-9 ? "φ·2ᵗ es entero: el pico es exacto y vale 1." : "φ·2ᵗ no es entero: la probabilidad se reparte, y para t grande el más probable queda cerca de 0,68 y los dos más cercanos cerca de 0,85.";
+    salida($("#cq8l2-out"), tx);
+  }
+  [phEl, tEl].forEach(e => e.addEventListener("input", pinta));
+  $("#cq8l2-b1").addEventListener("click", () => { phEl.value = 120; tEl.value = 3; pinta(); });
+  $("#cq8l2-b2").addEventListener("click", () => { phEl.value = 320; tEl.value = 3; pinta(); });
+  $("#cq8l2-b3").addEventListener("click", () => { tEl.value = Math.min(8, +tEl.value + 1); pinta(); });
+  pinta();
+})();
+</script>
+</body>
+</html>

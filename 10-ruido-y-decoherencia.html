@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruido y decoherencia · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ruido-y-decoherencia">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 12</span><h1>Ruido, decoherencia y matrices de densidad</h1><p class="lede">Hasta aquí el qubit ha vivido aislado: un vector de estado, compuertas exactas y mediciones limpias. Un qubit real es un objeto diminuto pegado a un chip, a un cable y a un entorno que no se calla, y cada compuerta que le aplicas, cada microsegundo que espera, deja una huella. Este capítulo introduce la herramienta con la que se describe esa huella, la matriz de densidad, y con ella los estados mixtos (aquellos en que no sabes con certeza cuál es el estado), que viven dentro de la esfera de Bloch y no sobre ella. Después ve los canales cuánticos y los operadores de Kraus, los cuatro canales básicos (inversión de bit, inversión de fase, despolarización y amortiguamiento), los tiempos T1 y T2 que ponen un reloj a todo cálculo y las fidelidades con que se mide un chip. Cierra con un resultado incómodo: con un parámetro despolarizante p₂ = 0,5 % en las compuertas de dos qubits (un error de compuerta de 0,375 %), el algoritmo de Grover de tres qubits ya pierde diez puntos de probabilidad, y con p₂ = 4,5 % deja de ganarle a adivinar con dos consultas.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p>Este capítulo le agrega al simulador del curso la pieza que le faltaba para parecerse a una máquina de verdad: el <b>ruido</b>. Hasta el capítulo 9 todas las operaciones eran perfectas; desde aquí el estado de un qubit puede ser una mezcla, la esfera de Bloch del <a href="02-qubit-y-medicion.html">capítulo 2</a> se vuelve una <b>bola</b> (la <i>bola de Bloch</i>: la esfera con su interior) y el circuito de Grover del <a href="07-grover.html">capítulo 7</a> corre con compuertas que fallan.</p></div></section>
+<section><h2>Estados puros y mixtos: la matriz de densidad</h2><div class="prose"><p>Hasta ahora un estado era un vector <span class="math">|\psi\rangle</span>, y la incertidumbre venía solo de medir (la regla de Born, <a href="02-qubit-y-medicion.html">capítulo 2</a>). Pero hay una segunda fuente de incertidumbre, más cotidiana: <b>no saber cuál estado tienes</b>. Un laboratorio prepara un qubit con una máquina que a veces se equivoca y entrega <span class="math">|0\rangle</span> el 75 % de las veces y <span class="math">|1\rangle</span> el otro 25 %. Ese qubit no está «en superposición de <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span>»: está en <span class="math">|0\rangle</span> o en <span class="math">|1\rangle</span>, y tú no sabes en cuál. Es un <b>estado mixto</b> (<i>mixed state</i>), a diferencia de un <b>estado puro</b> (<i>pure state</i>), en que conoces exactamente el vector de estado, con superposición o sin ella.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una carta que sacas del mazo y miras es un caso de estado puro: conoces exactamente cuál es, aunque luego la uses en un juego de azar. Una carta que otra persona sacó y guardó boca abajo es un caso de estado mixto: ya es una carta concreta, pero lo único que tienes es una lista de probabilidades. La diferencia no está en el resultado de una jugada, sino en cuánto sabes de la receta con que se preparó.</p></div><div class="prose"><p>Para tratar los dos casos con una sola herramienta se usa la <b>matriz de densidad</b> (<i>density matrix</i>) <span class="math">\rho</span>. Para un estado puro es el proyector sobre su vector, <span class="math">\rho = |\psi\rangle\langle\psi|</span>. Para una mezcla que prepara <span class="math">|\psi_i\rangle</span> con probabilidad <span class="math">p_i</span> es el promedio:</p><div class="math-display">\rho = \sum_i p_i\,|\psi_i\rangle\langle\psi_i|.</div><p>Toda matriz de densidad es hermitiana, tiene autovalores no negativos y traza 1 (<span class="math">\operatorname{Tr}\rho = 1</span>). La regla de Born se escribe ahora <span class="math">P(m) = \operatorname{Tr}(\Pi_m \rho)</span>, con <span class="math">\Pi_m</span> el proyector del resultado <span class="math">m</span>, y el valor esperado de un observable <span class="math">A</span> es <span class="math">\operatorname{Tr}(A\rho)</span>. Dos ejemplos con un qubit:</p><div class="math-display">\rho_{+} = |{+}\rangle\langle{+}| = \tfrac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}, \qquad \rho_{\text{mezcla}} = \tfrac12|0\rangle\langle0| + \tfrac12|1\rangle\langle1| = \tfrac12\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix} = \tfrac{I}{2}.</div><p>En la base <span class="math">\{|0\rangle, |1\rangle\}</span> los dos dan 50 % y 50 %, y sin embargo son estados muy distintos: los números fuera de la diagonal, las <b>coherencias</b> (<i>coherences</i>), son las que guardan la fase y por lo tanto la interferencia. Si mides en la base <span class="math">\{|+\rangle, |-\rangle\}</span>, <span class="math">\rho_+</span> da <span class="math">|+\rangle</span> con certeza (la probabilidad es 1) y <span class="math">I/2</span> da 50 % y 50 %. Un número resume cuánta mezcla hay, la <b>pureza</b> (<i>purity</i>) <span class="math">\operatorname{Tr}\rho^2</span>: vale 1 para un estado puro y <span class="math">1/2</span> para <span class="math">I/2</span>, el qubit <b>máximamente mixto</b>. Para <span class="math">n</span> qubits baja hasta <span class="math">1/2^n</span>.</p><p>Dos cosas más que conviene saber. Primera, <b>la mezcla no recuerda su receta</b>: la mitad de <span class="math">|0\rangle</span> y la mitad de <span class="math">|1\rangle</span> da la misma matriz <span class="math">I/2</span> que la mitad de <span class="math">|+\rangle</span> y la mitad de <span class="math">|-\rangle</span>, así que nadie puede distinguirlas con ninguna medición. Todo lo observable vive en <span class="math">\rho</span>.</p><p>Segunda, y la más importante para este capítulo: <b>hay estados mixtos sin ninguna ignorancia</b>. Toma el par de Bell <span class="math">|\Phi^+\rangle = (|00\rangle + |11\rangle)/\sqrt2</span> del <a href="05-entrelazamiento.html">capítulo 5</a>, que es un estado puro de dos qubits, y mira solo uno. Quien tiene un solo qubit del par describe su mitad con la <b>traza parcial</b> (<i>partial trace</i>) sobre el otro:</p><div class="math-display">\rho_A = \operatorname{Tr}_B\,|\Phi^+\rangle\langle\Phi^+| = \tfrac12\bigl(|0\rangle\langle0| + |1\rangle\langle1|\bigr) = \tfrac{I}{2}.</div><p>El par completo no tiene ningún desorden (<span class="math">\operatorname{Tr}\rho^2 = 1</span>), pero cada mitad es máximamente mixta: toda la información está en la correlación entre las dos, y ninguna en cada parte. Esa es la idea central del capítulo: <b>el ruido es entrelazarse con un entorno al que no tienes acceso</b>.</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 780 430" style="min-width:660px" role="img" aria-label="Corte del plano x z de la bola de Bloch. Los estados puros están sobre la circunferencia: el cero arriba, el uno abajo, más a la derecha y menos a la izquierda. El estado puro con theta igual a pi sobre tres, a la derecha y arriba, y la mezcla de 75 por ciento de cero y 25 por ciento de uno, sobre el eje vertical, dan los dos probabilidad 0,75 de medir cero, pero la mezcla está dentro de la bola, con pureza 0,625, y el estado puro, sobre la superficie, con pureza 1. El qubit máximamente mixto, identidad sobre dos, está en el centro." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f101-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f101-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f101-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f101-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f101-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">PURO Y MIXTO: LA BOLA DE BLOCH</text>
+<circle cx="235" cy="225" r="150" style="fill:var(--paper);stroke:var(--line);stroke-width:2"/>
+<circle cx="235" cy="225" r="75" style="fill:none;stroke:var(--line);stroke-width:1" stroke-dasharray="3 4"/>
+<line x1="67" y1="225" x2="407" y2="225" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f101-m)"/>
+<line x1="235" y1="393" x2="235" y2="53" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#f101-m)"/>
+<text x="411" y="243" class="t t-m" text-anchor="start">x</text>
+<text x="243" y="47" class="t t-m" text-anchor="start">z</text>
+<circle cx="235" cy="75" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<text x="247" y="73" class="t t-b" text-anchor="start">|0⟩</text>
+<circle cx="235" cy="375" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<text x="247" y="389" class="t t-b" text-anchor="start">|1⟩</text>
+<circle cx="385" cy="225" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<text x="385" y="247" class="t t-b" text-anchor="middle">|+⟩</text>
+<circle cx="85" cy="225" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<text x="85" y="247" class="t t-b" text-anchor="middle">|−⟩</text>
+<circle cx="235" cy="225" r="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="247" y="247" class="t t-b" text-anchor="start">I/2</text>
+<line x1="235" y1="225" x2="364.9" y2="150" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#f101-a)"/>
+<circle cx="364.9" cy="150" r="8" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="378.9" y="144" class="t t-b" text-anchor="start" style="fill:var(--accent)">puro, θ = π/3</text>
+<line x1="235" y1="225" x2="235" y2="150" style="stroke:var(--warm);stroke-width:2.2" marker-end="url(#f101-w)"/>
+<circle cx="235" cy="150" r="8" style="fill:var(--warm);stroke:var(--card);stroke-width:2"/>
+<text x="221" y="144" class="t t-b" text-anchor="end" style="fill:var(--warm)">mezcla 75 % / 25 %</text>
+<line x1="235" y1="150" x2="364.9" y2="150" style="stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 3"/>
+<line x1="364.9" y1="150" x2="364.9" y2="150" style="stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 3"/>
+<text x="300" y="166" class="t t-xs t-m" text-anchor="middle">mismo z = 0,5</text>
+<rect x="470" y="70" width="290" height="130" rx="8" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="484" y="94" class="t t-xs t-b t-m" text-anchor="start">ESTADO PURO (θ = π/3, φ = 0)</text>
+<text x="484" y="126" class="t t-mono" text-anchor="start">ρ = |ψ⟩⟨ψ| =</text>
+<line x1="610" y1="102" x2="610" y2="144" style="stroke:var(--ink);stroke-width:1.4"/>
+<line x1="728" y1="102" x2="728" y2="144" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="620" y="120" class="t t-mono" text-anchor="start">0,75</text>
+<text x="720" y="120" class="t t-mono" text-anchor="end">0,433</text>
+<text x="620" y="140" class="t t-mono" text-anchor="start">0,433</text>
+<text x="720" y="140" class="t t-mono" text-anchor="end">0,25</text>
+<text x="484" y="166" class="t" text-anchor="start">|r| = 1   pureza Tr ρ² = 1</text>
+<text x="484" y="186" class="t" text-anchor="start">P(0) = 0,75; en la base X da |+⟩ con 93,3 %</text>
+<rect x="470" y="220" width="290" height="130" rx="8" style="fill:var(--card);stroke:var(--warm);stroke-width:1.5"/>
+<text x="484" y="244" class="t t-xs t-b t-m" text-anchor="start">MEZCLA 75 % |0⟩ Y 25 % |1⟩</text>
+<text x="484" y="266" class="t t-mono" text-anchor="start">ρ = 0,75 |0⟩⟨0| + 0,25 |1⟩⟨1|</text>
+<text x="484" y="296" class="t t-mono" text-anchor="start">=</text>
+<line x1="510" y1="272" x2="510" y2="314" style="stroke:var(--ink);stroke-width:1.4"/>
+<line x1="628" y1="272" x2="628" y2="314" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="520" y="290" class="t t-mono" text-anchor="start">0,75</text>
+<text x="620" y="290" class="t t-mono" text-anchor="end">0</text>
+<text x="520" y="310" class="t t-mono" text-anchor="start">0</text>
+<text x="620" y="310" class="t t-mono" text-anchor="end">0,25</text>
+<text x="484" y="330" class="t" text-anchor="start">|r| = 0,5   pureza = 0,625   P(0) = 0,75</text>
+<text x="484" y="376" class="t t-m" text-anchor="start">Misma estadística en Z, distinta en X:</text>
+<text x="484" y="394" class="t t-m" text-anchor="start">las separan las coherencias (fuera de la</text>
+<text x="484" y="412" class="t t-m" text-anchor="start">diagonal).</text>
+</svg></div><figcaption><b>Puro y mixto, dentro de la bola de Bloch.</b> Corte del plano <span class="math">x</span>–<span class="math">z</span>. Los estados puros están sobre la circunferencia (<span class="math">|0\rangle</span> arriba, <span class="math">|1\rangle</span> abajo, <span class="math">|+\rangle</span> a la derecha, <span class="math">|-\rangle</span> a la izquierda); el qubit máximamente mixto <span class="math">I/2</span> está en el centro. El estado puro con <span class="math">\theta = \pi/3</span> (punto en la circunferencia) y la mezcla de 75 % de <span class="math">|0\rangle</span> y 25 % de <span class="math">|1\rangle</span> (punto interior, sobre el eje <span class="math">z</span>) dan los dos <span class="math">P(0) = 0{,}75</span>, pero la mezcla no tiene coherencias y su pureza es <span class="math">0{,}625</span>.</figcaption></figure></section>
+<section><h2>La bola de Bloch: los estados mixtos están adentro</h2><div class="prose"><p>Cualquier matriz de densidad de un qubit se escribe con tres números reales <span class="math">\vec r = (x, y, z)</span>:</p><div class="math-display">\rho = \tfrac12\bigl(I + x\,X + y\,Y + z\,Z\bigr) = \tfrac12\begin{pmatrix}1+z &amp; x - iy\\ x + iy &amp; 1 - z\end{pmatrix}.</div><p>Es la esfera de Bloch del capítulo 2 con una novedad: <span class="math">\vec r</span> ya no tiene que tener largo 1. Los autovalores de <span class="math">\rho</span> son <span class="math">(1 \pm |\vec r|)/2</span>, y como no pueden ser negativos, <span class="math">|\vec r| \le 1</span>: los estados cuánticos de un qubit llenan <b>la bola completa</b>. Los puros (<span class="math">|\vec r| = 1</span>) están en la superficie; el centro es <span class="math">I/2</span>; y la pureza es</p><div class="math-display">\operatorname{Tr}\rho^2 = \frac{1 + |\vec r|^2}{2}.</div><p>Mezclar es promediar, y el promedio de puntos de una bola cae dentro de ella: <span class="math">\rho = \sum_i p_i\rho_i</span> equivale a <span class="math">\vec r = \sum_i p_i\vec r_i</span>. La mezcla de <span class="math">|0\rangle</span> (75 %) y <span class="math">|1\rangle</span> (25 %) es el punto <span class="math">z = 0{,}75 - 0{,}25 = 0{,}5</span>, <span class="math">x = y = 0</span>. La probabilidad de medir 0 sigue siendo <span class="math">P(0) = \frac{1+z}{2}</span>. En la práctica, <b>la distancia al centro mide cuánto sabes</b>: un qubit en el centro no guarda nada, y cada compuerta y cada microsegundo lo acercan.</p><p>El grado de mezcla también tiene una medida de información: la <b>entropía de von Neumann</b> (<i>von Neumann entropy</i>) <span class="math">S(\rho) = -\operatorname{Tr}(\rho\log_2\rho)</span>, que vale 0 en la superficie y 1 bit en el centro (la entropía de Shannon, de la que vive <a href="https://aaramirez.github.io/teoria-de-la-informacion/temario.html" target="_blank" rel="noopener">Teoría de la información</a>, calculada sobre los autovalores).</p></div></section>
+<section><h2>Canales cuánticos y operadores de Kraus</h2><div class="prose"><p>Un sistema aislado evoluciona con una unitaria: <span class="math">\rho \mapsto U\rho U^\dagger</span>. Un qubit real nunca está aislado. Su evolución completa es unitaria sobre <b>qubit más entorno</b>, y nosotros solo vemos el qubit: hay que <b>trazar el entorno</b>. Un ejemplo mínimo: el entorno es otro qubit, que empieza en <span class="math">|0\rangle</span>, y el qubit de datos lo «mira» con una CNOT (como si una molécula de aire se llevara información de su valor):</p><div class="math-display">\bigl(a|0\rangle + b|1\rangle\bigr)\otimes|0\rangle \;\xrightarrow{\ \text{CNOT}\ }\; a|0\rangle|0\rangle + b|1\rangle|1\rangle.</div><p>El estado total sigue puro, pero el qubit de datos, visto solo, es</p><div class="math-display">\rho = |a|^2\,|0\rangle\langle0| + |b|^2\,|1\rangle\langle1|:</div><p>las coherencias desaparecieron. Dicho en términos del capítulo 5, el qubit se entrelazó con el entorno, y esa mezcla es la <b>decoherencia</b> (<i>decoherence</i>): el entorno «midió» el qubit sin que nadie lo notara.</p></div><figure class="fig fig-esquema" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 780 330" style="min-width:660px" role="img" aria-label="Circuito de dos cables. Arriba, el qubit de datos en el estado a cero más b uno; abajo, un qubit de entorno en cero. Una compuerta CNOT con control en el qubit de datos y blanco en el entorno deja el estado conjunto a cero cero más b uno uno, que es puro. Al tirar el entorno, con el símbolo de tierra, la matriz de densidad del qubit de datos queda solo con su diagonal, valor absoluto de a al cuadrado y de b al cuadrado: se perdieron las coherencias. Es el mismo estado mixto que sale de aplicar la compuerta Z con probabilidad un medio." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f102-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f102-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f102-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f102-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f102-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">DECOHERENCIA: EL ENTORNO MIRA AL QUBIT</text>
+<text x="16" y="115" class="t t-b" text-anchor="start">datos</text>
+<text x="16" y="205" class="t t-b" text-anchor="start">entorno</text>
+<text x="122" y="102" class="t t-mono" text-anchor="middle">a|0⟩ + b|1⟩</text>
+<text x="122" y="192" class="t t-mono" text-anchor="middle">|0⟩</text>
+<line x1="75" y1="110" x2="520" y2="110" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="75" y1="200" x2="400" y2="200" style="stroke:var(--muted);stroke-width:1.6"/>
+<circle cx="280" cy="110" r="5" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/>
+<line x1="280" y1="110" x2="280" y2="189" style="stroke:var(--ink);stroke-width:1.8"/>
+<circle cx="280" cy="200" r="11" style="fill:var(--card);stroke:var(--ink);stroke-width:1.8"/>
+<line x1="269" y1="200" x2="291" y2="200" style="stroke:var(--ink);stroke-width:1.8"/>
+<line x1="280" y1="189" x2="280" y2="211" style="stroke:var(--ink);stroke-width:1.8"/>
+<text x="280" y="252" class="t t-xs t-b t-m" text-anchor="middle">CNOT</text>
+<line x1="400" y1="200" x2="440" y2="200" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="440" y1="200" x2="440" y2="212" style="stroke:var(--muted);stroke-width:1.6"/>
+<line x1="429" y1="212" x2="451" y2="212" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="433" y1="218" x2="447" y2="218" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="437" y1="224" x2="443" y2="224" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="440" y="246" class="t t-xs t-m" text-anchor="middle">se descarta (traza)</text>
+<rect x="330" y="60" width="160" height="28" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3"/>
+<text x="410" y="79" class="t t-mono" text-anchor="middle">a|00⟩ + b|11⟩  (puro)</text>
+<line x1="330" y1="74" x2="300" y2="100" style="stroke:var(--accent);stroke-width:1" stroke-dasharray="3 3"/>
+<rect x="540" y="80" width="224" height="150" rx="8" style="fill:var(--card);stroke:var(--warm);stroke-width:1.5"/>
+<text x="552" y="104" class="t t-xs t-b t-m" text-anchor="start">QUEDA EL QUBIT DE DATOS</text>
+<text x="552" y="146" class="t t-mono" text-anchor="start">ρ =</text>
+<line x1="590" y1="118" x2="590" y2="160" style="stroke:var(--ink);stroke-width:1.4"/>
+<line x1="708" y1="118" x2="708" y2="160" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="600" y="136" class="t t-mono" text-anchor="start">|a|²</text>
+<text x="700" y="136" class="t t-mono" text-anchor="end">0</text>
+<text x="600" y="156" class="t t-mono" text-anchor="start">0</text>
+<text x="700" y="156" class="t t-mono" text-anchor="end">|b|²</text>
+<text x="552" y="180" class="t t-b" text-anchor="start" style="fill:var(--warm)">sin coherencias: mezcla</text>
+<text x="552" y="200" class="t" text-anchor="start">= canal de fase con p = 1/2</text>
+<text x="552" y="218" class="t t-mono" text-anchor="start">= (ρ + ZρZ)/2</text>
+<text x="20" y="310" class="t t-m" text-anchor="start">El estado total sigue puro; el desorden del qubit es información que se llevó el entorno.</text>
+</svg></div><figcaption><b>El ruido como entrelazamiento con el entorno.</b> Un qubit de datos <span class="math">a|0\rangle + b|1\rangle</span> y un qubit de entorno en <span class="math">|0\rangle</span> pasan por una CNOT. El estado conjunto <span class="math">a|00\rangle + b|11\rangle</span> es puro, pero al tirar el entorno (el símbolo de tierra) la matriz del qubit queda solo con su diagonal: se perdieron las coherencias. Es el mismo estado mixto que sale de aplicar <span class="math">Z</span> con probabilidad <span class="math">1/2</span>.</figcaption></figure><div class="prose"><p>Hacer este cálculo con un entorno de verdad es imposible, así que se resume en una fórmula que solo habla del qubit. Un <b>canal cuántico</b> (<i>quantum channel</i>) es una transformación <span class="math">\mathcal{E}</span> de matrices de densidad que se puede escribir con <b>operadores de Kraus</b> (<i>Kraus operators</i>) <span class="math">K_k</span>:</p><div class="math-display">\mathcal{E}(\rho) = \sum_k K_k\,\rho\,K_k^\dagger, \qquad \sum_k K_k^\dagger K_k = I.</div><p>La condición de la derecha garantiza que la traza se conserve (la probabilidad total sigue siendo 1). Una unitaria es el caso de un solo operador, <span class="math">K = U</span>. El ejemplo de la CNOT tiene dos: <span class="math">K_0 = |0\rangle\langle0|</span> y <span class="math">K_1 = |1\rangle\langle1|</span>, que dan la diagonal de <span class="math">\rho</span>: <span class="math">\rho \mapsto K_0\rho K_0 + K_1\rho K_1</span>. La suma tiene una lectura probabilista: cada <span class="math">K_k</span> es un «salto» posible, y ocurre con probabilidad <span class="math">\operatorname{Tr}(K_k\rho K_k^\dagger)</span>. Así los simuladores como Qiskit Aer representan el ruido: una lista de operaciones, cada una con su probabilidad. Los operadores de Kraus no son únicos (se pueden mezclar entre sí) y toda unitaria sobre qubit y entorno produce un canal así (es el teorema de Stinespring: el ruido se puede ver siempre como una evolución unitaria de qubit más entorno de la que solo se mira el qubit).</p></div></section>
+<section><h2>Inversión de bit, inversión de fase, despolarización y amortiguamiento</h2><div class="prose"><p>Cuatro canales cubren casi todo lo que se necesita. Los tres primeros son <b>mezclas de Paulis</b>: con probabilidad <span class="math">p</span> pasa algo y con <span class="math">1 - p</span> no pasa nada. El cuarto cambia de naturaleza.</p><div class="tbl"><table><thead><tr><th>Canal</th><th>Operadores de Kraus</th><th>Efecto en (x, y, z)</th></tr></thead><tbody><tr><td><b>Inversión de bit</b> (<i>bit flip</i>)</td><td>K₀ = √(1−p) I, K₁ = √p X</td><td>(x, (1−2p) y, (1−2p) z)</td></tr><tr><td><b>Inversión de fase</b> (<i>phase flip</i>)</td><td>K₀ = √(1−p) I, K₁ = √p Z</td><td>((1−2p) x, (1−2p) y, z)</td></tr><tr><td><b>Despolarización</b> (<i>depolarizing</i>)</td><td>√(1−3p/4) I, √(p/4) X, √(p/4) Y, √(p/4) Z</td><td>(1−p)·(x, y, z)</td></tr><tr><td><b>Amortiguamiento de amplitud</b> (<i>amplitude damping</i>)</td><td>K₀ = diag(1, √(1−γ)), K₁ con √γ en la esquina superior derecha y ceros en el resto</td><td>(√(1−γ) x, √(1−γ) y, γ + (1−γ) z)</td></tr></tbody></table></div><ul><li><b>Inversión de bit</b>: con probabilidad <span class="math">p</span> el qubit cambia <span class="math">|0\rangle \leftrightarrow |1\rangle</span>. Con <span class="math">p = 1/2</span> solo sobrevive el eje <span class="math">x</span> (queda una mezcla de <span class="math">|+\rangle</span> y <span class="math">|-\rangle</span>).</li><li><b>Inversión de fase</b>: con probabilidad <span class="math">p</span> se aplica <span class="math">Z</span>, que cambia el signo de <span class="math">|1\rangle</span>. No toca las poblaciones, solo la fase: con <span class="math">p = 1/2</span> solo sobrevive el eje <span class="math">z</span> y desaparece toda la interferencia. Es el canal del ejemplo de la CNOT. <b>El desfase (<i>dephasing</i>) es lo mismo con otro nombre</b>, y en los chips reales es el error más frecuente.</li><li><b>Despolarización</b>: con probabilidad <span class="math">p</span> el estado se reemplaza por <span class="math">I/2</span> (la fórmula está debajo de la lista). Equivale a aplicar <span class="math">X</span>, <span class="math">Y</span> o <span class="math">Z</span> cada una con probabilidad <span class="math">p/4</span>. Es la convención de todo el curso, y la de <code>depolarizing_error</code> de Qiskit: <b>la bola entera se encoge por <span class="math">1-p</span> sin deformarse</b>. Se usa como «ruido genérico» cuando no se sabe de qué tipo es.</li><li><b>Amortiguamiento de amplitud</b>: <span class="math">|1\rangle</span> decae a <span class="math">|0\rangle</span> con probabilidad <span class="math">\gamma</span> (como un átomo excitado que emite un fotón). Es el único de los cuatro que <b>no deja fijo el centro</b>: el punto <span class="math">I/2</span> se desplaza hacia <span class="math">z = \gamma</span>, porque el entorno está «frío» y se lleva energía. Por eso lo estudia aparte la sección siguiente.</li></ul><p>La despolarización en una línea, con la identidad que explica por qué equivale a aplicar los tres Paulis (vale para toda <span class="math">\rho</span> de un qubit):</p><div class="math-display">\rho \mapsto (1-p)\,\rho + p\,\frac{I}{2}, \qquad \rho + X\rho X + Y\rho Y + Z\rho Z = 2I.</div></div><figure class="fig fig-comparacion" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 820 360" style="min-width:720px" role="img" aria-label="Cuatro paneles con el corte del plano x z de la bola de Bloch, la circunferencia original punteada y la figura deformada en color. Inversión de bit con p igual a 0,3: la bola se aplasta a lo largo de z por 0,4. Inversión de fase con p igual a 0,3: se aplasta a lo largo de x por 0,4. Despolarización con p igual a 0,3: el círculo se encoge a radio 0,7. Amortiguamiento de amplitud con gamma igual a 0,5: se aplasta en x por 0,71 y su centro sube hasta z igual a 0,5, hacia el cero." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f103-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f103-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f103-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f103-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f103-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CUATRO CANALES, CUATRO DEFORMACIONES</text>
+<text x="110" y="62" class="t t-b" text-anchor="middle">Inversión de bit</text>
+<text x="110" y="80" class="t t-m" text-anchor="middle">p = 0,3</text>
+<circle cx="110" cy="190" r="72" style="fill:none;stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 4"/>
+<line x1="26" y1="190" x2="196" y2="190" style="stroke:var(--line);stroke-width:1"/>
+<line x1="110" y1="274" x2="110" y2="104" style="stroke:var(--line);stroke-width:1"/>
+<ellipse cx="110" cy="190" rx="72" ry="28.8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2"/>
+<text x="113" y="101" class="t t-xs t-m" text-anchor="middle">|0⟩</text>
+<text x="113" y="286" class="t t-xs t-m" text-anchor="middle">|1⟩</text>
+<text x="204" y="194" class="t t-xs t-m" text-anchor="start">x</text>
+<text x="110" y="318" class="t t-mono" text-anchor="middle">y, z × 0,4</text>
+<text x="310" y="62" class="t t-b" text-anchor="middle">Inversión de fase</text>
+<text x="310" y="80" class="t t-m" text-anchor="middle">p = 0,3</text>
+<circle cx="310" cy="190" r="72" style="fill:none;stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 4"/>
+<line x1="226" y1="190" x2="396" y2="190" style="stroke:var(--line);stroke-width:1"/>
+<line x1="310" y1="274" x2="310" y2="104" style="stroke:var(--line);stroke-width:1"/>
+<ellipse cx="310" cy="190" rx="28.8" ry="72" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2"/>
+<text x="313" y="101" class="t t-xs t-m" text-anchor="middle">|0⟩</text>
+<text x="313" y="286" class="t t-xs t-m" text-anchor="middle">|1⟩</text>
+<text x="404" y="194" class="t t-xs t-m" text-anchor="start">x</text>
+<text x="310" y="318" class="t t-mono" text-anchor="middle">x, y × 0,4</text>
+<text x="510" y="62" class="t t-b" text-anchor="middle">Despolarización</text>
+<text x="510" y="80" class="t t-m" text-anchor="middle">p = 0,3</text>
+<circle cx="510" cy="190" r="72" style="fill:none;stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 4"/>
+<line x1="426" y1="190" x2="596" y2="190" style="stroke:var(--line);stroke-width:1"/>
+<line x1="510" y1="274" x2="510" y2="104" style="stroke:var(--line);stroke-width:1"/>
+<ellipse cx="510" cy="190" rx="50.4" ry="50.4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2"/>
+<text x="513" y="101" class="t t-xs t-m" text-anchor="middle">|0⟩</text>
+<text x="513" y="286" class="t t-xs t-m" text-anchor="middle">|1⟩</text>
+<text x="604" y="194" class="t t-xs t-m" text-anchor="start">x</text>
+<text x="510" y="318" class="t t-mono" text-anchor="middle">x, y, z × 0,7</text>
+<text x="710" y="62" class="t t-b" text-anchor="middle">Amortiguamiento</text>
+<text x="710" y="80" class="t t-m" text-anchor="middle">γ = 0,5</text>
+<circle cx="710" cy="190" r="72" style="fill:none;stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 4"/>
+<line x1="626" y1="190" x2="796" y2="190" style="stroke:var(--line);stroke-width:1"/>
+<line x1="710" y1="274" x2="710" y2="104" style="stroke:var(--line);stroke-width:1"/>
+<ellipse cx="710" cy="154" rx="50.9" ry="36" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2"/>
+<text x="713" y="101" class="t t-xs t-m" text-anchor="middle">|0⟩</text>
+<text x="713" y="286" class="t t-xs t-m" text-anchor="middle">|1⟩</text>
+<text x="804" y="194" class="t t-xs t-m" text-anchor="start">x</text>
+<text x="710" y="318" class="t t-mono" text-anchor="middle">x, y × 0,71; z → 0,5 + 0,5 z</text>
+</svg></div><figcaption><b>Cuatro canales, cuatro deformaciones de la bola.</b> Corte del plano <span class="math">x</span>–<span class="math">z</span> con los valores de cada panel: inversión de bit con <span class="math">p = 0{,}3</span> (la bola se aplasta a lo largo de <span class="math">z</span> por <span class="math">1 - 2p = 0{,}4</span>), inversión de fase con <span class="math">p = 0{,}3</span> (se aplasta a lo largo de <span class="math">x</span>), despolarización con <span class="math">p = 0{,}3</span> (el círculo entero se encoge a radio <span class="math">0{,}7</span>) y amortiguamiento con <span class="math">\gamma = 0{,}5</span> (se aplasta en <span class="math">x</span> por <span class="math">\sqrt{1-\gamma} = 0{,}71</span> y se corre hacia <span class="math">|0\rangle</span>). La circunferencia punteada es la bola original.</figcaption></figure><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Sube el ruido despolarizante y mira el punto de Bloch hundirse hacia el centro</h3></div><p class="hint">Parte del estado del capítulo 2, <span class="math">\theta = \pi/3</span> y <span class="math">\varphi = \pi/4</span> (con <span class="math">P(0) = 0{,}75</span>), y aplícale un canal. Con el despolarizante y <span class="math">p = 0{,}3</span> el punto se encoge a <span class="math">|\vec r| = 0{,}7</span> y la pureza baja a <span class="math">0{,}745</span>; con <span class="math">p = 1</span> llega al centro. Cambia de canal para ver cómo se aplasta la bola en cada caso, súbele el número de veces que se aplica y prueba la última opción: la relajación con <span class="math">T_1 = 100\ \mu\mathrm{s}</span> y <span class="math">T_2 = 80\ \mu\mathrm{s}</span> según el tiempo transcurrido. El trazo punteado dibuja el camino del punto.</p><style>
+[id="10-lab-1"] .cq10l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="10-lab-1"] .cq10l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="10-lab-1"] .cq10l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="10-lab-1"] .cq10l1-sc{overflow-x:auto}
+[id="10-lab-1"] .cq10l1-sc svg{display:block;width:100%;height:auto;max-width:380px;margin:0 auto}
+[id="10-lab-1"] .cq10l1-tbl{width:100%;font:500 .8rem var(--f-mono);border-collapse:collapse;margin:0 0 8px}
+[id="10-lab-1"] .cq10l1-tbl th,[id="10-lab-1"] .cq10l1-tbl td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="10-lab-1"] .cq10l1-tbl th{font:700 .68rem var(--f-display);color:var(--muted);width:46%}
+[id="10-lab-1"] .cq10l1-mat{font:500 .86rem var(--f-mono);display:grid;grid-template-columns:auto auto;gap:2px 14px;justify-content:center;border-left:2px solid var(--ink);border-right:2px solid var(--ink);padding:4px 10px;margin:4px auto 10px;width:max-content;max-width:100%}
+[id="10-lab-1"] .cq10l1-bar{position:relative;height:16px;border-radius:5px;background:var(--paper);border:1px solid var(--line);overflow:hidden;margin:2px 0 6px}
+[id="10-lab-1"] .cq10l1-bar i{position:absolute;left:0;top:0;height:100%;background:var(--accent-soft);border-right:3px solid var(--accent)}
+</style>
+<div class="opciones">
+  <label>Canal
+    <select id="cq10l1-canal">
+      <option value="dep" selected>Despolarizante</option>
+      <option value="bit">Inversión de bit</option>
+      <option value="fase">Inversión de fase</option>
+      <option value="amo">Amortiguamiento de amplitud</option>
+      <option value="t12">Relajación y desfase (T1 = 100 µs, T2 = 80 µs)</option>
+    </select>
+  </label>
+  <label><span id="cq10l1-ptxt">Probabilidad p:</span> <output id="cq10l1-pv">0,30</output>
+    <input type="range" id="cq10l1-p" min="0" max="100" value="30" step="1">
+  </label>
+  <label>Veces que se aplica el canal: <output id="cq10l1-nv">1</output>
+    <input type="range" id="cq10l1-n" min="1" max="12" value="1" step="1">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq10l1-paso">Paso: una aplicación más</button>
+  <button type="button" id="cq10l1-reset">Reiniciar</button>
+</div>
+<div class="cq10l1-pan">
+  <div class="cq10l1-caja"><span class="cq10l1-rot">La bola de Bloch</span>
+    <div class="cq10l1-sc" id="cq10l1-sc"></div>
+    <div class="legend"><span><i style="background:var(--muted)"></i>estado inicial (θ = π/3, φ = π/4)</span><span><i style="background:var(--accent)"></i>estado con ruido</span></div>
+  </div>
+  <div class="cq10l1-caja"><span class="cq10l1-rot">Matriz de densidad</span>
+    <div class="cq10l1-mat" id="cq10l1-mat" aria-label="Matriz de densidad"></div>
+    <table class="cq10l1-tbl" id="cq10l1-tbl"></table>
+    <span class="cq10l1-rot" style="margin-top:6px">Pureza</span>
+    <div class="cq10l1-bar" aria-hidden="true"><i id="cq10l1-bp" style="width:100%"></i></div>
+    <div class="hint" style="margin:0">De 0,5 (centro de la bola, máximamente mixto) a 1 (superficie, puro).</div>
+  </div>
+</div>
+<div class="readout texto" id="cq10l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">El punto parte del estado puro del capítulo 2 (sobre la superficie). Cada canal lo mueve por dentro de la bola: el despolarizante lo encoge sin deformar, la inversión de bit aplasta los ejes y y z, la de fase los ejes x e y, el amortiguamiento aplasta x e y y lo empuja hacia |0⟩, y la última opción usa el tiempo en microsegundos en lugar de una probabilidad. El trazo punteado es el camino que recorre al subir el control principal desde 0.</p></div></section>
+<section><h2>Decoherencia: los tiempos T1 y T2</h2><div class="prose"><p>Los canales de la sección anterior eran instantáneos. En un chip el ruido es un <b>proceso continuo en el tiempo</b>, y los fabricantes lo resumen con dos números, que se miden por separado:</p><ul><li>El tiempo <span class="math">T_1</span>, de <b>relajación</b> (<i>relaxation</i>), es el del amortiguamiento de amplitud: si preparas <span class="math">|1\rangle</span> y esperas, la probabilidad de seguir en <span class="math">|1\rangle</span> decae como <span class="math">e^{-t/T_1}</span>. Equivale a <span class="math">\gamma(t) = 1 - e^{-t/T_1}</span>. Es la pérdida de energía.</li><li>El tiempo <span class="math">T_2</span>, de <b>coherencia</b> o <b>desfase</b> (<i>dephasing</i>), es el de las coherencias: los números de fuera de la diagonal decaen como <span class="math">e^{-t/T_2}</span>. Un qubit en <span class="math">|+\rangle</span> pierde su fase.</li></ul><p>Relajarse también destruye coherencia, así que <span class="math">T_2</span> no puede ser mayor que <span class="math">2T_1</span>, y se descompone en dos efectos: <span class="math">1/T_2 = 1/(2T_1) + 1/T_\varphi</span>, donde <span class="math">T_\varphi</span> es el tiempo del desfase puro. Con los tiempos de juguete del curso, <span class="math">T_1 = 100\ \mu\mathrm{s}</span> y <span class="math">T_2 = 80\ \mu\mathrm{s}</span>, resulta <span class="math">1/T_\varphi = 1/80 - 1/200 = 3/400</span> y <span class="math">T_\varphi \approx 133\ \mu\mathrm{s}</span>. En la esfera de Bloch, después de un tiempo <span class="math">t</span> de espera libre, el estado <span class="math">(x_0, y_0, z_0)</span> pasa a</p><div class="math-display">x,\ y\ \longrightarrow\ x_0\,e^{-t/T_2},\ \ y_0\,e^{-t/T_2}, \qquad z\ \longrightarrow\ 1 + (z_0 - 1)\,e^{-t/T_1}.</div><p>Los ejes <span class="math">x</span> e <span class="math">y</span> se encogen con <span class="math">T_2</span>, y <span class="math">z</span> se arrastra hacia <span class="math">+1</span> (<span class="math">|0\rangle</span>, el estado de menor energía) con <span class="math">T_1</span>. Con <span class="math">t = 10\ \mu\mathrm{s}</span> un qubit en <span class="math">|+\rangle</span> conserva una coordenada <span class="math">x</span> de 0,8825 (es <span class="math">e^{-10/80}</span>) y uno en <span class="math">|1\rangle</span> tiene <span class="math">z</span> igual a <span class="math">-0{,}8097</span>: en <span class="math">10\ \mu\mathrm{s}</span> perdió el 12 % de su fase y el 10 % de su energía. El Lab 1 de arriba lo calcula.</p></div><figure class="fig fig-comparacion" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 780 380" style="min-width:660px" role="img" aria-label="Curvas de decaimiento con el tiempo en microsegundos, de 0 a 300. La energía, e elevado a menos t sobre T1, con T1 igual a 100 microsegundos, en azul, y la coherencia, e elevado a menos t sobre T2, con T2 igual a 80 microsegundos, en rojo. En t igual a T cada curva vale 0,37, un uno sobre e. La coherencia cae más rápido que la energía porque aquí T2 es menor que T1; T2 menor o igual que 2 T1 es solo una cota." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f104-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f104-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f104-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f104-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f104-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">T1 Y T2: LOS DOS RELOJES DEL QUBIT</text>
+<line x1="80" y1="310" x2="700" y2="310" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="314" class="t t-xs t-m" text-anchor="end">0,00</text>
+<line x1="80" y1="245" x2="700" y2="245" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="249" class="t t-xs t-m" text-anchor="end">0,25</text>
+<line x1="80" y1="180" x2="700" y2="180" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="184" class="t t-xs t-m" text-anchor="end">0,50</text>
+<line x1="80" y1="115" x2="700" y2="115" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="119" class="t t-xs t-m" text-anchor="end">0,75</text>
+<line x1="80" y1="50" x2="700" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="54" class="t t-xs t-m" text-anchor="end">1,00</text>
+<text x="80" y="328" class="t t-xs t-m" text-anchor="middle">0</text>
+<text x="183.3" y="328" class="t t-xs t-m" text-anchor="middle">50</text>
+<text x="286.7" y="328" class="t t-xs t-m" text-anchor="middle">100</text>
+<text x="390" y="328" class="t t-xs t-m" text-anchor="middle">150</text>
+<text x="493.3" y="328" class="t t-xs t-m" text-anchor="middle">200</text>
+<text x="596.7" y="328" class="t t-xs t-m" text-anchor="middle">250</text>
+<text x="700" y="328" class="t t-xs t-m" text-anchor="middle">300</text>
+<text x="390" y="348" class="t t-m" text-anchor="middle">tiempo t (µs)</text>
+<text x="72" y="36" class="t t-m" text-anchor="end">valor</text>
+<line x1="80" y1="214.4" x2="700" y2="214.4" style="stroke:var(--muted);stroke-width:1.2" stroke-dasharray="4 4"/>
+<text x="704" y="218.4" class="t t-xs t-m" text-anchor="start">1/e</text>
+<polyline points="80,50 90.3,62.7 100.7,74.7 111,86.2 121.3,97.1 131.7,107.5 142,117.4 152.3,126.8 162.7,135.7 173,144.2 183.3,152.3 193.7,160 204,167.3 214.3,174.3 224.7,180.9 235,187.2 245.3,193.2 255.7,198.9 266,204.3 276.3,209.4 286.7,214.4 297,219 307.3,223.5 317.7,227.7 328,231.7 338.3,235.5 348.7,239.1 359,242.6 369.3,245.9 379.7,249 390,252 400.3,254.8 410.7,257.5 421,260.1 431.3,262.5 441.7,264.8 452,267 462.3,269.1 472.7,271.1 483,273 493.3,274.8 503.7,276.5 514,278.2 524.3,279.7 534.7,281.2 545,282.6 555.3,283.9 565.7,285.2 576,286.4 586.3,287.6 596.7,288.7 607,289.7 617.3,290.7 627.7,291.6 638,292.5 648.3,293.4 658.7,294.2 669,295 679.3,295.7 689.7,296.4 700,297.1" style="fill:none;stroke:var(--accent);stroke-width:2.6"/>
+<polyline points="80,50 90.3,65.8 100.7,80.6 111,94.5 121.3,107.5 131.7,119.8 142,131.3 152.3,142.1 162.7,152.3 173,161.9 183.3,170.8 193.7,179.3 204,187.2 214.3,194.6 224.7,201.6 235,208.2 245.3,214.4 255.7,220.1 266,225.6 276.3,230.7 286.7,235.5 297,240 307.3,244.3 317.7,248.2 328,252 338.3,255.5 348.7,258.8 359,261.9 369.3,264.8 379.7,267.6 390,270.1 400.3,272.5 410.7,274.8 421,276.9 431.3,278.9 441.7,280.8 452,282.6 462.3,284.3 472.7,285.8 483,287.3 493.3,288.7 503.7,290 514,291.2 524.3,292.3 534.7,293.4 545,294.4 555.3,295.3 565.7,296.2 576,297.1 586.3,297.8 596.7,298.6 607,299.3 617.3,299.9 627.7,300.5 638,301.1 648.3,301.6 658.7,302.1 669,302.6 679.3,303.1 689.7,303.5 700,303.9" style="fill:none;stroke:var(--warm);stroke-width:2.6"/>
+<circle cx="286.7" cy="214.4" r="5.5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<line x1="286.7" y1="214.4" x2="286.7" y2="310" style="stroke:var(--accent);stroke-width:1.2" stroke-dasharray="3 3"/>
+<circle cx="245.3" cy="214.4" r="5.5" style="fill:var(--warm);stroke:var(--card);stroke-width:2"/>
+<line x1="245.3" y1="214.4" x2="245.3" y2="310" style="stroke:var(--warm);stroke-width:1.2" stroke-dasharray="3 3"/>
+<text x="296.7" y="176" class="t t-b" text-anchor="start" style="fill:var(--accent)">energía: e^(−t/T1)</text>
+<text x="233.3" y="268.4" class="t t-b" text-anchor="end" style="fill:var(--warm)">coherencia: e^(−t/T2)</text>
+<text x="294.7" y="302" class="t t-xs t-b" text-anchor="start" style="fill:var(--accent)">T1</text>
+<text x="237.3" y="302" class="t t-xs t-b" text-anchor="end" style="fill:var(--warm)">T2</text>
+<text x="696" y="62" class="t t-mono" text-anchor="end">T2 ≤ 2·T1;   1/T2 = 1/(2·T1) + 1/Tφ</text>
+</svg></div><figcaption><b>Dos relojes, T1 y T2.</b> Curvas de <span class="math">e^{-t/T_1}</span> (energía, azul) con <span class="math">T_1 = 100\ \mu\mathrm{s}</span> y de <span class="math">e^{-t/T_2}</span> (coherencia, rojo) con <span class="math">T_2 = 80\ \mu\mathrm{s}</span>, hasta <span class="math">300\ \mu\mathrm{s}</span>. En <span class="math">t = T</span> cada curva vale <span class="math">1/e \approx 0{,}37</span>. La coherencia cae más rápido que la energía porque aquí <span class="math">T_2 = 80\ \mu\mathrm{s} &lt; T_1 = 100\ \mu\mathrm{s}</span>: el desfase puro suma su parte a la relajación. La relación <span class="math">T_2 \le 2T_1</span> es solo una cota superior, que no obliga a que <span class="math">T_2</span> sea la mitad de nada.</figcaption></figure><div class="prose"><p>Estos tiempos fijan el <b>presupuesto de un cálculo</b>. Si una compuerta de dos qubits dura <span class="math">0{,}5\ \mu\mathrm{s}</span> (cifra de juguete) y <span class="math">T_2</span> es <span class="math">80\ \mu\mathrm{s}</span>, caben unas 160 compuertas antes de perder la fase, y eso suponiendo que no hay otros errores. El desfase tiene un truco: la parte <b>reversible</b> (la que viene de un campo magnético lento y constante) se deshace con un <b>eco</b> (<i>Hahn echo</i>), que aplica un <span class="math">X</span> a mitad del tiempo y lo invierte todo. Por eso se distingue <span class="math">T_2^*</span>, el desfase sin eco, de <span class="math">T_2</span>, el que se mide con él (la técnica general, que alarga la vida del estado con secuencias de pulsos que invierten el campo una y otra vez, se llama desacoplamiento dinámico).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Aplica canales de ruido a un qubit con NumPy y mira el vector de Bloch, la pureza y el efecto de <span class="math">T_1</span></h3></div><p>Necesitas la carpeta <code>cuantica</code> con su entorno virtual y NumPy (si vienes de los capítulos anteriores ya los tienes; si no, créalos como en el <a href="02-qubit-y-medicion.html">capítulo 2</a>). En la carpeta <code>cuantica</code>, crea <code>ruido.py</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">I = np.eye(2, dtype=complex)</span>
+<span class="ln">X = np.array([[0, 1], [1, 0]], dtype=complex)</span>
+<span class="ln">Y = np.array([[0, -1j], [1j, 0]])</span>
+<span class="ln">Z = np.array([[1, 0], [0, -1]], dtype=complex)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def canal(rho, kraus):</span>
+<span class="ln">    """rho -&gt; suma de K rho K^dagger."""</span>
+<span class="ln">    return sum(K @ rho @ K.conj().T for K in kraus)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def despolarizante(p):</span>
+<span class="ln">    return [np.sqrt(1 - 3 * p / 4) * I, np.sqrt(p / 4) * X, np.sqrt(p / 4) * Y, np.sqrt(p / 4) * Z]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def amortiguamiento(g):</span>
+<span class="ln">    return [np.array([[1, 0], [0, np.sqrt(1 - g)]], dtype=complex),</span>
+<span class="ln">            np.array([[0, np.sqrt(g)], [0, 0]], dtype=complex)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def bloch(rho):</span>
+<span class="ln">    return np.array([np.trace(rho @ P).real for P in (X, Y, Z)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def pureza(rho):</span>
+<span class="ln">    return np.trace(rho @ rho).real</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># El estado del capítulo 2: theta = pi/3, phi = pi/4 (P(0) = 0,75)</span>
+<span class="ln">theta, phi = np.pi / 3, np.pi / 4</span>
+<span class="ln">psi = np.array([np.cos(theta / 2), np.exp(1j * phi) * np.sin(theta / 2)])</span>
+<span class="ln">rho0 = np.outer(psi, psi.conj())</span>
+<span class="ln">print("Bloch inicial:", bloch(rho0).round(4), " pureza:", round(pureza(rho0), 4))</span>
+<span class="ln"></span>
+<span class="ln">for nombre, ks in [("despolarizante", despolarizante(0.3)), ("amortiguamiento", amortiguamiento(0.3))]:</span>
+<span class="ln">    print(nombre, "suma K^dag K = I:", np.allclose(sum(K.conj().T @ K for K in ks), I))</span>
+<span class="ln"></span>
+<span class="ln">print("\ndespolarizante: el vector de Bloch se encoge por (1 - p)")</span>
+<span class="ln">for p in (0, 0.1, 0.3, 0.5, 1.0):</span>
+<span class="ln">    rho = canal(rho0, despolarizante(p))</span>
+<span class="ln">    r = bloch(rho)</span>
+<span class="ln">    print(f"p = {p:3.1f}  r = {r.round(4)}  |r| = {np.linalg.norm(r):.4f}  pureza = {pureza(rho):.4f}")</span>
+<span class="ln"></span>
+<span class="ln">print("\namortiguamiento de amplitud con T1 = 100 us: gamma = 1 - exp(-t/T1)")</span>
+<span class="ln">T1 = 100.0</span>
+<span class="ln">for t in (0, 10, 50, 100, 300):</span>
+<span class="ln">    g = 1 - np.exp(-t / T1)</span>
+<span class="ln">    print(f"t = {t:3d} us  gamma = {g:.4f}  r = {bloch(canal(rho0, amortiguamiento(g))).round(4)}")</span>
+<span class="ln"></span>
+<span class="ln">print("\nComponer despolarizantes multiplica los factores (1 - p): tres veces p = 0,1 encogen por 0,9^3")</span>
+<span class="ln">rho = rho0</span>
+<span class="ln">for _ in range(3):</span>
+<span class="ln">    rho = canal(rho, despolarizante(0.1))</span>
+<span class="ln">print("3 veces p = 0,1:", np.linalg.norm(bloch(rho)).round(4), " frente a 0,9^3 =", round(0.9 ** 3, 4))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 56 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo con el entorno virtual activo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python ruido.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 ruido.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: el estado inicial sale en <span class="math">(0{,}6124;\ 0{,}6124;\ 0{,}5)</span> con pureza 1. Con la despolarización, <span class="math">|\vec r|</span> vale <span class="math">0{,}9</span>, <span class="math">0{,}7</span>, <span class="math">0{,}5</span> y <span class="math">0</span>, es decir <span class="math">1 - p</span>, y la pureza <span class="math">(1 + |\vec r|^2)/2</span> baja de <span class="math">1</span> a <span class="math">0{,}745</span> con <span class="math">p = 0{,}3</span> y a <span class="math">0{,}5</span> con <span class="math">p = 1</span>. Con el amortiguamiento, <span class="math">x</span> e <span class="math">y</span> se encogen y <span class="math">z</span> <b>sube</b> hacia 1 (con <span class="math">t = 300\ \mu\mathrm{s}</span> vale <span class="math">0{,}975</span>): el estado no va al centro sino al polo norte. Prueba otros <span class="math">\theta</span> y <span class="math">\varphi</span> y mira que el factor <span class="math">1 - p</span> no cambia.</p></div></section>
+<section><h2>Fidelidad y errores de compuerta y de lectura</h2><div class="prose"><p>¿Cómo se dice cuánto se parece un estado ruidoso al deseado? Con la <b>fidelidad</b> (<i>fidelity</i>). Para un estado ideal puro <span class="math">|\psi\rangle</span> y uno real <span class="math">\rho</span> es <span class="math">F = \langle\psi|\rho|\psi\rangle</span>: la probabilidad de que <span class="math">\rho</span> pase una prueba de ser <span class="math">|\psi\rangle</span>. En la bola de Bloch, con <span class="math">\hat r</span> el punto ideal, vale</p><div class="math-display">F = \frac{1 + \vec r\cdot\hat r}{2}:</div><p>sobre la superficie y en su sitio vale 1; en el centro, <span class="math">1/2</span>. La definición general para dos mezclas es</p><div class="math-display">F(\rho,\sigma) = \Bigl(\operatorname{Tr}\bigl(\rho^{1/2}\,\sigma\,\rho^{1/2}\bigr)^{1/2}\Bigr)^2.</div><p>Para una compuerta se promedia sobre todos los estados de entrada, y el <b>error de compuerta</b> (<i>gate error</i>) es <span class="math">\varepsilon = 1 - F_{\text{prom}}</span>. Con un canal despolarizante de parámetro <span class="math">p</span> sobre un qubit, <span class="math">F = 1 - p/2</span>; sobre dos qubits, <span class="math">F = 1 - 3p/4</span>. El parámetro <span class="math">p</span> no es la tasa de error que se publica: <b><span class="math">p = 1\,\%</span> en una compuerta de un qubit es un error de <span class="math">0{,}5\,\%</span></b>, y el parámetro <span class="math">p_2 = 0{,}5\,\%</span> en una de dos es un error de compuerta de <span class="math">0{,}375\,\%</span>. Se mide con el <b>benchmarking aleatorizado</b> (<i>randomized benchmarking</i>): secuencias largas de compuertas al azar cuyo resultado se conoce y cuya fidelidad cae con el largo de forma exponencial; de la pendiente sale el error por compuerta, sin que cuenten los errores de preparar y medir.</p><p>Los errores <b>se multiplican</b>, no se suman: un circuito con <span class="math">G</span> compuertas, cada una con error <span class="math">\varepsilon</span>, conserva una fidelidad de aproximadamente <span class="math">(1 - \varepsilon)^G \approx e^{-\varepsilon G}</span>. Con un error de compuerta <span class="math">\varepsilon = 0{,}5\,\%</span> (un parámetro <span class="math">p_2 = 0{,}67\,\%</span> en dos qubits; no lo confundas con el <span class="math">p_2 = 0{,}5\,\%</span> de Grover más abajo, cuyo error de compuerta es <span class="math">0{,}375\,\%</span>):</p><div class="tbl"><table><thead><tr><th>Compuertas G</th><th>10</th><th>50</th><th>100</th><th>138</th><th>500</th><th>1000</th></tr></thead><tbody><tr><td>Fidelidad (1 − ε)^G, con ε = 0,005</td><td>0,951</td><td>0,778</td><td>0,606</td><td>0,501</td><td>0,082</td><td>0,007</td></tr></tbody></table></div><p>Con un error de compuerta de 0,5 % la fidelidad se reduce a la mitad en <span class="math">G \approx 138</span> compuertas, y con mil compuertas queda menos del 1 %. Esa es una cota dura sobre la <b>profundidad útil</b> de un circuito sin corrección de errores.</p></div><figure class="fig fig-comparacion" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 780 380" style="min-width:660px" role="img" aria-label="Fidelidad de un circuito de G compuertas con un error de 0,5 por ciento por compuerta, con G en escala logarítmica de 1 a 1000. Valores: 0,951 con 10 compuertas, 0,778 con 50, 0,606 con 100, 0,501 con 138, 0,082 con 500 y 0,007 con 1000. La curva cruza un medio cerca de 138 compuertas." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f105-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f105-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f105-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f105-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f105-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL ERROR SE ACUMULA: FIDELIDAD (1 − 0,005)^G</text>
+<line x1="80" y1="310" x2="700" y2="310" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="314" class="t t-xs t-m" text-anchor="end">0,00</text>
+<line x1="80" y1="245" x2="700" y2="245" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="249" class="t t-xs t-m" text-anchor="end">0,25</text>
+<line x1="80" y1="180" x2="700" y2="180" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="184" class="t t-xs t-m" text-anchor="end">0,50</text>
+<line x1="80" y1="115" x2="700" y2="115" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="119" class="t t-xs t-m" text-anchor="end">0,75</text>
+<line x1="80" y1="50" x2="700" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="72" y="54" class="t t-xs t-m" text-anchor="end">1,00</text>
+<line x1="80" y1="310" x2="80" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="80" y="328" class="t t-xs t-m" text-anchor="middle">1</text>
+<line x1="286.7" y1="310" x2="286.7" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="286.7" y="328" class="t t-xs t-m" text-anchor="middle">10</text>
+<line x1="493.3" y1="310" x2="493.3" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="493.3" y="328" class="t t-xs t-m" text-anchor="middle">100</text>
+<line x1="700" y1="310" x2="700" y2="50" style="stroke:var(--line);stroke-width:1"/>
+<text x="700" y="328" class="t t-xs t-m" text-anchor="middle">1000</text>
+<text x="390" y="348" class="t t-m" text-anchor="middle">número de compuertas G (escala logarítmica)</text>
+<line x1="80" y1="180" x2="700" y2="180" style="stroke:var(--warm);stroke-width:1.4" stroke-dasharray="5 4"/>
+<polyline points="80,51.3 82.1,51.3 84.1,51.4 86.2,51.4 88.3,51.4 90.3,51.5 92.4,51.5 94.5,51.5 96.5,51.6 98.6,51.6 100.7,51.6 102.7,51.7 104.8,51.7 106.9,51.8 108.9,51.8 111,51.8 113.1,51.9 115.1,51.9 117.2,52 119.3,52 121.3,52.1 123.4,52.1 125.5,52.2 127.5,52.2 129.6,52.3 131.7,52.3 133.7,52.4 135.8,52.4 137.9,52.5 139.9,52.5 142,52.6 144.1,52.6 146.1,52.7 148.2,52.8 150.3,52.8 152.3,52.9 154.4,53 156.5,53 158.5,53.1 160.6,53.2 162.7,53.3 164.7,53.3 166.8,53.4 168.9,53.5 170.9,53.6 173,53.6 175.1,53.7 177.1,53.8 179.2,53.9 181.3,54 183.3,54.1 185.4,54.2 187.5,54.3 189.5,54.4 191.6,54.5 193.7,54.6 195.7,54.7 197.8,54.8 199.9,54.9 201.9,55 204,55.1 206.1,55.3 208.1,55.4 210.2,55.5 212.3,55.6 214.3,55.8 216.4,55.9 218.5,56 220.5,56.2 222.6,56.3 224.7,56.5 226.7,56.6 228.8,56.8 230.9,56.9 232.9,57.1 235,57.2 237.1,57.4 239.1,57.6 241.2,57.7 243.3,57.9 245.3,58.1 247.4,58.3 249.5,58.5 251.5,58.7 253.6,58.9 255.7,59.1 257.7,59.3 259.8,59.5 261.9,59.7 263.9,59.9 266,60.1 268.1,60.4 270.1,60.6 272.2,60.9 274.3,61.1 276.3,61.4 278.4,61.6 280.5,61.9 282.5,62.2 284.6,62.4 286.7,62.7 288.7,63 290.8,63.3 292.9,63.6 294.9,63.9 297,64.2 299.1,64.5 301.1,64.9 303.2,65.2 305.3,65.5 307.3,65.9 309.4,66.3 311.5,66.6 313.5,67 315.6,67.4 317.7,67.8 319.7,68.2 321.8,68.6 323.9,69 325.9,69.4 328,69.9 330.1,70.3 332.1,70.8 334.2,71.2 336.3,71.7 338.3,72.2 340.4,72.7 342.5,73.2 344.5,73.7 346.6,74.2 348.7,74.7 350.7,75.3 352.8,75.9 354.9,76.4 356.9,77 359,77.6 361.1,78.2 363.1,78.8 365.2,79.5 367.3,80.1 369.3,80.8 371.4,81.4 373.5,82.1 375.5,82.8 377.6,83.5 379.7,84.3 381.7,85 383.8,85.8 385.9,86.5 387.9,87.3 390,88.1 392.1,88.9 394.1,89.8 396.2,90.6 398.3,91.5 400.3,92.4 402.4,93.3 404.5,94.2 406.5,95.1 408.6,96.1 410.7,97 412.7,98 414.8,99 416.9,100.1 418.9,101.1 421,102.2 423.1,103.2 425.1,104.3 427.2,105.5 429.3,106.6 431.3,107.8 433.4,108.9 435.5,110.1 437.5,111.4 439.6,112.6 441.7,113.9 443.7,115.1 445.8,116.5 447.9,117.8 449.9,119.1 452,120.5 454.1,121.9 456.1,123.3 458.2,124.7 460.3,126.2 462.3,127.7 464.4,129.2 466.5,130.7 468.5,132.2 470.6,133.8 472.7,135.4 474.7,137 476.8,138.6 478.9,140.3 480.9,142 483,143.7 485.1,145.4 487.1,147.1 489.2,148.9 491.3,150.7 493.3,152.5 495.4,154.3 497.5,156.2 499.5,158 501.6,159.9 503.7,161.8 505.7,163.8 507.8,165.7 509.9,167.7 511.9,169.7 514,171.7 516.1,173.7 518.1,175.7 520.2,177.8 522.3,179.8 524.3,181.9 526.4,184 528.5,186.1 530.5,188.2 532.6,190.4 534.7,192.5 536.7,194.7 538.8,196.8 540.9,199 542.9,201.2 545,203.4 547.1,205.6 549.1,207.8 551.2,210 553.3,212.2 555.3,214.4 557.4,216.6 559.5,218.8 561.5,221 563.6,223.2 565.7,225.4 567.7,227.5 569.8,229.7 571.9,231.9 573.9,234 576,236.2 578.1,238.3 580.1,240.4 582.2,242.5 584.3,244.6 586.3,246.7 588.4,248.7 590.5,250.8 592.5,252.8 594.6,254.8 596.7,256.7 598.7,258.7 600.8,260.6 602.9,262.4 604.9,264.3 607,266.1 609.1,267.9 611.1,269.6 613.2,271.3 615.3,273 617.3,274.7 619.4,276.3 621.5,277.8 623.5,279.4 625.6,280.8 627.7,282.3 629.7,283.7 631.8,285.1 633.9,286.4 635.9,287.7 638,288.9 640.1,290.1 642.1,291.3 644.2,292.4 646.3,293.5 648.3,294.5 650.4,295.5 652.5,296.4 654.5,297.3 656.6,298.2 658.7,299 660.7,299.8 662.8,300.5 664.9,301.2 666.9,301.9 669,302.5 671.1,303.1 673.1,303.7 675.2,304.2 677.3,304.7 679.3,305.1 681.4,305.6 683.5,306 685.5,306.4 687.6,306.7 689.7,307 691.7,307.3 693.8,307.6 695.9,307.8 697.9,308.1 700,308.3" style="fill:none;stroke:var(--accent);stroke-width:2.6"/>
+<circle cx="286.7" cy="62.7" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="294.7" y="50.7" class="t t-xs t-mono" text-anchor="start">G = 10: 0,951</text>
+<circle cx="431.1" cy="107.6" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="439.1" y="95.6" class="t t-xs t-mono" text-anchor="start">G = 50: 0,778</text>
+<circle cx="493.3" cy="152.5" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="501.3" y="140.5" class="t t-xs t-mono" text-anchor="start">G = 100: 0,606</text>
+<circle cx="522.2" cy="179.8" r="5" style="fill:var(--warm);stroke:var(--card);stroke-width:2"/>
+<text x="530.2" y="167.8" class="t t-xs t-mono" text-anchor="start">G = 138: 0,501</text>
+<circle cx="637.8" cy="288.8" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="645.8" y="276.8" class="t t-xs t-mono" text-anchor="start">G = 500: 0,082</text>
+<circle cx="700" cy="308.3" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>
+<text x="692" y="294.3" class="t t-xs t-mono" text-anchor="end">G = 1000: 0,007</text>
+<text x="700" y="174" class="t t-xs t-m" text-anchor="end" style="fill:var(--warm)">mitad de la fidelidad</text>
+</svg></div><figcaption><b>El error se acumula.</b> Fidelidad de un circuito de <span class="math">G</span> compuertas con un error de <span class="math">0{,}5\,\%</span> por compuerta, en escala logarítmica para <span class="math">G</span>. La curva cruza <span class="math">1/2</span> cerca de <span class="math">G = 138</span>. La línea punteada marca <span class="math">0{,}5</span> y los puntos, los valores de la tabla.</figcaption></figure><div class="prose"><p>Hay un tercer error, el de la <b>lectura</b> (<i>readout error</i>): al medir, el aparato se equivoca. Se resume en una <b>matriz de confusión</b> (<i>confusion matrix</i>), una tabla 2 × 2 de lo que se lee frente a lo que había: <span class="math">e_0 = P(\text{leer }1\mid\text{estado }0)</span> y <span class="math">e_1 = P(\text{leer }0\mid\text{estado }1)</span>. Suelen ser de entre uno y unos pocos por ciento, y <span class="math">e_1 &gt; e_0</span> porque, mientras dura la lectura, <span class="math">|1\rangle</span> puede decaer a <span class="math">|0\rangle</span> (<span class="math">T_1</span> otra vez). Como la matriz se conoce, se <b>mitiga</b> (es la <b>mitigación de errores</b>, <i>error mitigation</i>: corregir por software el resultado medido, sin códigos de corrección) invirtiéndola sobre el histograma, a costa de más tiros y de amplificar el ruido estadístico.</p><p>Con todo esto se puede predecir un resultado. El Grover de tres qubits del capítulo 7 (marcado <span class="math">|101\rangle</span> y dos iteraciones) cuesta, en el laboratorio de abajo, 83 compuertas: 24 CNOT y 59 de un qubit. Con el parámetro <span class="math">p_2 = 0{,}5\,\%</span> (error de compuerta <span class="math">0{,}375\,\%</span>) en las de dos qubits y <span class="math">p_1 = p_2/10</span> (error de compuerta <span class="math">0{,}025\,\%</span>) en las de uno, la regla del producto da</p><div class="math-display">(1 - 0{,}00375)^{24}\,(1 - 0{,}00025)^{59} \approx 0{,}90.</div><p>El cálculo exacto da <span class="math">P(|101\rangle) = 0{,}8454</span> frente a <span class="math">0{,}9453</span> sin ruido: un cociente de <span class="math">0{,}894</span>, muy cerca de la regla.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El circuito de Grover con ruido: aumenta la tasa de error y mira desaparecer la ventaja</h3></div><p class="hint">Corre el Grover de 3 qubits con el marcado <span class="math">|101\rangle</span> (cada compuerta va seguida de ruido despolarizante: <span class="math">p_2</span> en las de dos qubits y <span class="math">p_2/10</span> en las de uno). Sin ruido, dos iteraciones dan <span class="math">0{,}9453</span>. Mueve <span class="math">p_2</span> y las iteraciones: con <span class="math">p_2 = 0{,}5\,\%</span> la probabilidad baja a <span class="math">0{,}8454</span>; la línea de <span class="math">0{,}375</span> es lo que logra un algoritmo clásico con las mismas dos consultas, y Grover deja de ganarle cerca de <span class="math">p_2 = 4{,}5\,\%</span>. El histograma de 1000 tiros usa la semilla fija del curso.</p><style>
+[id="10-lab-2"] .cq10l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="10-lab-2"] .cq10l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="10-lab-2"] .cq10l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+[id="10-lab-2"] .cq10l2-sc{overflow-x:auto}
+[id="10-lab-2"] .cq10l2-sc svg{display:block;width:100%;height:auto}
+</style>
+<div class="opciones">
+  <label>Parámetro despolarizante de dos qubits, p₂ (error de compuerta = 0,75 · p₂): <output id="cq10l2-pv">0,5</output> %
+    <input type="range" id="cq10l2-p" min="0" max="60" value="5" step="1">
+  </label>
+  <label>Iteraciones de Grover: <output id="cq10l2-kv">2</output>
+    <input type="range" id="cq10l2-k" min="0" max="4" value="2" step="1">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq10l2-paso">Paso: una iteración más</button>
+  <button type="button" id="cq10l2-reset">Reiniciar</button>
+</div>
+<div class="cq10l2-pan">
+  <div class="cq10l2-caja"><span class="cq10l2-rot">El circuito (marcado |101⟩)</span><div class="cq10l2-sc" id="cq10l2-circ"></div></div>
+  <div class="cq10l2-caja"><span class="cq10l2-rot">Probabilidad exacta de cada resultado</span><div class="cq10l2-sc" id="cq10l2-bars"></div></div>
+  <div class="cq10l2-caja"><span class="cq10l2-rot">Histograma de 1000 tiros (semilla 42)</span><div class="cq10l2-sc" id="cq10l2-hist"></div></div>
+  <div class="cq10l2-caja"><span class="cq10l2-rot">P(|101⟩) frente al error de la compuerta</span><div class="cq10l2-sc" id="cq10l2-curv"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Grover con ruido</span><span><i style="background:var(--warm)"></i>clásico con las mismas consultas</span><span><i style="background:var(--muted)"></i>adivinar (1/8)</span></div></div>
+</div>
+<div class="readout texto" id="cq10l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación exacta de la matriz de densidad de 3 qubits (8 × 8). El circuito es el del capítulo 7 con H, X, T, T† y CNOT: cada CCZ cuesta 6 CNOT y 7 compuertas T. Después de cada compuerta hay ruido despolarizante, ρ → (1 − p)ρ + p · I/2^m, con p = p₂ si la compuerta toca dos qubits y p = p₂/10 si toca uno (el parámetro p no es el error de compuerta: el error medio es 3p/4 en dos qubits). La línea del algoritmo clásico es la probabilidad de acertar con k consultas al oráculo y luego adivinar entre las restantes: (k + 1)/8.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre Grover en <code>AerSimulator</code> con un <code>NoiseModel</code> despolarizante y compara con el resultado sin ruido</h3></div><p>Parte de la misma idea que el <code>grover.py</code> del <a href="07-grover.html">capítulo 7</a>, pero no es el mismo programa: el modelo de ruido actúa sobre compuertas base (<code>h</code>, <code>x</code>, <code>t</code>, <code>tdg</code>, <code>cx</code>), así que aquí la CCZ (el Z controlado por otros dos qubits: cambia el signo solo si los tres valen 1) se descompone en 6 CNOT y 7 compuertas T/T†. El archivo de abajo trae el circuito completo (no hace falta tener el del capítulo 7). Necesitas Qiskit y Aer en el entorno virtual de la carpeta <code>cuantica</code>: <code>pip install qiskit qiskit-aer</code>. Crea <code>grover_ruido.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln">from qiskit_aer.noise import NoiseModel, depolarizing_error</span>
+<span class="ln"></span>
+<span class="ln">MARCADO = "101"          # |101&gt;: q0 = 1, q1 = 0, q2 = 1 (es palíndromo: no depende del orden de bits)</span>
+<span class="ln">BASE = ["h", "x", "t", "tdg", "cx"]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ccz(qc, a, b, c):</span>
+<span class="ln">    """Fase -1 solo si a, b y c valen 1: 6 CNOT + 7 T/T-dagger."""</span>
+<span class="ln">    qc.cx(b, c); qc.tdg(c); qc.cx(a, c); qc.t(c)</span>
+<span class="ln">    qc.cx(b, c); qc.tdg(c); qc.cx(a, c)</span>
+<span class="ln">    qc.t(b); qc.t(c); qc.cx(a, b); qc.t(a); qc.tdg(b); qc.cx(a, b)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def grover(iteraciones):</span>
+<span class="ln">    qc = QuantumCircuit(3, 3)</span>
+<span class="ln">    qc.h([0, 1, 2])</span>
+<span class="ln">    for _ in range(iteraciones):</span>
+<span class="ln">        qc.x(1); ccz(qc, 0, 1, 2); qc.x(1)                       # oráculo: marca |101&gt;</span>
+<span class="ln">        qc.h([0, 1, 2]); qc.x([0, 1, 2]); ccz(qc, 0, 1, 2); qc.x([0, 1, 2]); qc.h([0, 1, 2])  # difusión</span>
+<span class="ln">    qc.measure([0, 1, 2], [0, 1, 2])</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def modelo_de_ruido(p2):</span>
+<span class="ln">    """Despolarizante: p2 en las compuertas de dos qubits y p2/10 en las de uno."""</span>
+<span class="ln">    nm = NoiseModel(basis_gates=BASE)</span>
+<span class="ln">    nm.add_all_qubit_quantum_error(depolarizing_error(p2 / 10, 1), ["h", "x", "t", "tdg"])</span>
+<span class="ln">    nm.add_all_qubit_quantum_error(depolarizing_error(p2, 2), ["cx"])</span>
+<span class="ln">    return nm</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def correr(iteraciones, p2, tiros=1000):</span>
+<span class="ln">    qc = transpile(grover(iteraciones), basis_gates=BASE, optimization_level=0)</span>
+<span class="ln">    sim = AerSimulator(noise_model=modelo_de_ruido(p2)) if p2 &gt; 0 else AerSimulator()</span>
+<span class="ln">    return qc, sim.run(qc, shots=tiros, seed_simulator=42).result().get_counts()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    qc, _ = correr(2, 0)</span>
+<span class="ln">    print("Compuertas:", dict(qc.count_ops()), "profundidad:", qc.depth())</span>
+<span class="ln">    print("iteraciones  error p2    aciertos de 1000 (|101&gt;)")</span>
+<span class="ln">    for k in (1, 2, 3):</span>
+<span class="ln">        for p2 in (0, 0.005, 0.02, 0.05):</span>
+<span class="ln">            _, cuentas = correr(k, p2)</span>
+<span class="ln">            print(f"{k:11d}  {p2:8.3f}   {cuentas.get(MARCADO, 0):4d}")</span>
+<span class="ln">    _, c = correr(2, 0.005)</span>
+<span class="ln">    print("Histograma con k = 2 y p2 = 0,005:", dict(sorted(c.items())))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 49 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python grover_ruido.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 grover_ruido.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: con dos iteraciones y sin ruido salen unos 960 aciertos de 1000 (la probabilidad exacta es <span class="math">0{,}9453</span>, y con 1000 tiros baila unos <span class="math">\pm 10</span>); con <span class="math">p_2 = 0{,}5\,\%</span> bajan a unos 870, con <span class="math">2\,\%</span> a unos 630 y con <span class="math">5\,\%</span> a unos 360 (cerca de lo que logra adivinar con dos consultas, <span class="math">0{,}375</span>). Con tres iteraciones el algoritmo ya se pasó del óptimo (0,3301 sin ruido): más iteraciones no ayudan. Los números exactos pueden diferir unos tiros según la versión de Qiskit Aer. Después, con <code>p2 = 0.005</code>, agrega a <code>modelo_de_ruido</code> un error de lectura del 2 % antes de devolver <code>nm</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from qiskit_aer.noise import ReadoutError</span>
+<span class="ln">nm.add_all_qubit_readout_error(ReadoutError([[0.98, 0.02], [0.02, 0.98]]))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los aciertos bajan de unos 870 a unos 820: cada qubit medido aporta su parte del error.</p></div><div class="ml"><b>En la práctica</b><p>Los fabricantes publican, para cada chip, una tabla con los <span class="math">T_1</span> y <span class="math">T_2</span> de cada qubit, su error de lectura y el error de cada compuerta de uno y de dos qubits, y la actualizan con regularidad porque los valores se mueven. Los compiladores usan esa tabla para escoger <b>qué qubits físicos usar</b>, y los programadores la usan para construir un modelo de ruido como el de esta práctica antes de gastar tiempo de máquina. El capítulo 12 muestra cómo se elige esa asignación.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>El ruido convierte un estado puro en una mezcla: la matriz de densidad lo describe, la bola de Bloch lo dibuja (la distancia al centro es cuánto sabes) y los operadores de Kraus lo calculan, canal por canal. <span class="math">T_1</span> y <span class="math">T_2</span> le ponen reloj, y las fidelidades de compuerta y de lectura, presupuesto: con errores de <span class="math">0{,}5\,\%</span> un circuito pierde la mitad de su fidelidad en unas 138 compuertas. Cada compuerta y cada microsegundo cuentan, y los cálculos largos solo se salvan corrigiendo los errores, que es el tema del <a href="11-correccion-de-errores.html">capítulo 11</a>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿En qué se diferencian <span class="math">|+\rangle</span> y una mezcla al 50 % de <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span>, si en la base <span class="math">Z</span> los dos dan 50 % y 50 %?</summary><p>En las coherencias: <span class="math">\rho_+</span> tiene unos fuera de la diagonal y da <span class="math">|+\rangle</span> con certeza en la base <span class="math">X</span>; la mezcla es <span class="math">I/2</span> y da 50 % y 50 % en toda base. Su pureza es 1 contra <span class="math">1/2</span>, y en la bola de Bloch uno está en la superficie y el otro en el centro.</p></details><details><summary>Un qubit tiene <span class="math">\vec r = (0{,}3;\ 0;\ 0{,}4)</span>. ¿Cuánto valen su pureza y <span class="math">P(0)</span>?</summary><p><span class="math">|\vec r| = 0{,}5</span>, así que la pureza es <span class="math">(1 + 0{,}25)/2 = 0{,}625</span>; y <span class="math">P(0) = 0{,}7</span> (por la fórmula <span class="math">(1+z)/2</span>).</p></details><details><summary>¿Por qué una mitad de un par de Bell es un estado mixto aunque el par sea puro?</summary><p>Porque la traza parcial sobre la otra mitad deja <span class="math">I/2</span>: toda la información del estado puro está en la correlación entre las dos mitades. Es lo que le pasa a un qubit que se entrelaza con su entorno.</p></details><details><summary>¿Qué hace cada uno de los cuatro canales del capítulo con la bola de Bloch?</summary><p>Inversión de bit: la aplasta en <span class="math">y</span> y <span class="math">z</span> por <span class="math">1 - 2p</span>. Inversión de fase: la aplasta en <span class="math">x</span> y <span class="math">y</span> por <span class="math">1 - 2p</span>. Despolarización: la encoge entera por <span class="math">1 - p</span>. Amortiguamiento: aplasta <span class="math">x</span> y <span class="math">y</span> por <span class="math">\sqrt{1-\gamma}</span> y empuja hacia <span class="math">|0\rangle</span>.</p></details><details><summary>Con <span class="math">T_1 = 100\ \mu\mathrm{s}</span>, ¿qué probabilidad hay de que un qubit preparado en <span class="math">|1\rangle</span> siga en <span class="math">|1\rangle</span> después de <span class="math">50\ \mu\mathrm{s}</span>?</summary><p><span class="math">e^{-50/100} = 0{,}6065</span>, un 60,7 %.</p></details><details><summary>Una compuerta tiene un error del 1 %. ¿Cuántas compuertas seguidas conservan una fidelidad mayor que <span class="math">1/2</span>?</summary><p><span class="math">0{,}99^G &gt; 1/2</span> cuando <span class="math">G &lt; 69</span> (sale de <span class="math">\ln 0{,}5/\ln 0{,}99</span>): unas 69 compuertas.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo funciona la mitigación de errores por extrapolación a ruido cero (<i>zero-noise extrapolation</i>) y cuándo deja de servir?<small>Pista: busca «zero-noise extrapolation error mitigation quantum».</small></li><li>¿Qué es la ecuación maestra de Lindblad y qué relación tiene con los operadores de Kraus?<small>Pista: busca «Lindblad master equation quantum channel semigroup».</small></li><li>¿Cómo se estima un canal o un estado a partir de mediciones (tomografía) y por qué el costo crece tan rápido con el número de qubits?<small>Pista: busca «quantum process tomography gate set tomography scaling».</small></li><li>¿Qué es el ruido no markoviano (con memoria) y por qué aplicar canales de Kraus uno tras otro no lo describe?<small>Pista: busca «non-Markovian quantum noise memory kernel».</small></li><li>¿Qué son la fuga (<i>leakage</i>) y la diafonía (<i>crosstalk</i>) y por qué un canal de Pauli no las describe?<small>Pista: busca «transmon leakage crosstalk noise model».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/9705031" target="_blank" rel="noopener">Reliable Quantum Computers <small>Preskill, 1997, el ruido y por qué se puede combatir</small></a><a class="vid" href="https://qiskit.github.io/qiskit-aer/tutorials/3_building_noise_models.html" target="_blank" rel="noopener">Qiskit Aer: modelos de ruido <small>cómo se construyen los modelos de ruido de la práctica</small></a><a class="vid" href="https://arxiv.org/abs/1801.00862" target="_blank" rel="noopener">Quantum Computing in the NISQ era and beyond <small>Preskill, 2018, por qué el ruido define la época actual</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="10-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const TH=Math.PI/3,PH=Math.PI/4;
+const R0=[Math.sin(TH)*Math.cos(PH),Math.sin(TH)*Math.sin(PH),Math.cos(TH)];
+const T1=100,T2=80;
+const fx=(v,d)=>(Math.abs(v)<5e-5?0:v).toFixed(d===undefined?4:d).replace('.',',');
+// Los controles: la proporción p va de 0 a 100 %, salvo en la última opción, que es el tiempo t de 0 a 400 µs.
+function lee(){
+  const c=$('#cq10l1-canal').value,raw=parseInt($('#cq10l1-p').value,10);
+  const n=parseInt($('#cq10l1-n').value,10);
+  return {c:c,raw:raw,n:n};
+}
+function valor(c,raw){return c==='t12'?raw*4:raw/100;} // t en µs o probabilidad
+// Vector de Bloch tras n aplicaciones (o tras el tiempo t)
+function estado(c,v,n){
+  const [x,y,z]=R0;
+  if(c==='dep'){const f=Math.pow(1-v,n);return [x*f,y*f,z*f];}
+  if(c==='bit'){const f=Math.pow(1-2*v,n);return [x,y*f,z*f];}
+  if(c==='fase'){const f=Math.pow(1-2*v,n);return [x*f,y*f,z];}
+  if(c==='amo'){const f=Math.pow(Math.sqrt(1-v),n);return [x*f,y*f,1+(z-1)*Math.pow(1-v,n)];}
+  const a=Math.exp(-v/T2),b=Math.exp(-v/T1);return [x*a,y*a,1+(z-1)*b];
+}
+// Proyección: cámara a 30° de azimut y 20° de elevación; x hacia el lector (abajo a la izquierda), y a la derecha, z arriba
+const AZ=30*Math.PI/180,EL=20*Math.PI/180;
+const RV=[-Math.sin(AZ),Math.cos(AZ),0];
+const UV=[-Math.sin(EL)*Math.cos(AZ),-Math.sin(EL)*Math.sin(AZ),Math.cos(EL)];
+const CX=170,CY=150,RR=112;
+function pr(p){return [CX+RR*(p[0]*RV[0]+p[1]*RV[1]+p[2]*RV[2]),CY-RR*(p[0]*UV[0]+p[1]*UV[1]+p[2]*UV[2])];}
+function ln(a,b,st){const A=pr(a),B=pr(b);return '<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" style="'+st+'"/>';}
+function curva(f,st){const pts=[];for(let i=0;i<=72;i++){const t=i*Math.PI*2/72;const P=pr(f(t));pts.push(P[0].toFixed(1)+','+P[1].toFixed(1));}return '<polyline points="'+pts.join(' ')+'" style="fill:none;'+st+'"/>';}
+function txt(p,s,anc,st){const P=pr(p);return '<text x="'+P[0].toFixed(1)+'" y="'+P[1].toFixed(1)+'" text-anchor="'+(anc||'middle')+'" style="font:600 12px var(--f-display);fill:var(--muted);'+(st||'')+'">'+s+'</text>';}
+function dibuja(r,camino){
+  let s='<svg viewBox="0 0 340 300" role="img" aria-label="Bola de Bloch con el estado inicial y el estado con ruido">';
+  s+='<circle cx="'+CX+'" cy="'+CY+'" r="'+RR+'" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5"/>';
+  s+=curva(t=>[Math.cos(t),Math.sin(t),0],'stroke:var(--line);stroke-width:1;stroke-dasharray:3 3');
+  s+=curva(t=>[Math.cos(t),0,Math.sin(t)],'stroke:var(--line);stroke-width:1;opacity:.6');
+  s+=curva(t=>[0,Math.cos(t),Math.sin(t)],'stroke:var(--line);stroke-width:1;opacity:.6');
+  s+=ln([-1.15,0,0],[1.15,0,0],'stroke:var(--muted);stroke-width:1.2');
+  s+=ln([0,-1.15,0],[0,1.15,0],'stroke:var(--muted);stroke-width:1.2');
+  s+=ln([0,0,-1.15],[0,0,1.15],'stroke:var(--muted);stroke-width:1.2');
+  s+=txt([0,0,1.3],'|0⟩ (z)')+txt([0,0,-1.3],'|1⟩')+txt([1.3,0,0],'x','end')+txt([0,1.3,0],'y','start');
+  // estado inicial (gris) y camino
+  const A=pr(R0);
+  s+='<circle cx="'+A[0].toFixed(1)+'" cy="'+A[1].toFixed(1)+'" r="5" style="fill:var(--muted);opacity:.8"/>';
+  if(camino&&camino.length>1){s+='<polyline points="'+camino.map(p=>{const P=pr(p);return P[0].toFixed(1)+','+P[1].toFixed(1);}).join(' ')+'" style="fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3"/>';}
+  // sombra sobre el plano xy y punto con ruido
+  s+=ln([r[0],r[1],0],r,'stroke:var(--accent);stroke-width:1;opacity:.45;stroke-dasharray:2 3');
+  const O=pr([0,0,0]),P=pr(r);
+  s+='<line x1="'+O[0]+'" y1="'+O[1]+'" x2="'+P[0].toFixed(1)+'" y2="'+P[1].toFixed(1)+'" style="stroke:var(--accent);stroke-width:2.6"/>';
+  s+='<circle cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'" r="6.5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>';
+  return s+'</svg>';
+}
+function matriz(r){
+  const [x,y,z]=r;
+  const e=(re,im)=>{const a=fx(re,3);if(Math.abs(im)<5e-4)return a;return a+(im<0?' − ':' + ')+fx(Math.abs(im),3)+'i';};
+  const h=0.5;
+  const m=$('#cq10l1-mat');m.textContent='';
+  [e(h*(1+z),0),e(h*x,-h*y),e(h*x,h*y),e(h*(1-z),0)].forEach(t=>{const d=document.createElement('span');d.textContent=t;m.appendChild(d);});
+}
+function fila(t,a,b,cl){const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=a;const td=document.createElement('td');td.textContent=b;if(cl)td.className=cl;tr.appendChild(th);tr.appendChild(td);t.appendChild(tr);}
+function salida(t){const o=$('#cq10l1-out');o.textContent='';const s=document.createElement('span');s.textContent=t;o.appendChild(s);}
+const NOM={dep:'despolarizante',bit:'inversión de bit',fase:'inversión de fase',amo:'amortiguamiento de amplitud',t12:'relajación y desfase'};
+function actualiza(){
+  const L=lee(),v=valor(L.c,L.raw);
+  const esT=L.c==='t12';
+  $('#cq10l1-ptxt').textContent=esT?'Tiempo t (µs):':(L.c==='amo'?'Probabilidad γ:':'Probabilidad p:');
+  $('#cq10l1-pv').textContent=esT?String(v):fx(v,2);
+  $('#cq10l1-n').disabled=esT;$('#cq10l1-paso').disabled=esT;
+  $('#cq10l1-nv').textContent=esT?'1':String(L.n);
+  const n=esT?1:L.n;
+  const r=estado(L.c,v,n);
+  const cam=[];for(let i=0;i<=40;i++)cam.push(estado(L.c,valor(L.c,L.raw*i/40),n));
+  $('#cq10l1-sc').innerHTML=dibuja(r,cam);
+  matriz(r);
+  const nr=Math.hypot(r[0],r[1],r[2]),pur=(1+nr*nr)/2;
+  const t=$('#cq10l1-tbl');t.textContent='';
+  fila(t,'Vector (x, y, z)','('+fx(r[0],3)+'; '+fx(r[1],3)+'; '+fx(r[2],3)+')');
+  fila(t,'Largo |r|',fx(nr,4));
+  fila(t,'P(0) = (1 + z)/2',fx((1+r[2])/2,4));
+  fila(t,'Pureza',fx(pur,4),pur>0.999?'':'w');
+  $('#cq10l1-bp').style.width=Math.max(0,Math.min(100,(pur-0.5)*200))+'%';
+  let msg;
+  if(L.c==='dep'){const f=Math.pow(1-v,n);msg='Despolarizante con p = '+fx(v,2)+' aplicado '+n+(n===1?' vez':' veces')+': la bola se encoge por (1 − p) en cada aplicación, en total por '+fx(f,4)+'. El largo pasa de 1 a '+fx(nr,4)+', la pureza a '+fx(pur,4)+' y P(0) a '+fx((1+r[2])/2,4)+'. Con p = 1 el punto llega al centro: ya no se sabe nada.';}
+  else if(L.c==='bit'){msg='Inversión de bit con p = '+fx(v,2)+', '+n+(n===1?' vez':' veces')+': los ejes y y z se aplastan por (1 − 2p) en cada aplicación, en total por '+fx(Math.pow(1-2*v,n),4)+', y x no cambia. Con p = 0,5 queda solo el eje x, una mezcla de |+⟩ y |−⟩, y P(0) vale 0,5.';}
+  else if(L.c==='fase'){msg='Inversión de fase con p = '+fx(v,2)+', '+n+(n===1?' vez':' veces')+': los ejes x e y se aplastan por (1 − 2p) en cada aplicación, en total por '+fx(Math.pow(1-2*v,n),4)+', y z no cambia, así que P(0) sigue en '+fx((1+R0[2])/2,4)+'. Con p = 0,5 se pierde toda la coherencia: queda una mezcla de |0⟩ y |1⟩.';}
+  else if(L.c==='amo'){msg='Amortiguamiento con γ = '+fx(v,2)+', '+n+(n===1?' vez':' veces')+': x e y se aplastan por '+fx(Math.pow(Math.sqrt(1-v),n),4)+' y z sube de '+fx(R0[2],2)+' a '+fx(r[2],4)+'. No va al centro sino al polo norte |0⟩: es la pérdida de energía (T1).';}
+  else{msg='Con t = '+v+' µs: x e y valen '+fx(R0[0],4)+' · e^(−t/T2) = '+fx(r[0],4)+' (T2 = 80 µs) y z vale 1 + (z₀ − 1) · e^(−t/T1) = '+fx(r[2],4)+' (T1 = 100 µs). La coherencia cae más rápido que la energía. A 400 µs el punto está casi en |0⟩.';}
+  salida(msg);
+}
+['cq10l1-canal','cq10l1-p','cq10l1-n'].forEach(i=>$('#'+i).addEventListener('input',actualiza));
+$('#cq10l1-canal').addEventListener('change',()=>{const t=$('#cq10l1-canal').value==='t12';$('#cq10l1-p').value=t?'25':'30';$('#cq10l1-n').value='1';actualiza();});
+$('#cq10l1-paso').addEventListener('click',()=>{const n=$('#cq10l1-n');n.value=String(Math.min(12,parseInt(n.value,10)+1));actualiza();});
+$('#cq10l1-reset').addEventListener('click',()=>{$('#cq10l1-canal').value='dep';$('#cq10l1-p').value='30';$('#cq10l1-n').value='1';actualiza();});
+actualiza();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="10-lab-2"]');
+const $=s=>raiz.querySelector(s);
+// ---- Núcleo del curso (partes usadas): compuertas, aplicar y semilla ----
+const Q=(function(){
+  const S2=Math.SQRT1_2;
+  const G={X:[[0,0],[1,0],[1,0],[0,0]],H:[[S2,0],[S2,0],[S2,0],[-S2,0]],T:[[1,0],[0,0],[0,0],[S2,S2]],Tdg:[[1,0],[0,0],[0,0],[S2,-S2]]};
+  const bit=(n,q)=>1<<(n-1-q);
+  function aplicar(s,m,q,controles){
+    const k=bit(s.n,q),N=1<<s.n;let cm=0;(controles||[]).forEach(c=>{cm|=bit(s.n,c);});
+    const [a,b,c,d]=m;
+    for(let i=0;i<N;i++){
+      if(i&k||(i&cm)!==cm)continue;
+      const j=i|k,r0=s.re[i],i0=s.im[i],r1=s.re[j],i1=s.im[j];
+      s.re[i]=a[0]*r0-a[1]*i0+b[0]*r1-b[1]*i1;s.im[i]=a[0]*i0+a[1]*r0+b[0]*i1+b[1]*r1;
+      s.re[j]=c[0]*r0-c[1]*i0+d[0]*r1-d[1]*i1;s.im[j]=c[0]*i0+c[1]*r0+d[0]*i1+d[1]*r1;
+    }
+    return s;
+  }
+  function azar(semilla){let a=semilla>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  const etiqueta=(n,i)=>i.toString(2).padStart(n,'0');
+  return {G,aplicar,azar,etiqueta};
+})();
+// ---- La matriz de densidad se guarda como un vector de 6 qubits: 3 de fila y 3 de columna ----
+const N=8;
+const conj=m=>m.map(e=>[e[0],-e[1]]);
+function nuevo(){const s={n:6,re:new Float64Array(64),im:new Float64Array(64)};s.re[0]=1;return s;}
+// compuerta (con controles) sobre los qubits q de la fila; la conjugada actúa sobre la columna
+function gate(s,m,q,ctrl){Q.aplicar(s,m,q,ctrl);Q.aplicar(s,conj(m),q+3,(ctrl||[]).map(c=>c+3));}
+// ruido despolarizante sobre la lista de qubits qs
+function despol(s,qs,p){
+  if(p===0)return;
+  const d=1<<qs.length,mask=qs.reduce((a,q)=>a|(1<<(2-q)),0);
+  const re=new Float64Array(64),im=new Float64Array(64);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const a=i*N+j;
+    let tr=0,ti=0;
+    if((i&mask)===(j&mask)){
+      // traza parcial sobre los qubits de qs: suma de las entradas con los mismos bits de qs en fila y columna
+      const i0=i&~mask,j0=j&~mask;
+      for(let t=0;t<N;t++){if((t&~mask)!==0)continue;const ii=i0|t,jj=j0|t;tr+=s.re[ii*N+jj];ti+=s.im[ii*N+jj];}
+      tr/=d;ti/=d;
+    }
+    re[a]=(1-p)*s.re[a]+p*tr;im[a]=(1-p)*s.im[a]+p*ti;
+  }
+  s.re.set(re);s.im.set(im);
+}
+const G=Q.G;
+// CCZ: 6 CNOT y 7 T. Cada elemento: [nombre, qubits]
+function ccz(L,a,b,c){
+  L.push(['cx',[b,c]],['tdg',[c]],['cx',[a,c]],['t',[c]],['cx',[b,c]],['tdg',[c]],['cx',[a,c]],['t',[b]],['t',[c]],['cx',[a,b]],['t',[a]],['tdg',[b]],['cx',[a,b]]);
+}
+function circuito(k){
+  const L=[];
+  [0,1,2].forEach(q=>L.push(['h',[q]]));
+  for(let i=0;i<k;i++){
+    L.push(['x',[1]]);ccz(L,0,1,2);L.push(['x',[1]]);
+    [0,1,2].forEach(q=>L.push(['h',[q]]));[0,1,2].forEach(q=>L.push(['x',[q]]));
+    ccz(L,0,1,2);
+    [0,1,2].forEach(q=>L.push(['x',[q]]));[0,1,2].forEach(q=>L.push(['h',[q]]));
+  }
+  return L;
+}
+const MAT={h:G.H,x:G.X,t:G.T,tdg:G.Tdg};
+function correr(k,p2){
+  const s=nuevo(),L=circuito(k);
+  L.forEach(g=>{
+    if(g[0]==='cx')gate(s,G.X,g[1][1],[g[1][0]]);else gate(s,MAT[g[0]],g[1][0]);
+    despol(s,g[1],g[1].length===2?p2:p2/10);
+  });
+  const pr=[];for(let i=0;i<N;i++)pr.push(s.re[i*N+i]);
+  return {pr:pr,L:L};
+}
+const MARC=5;
+const fx=(v,d)=>{const q=Math.pow(10,d);return (Math.floor(v*q+0.5-1e-7)/q).toFixed(d).replace('.',',');};
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+function barras(pr,color,tit,max){
+  const W=340,H=170,m={l:30,r:8,t:12,b:34},bw=(W-m.l-m.r)/N;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tit+'">';
+  [0,0.5,1].forEach(v=>{const y=H-m.b-(H-m.t-m.b)*v/max;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--line);stroke-width:1"/>'+el('text',{x:m.l-4,y:y+4,'text-anchor':'end',style:'font:500 10px var(--f-mono);fill:var(--muted)'},fx(v,1));});
+  pr.forEach((v,i)=>{
+    const h=(H-m.t-m.b)*v/max,x=m.l+i*bw+3,y=H-m.b-h;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+(bw-6)+'" height="'+Math.max(h,0.5)+'" rx="2" style="fill:'+(i===MARC?color:'var(--muted)')+';opacity:'+(i===MARC?1:.55)+'"/>';
+    s+=el('text',{x:x+(bw-6)/2,y:H-m.b+13,'text-anchor':'middle',style:'font:500 10px var(--f-mono);fill:'+(i===MARC?'var(--ink)':'var(--muted)')},'|'+Q.etiqueta(3,i)+'⟩');
+    if(v>0.02)s+=el('text',{x:x+(bw-6)/2,y:y-3,'text-anchor':'middle',style:'font:600 10px var(--f-mono);fill:var(--ink)'},fx(v,i===MARC?4:3));
+  });
+  return s+'</svg>';
+}
+function circuitoSvg(k,cn){
+  const W=340,H=150,y0=[34,66,98],x0=34;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Circuito de Grover con '+k+' iteraciones">';
+  const nb=1+2*k+1,paso=(W-x0-14)/Math.max(nb,4);
+  y0.forEach((y,q)=>{s+='<line x1="'+x0+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--muted);stroke-width:1.2"/>'+el('text',{x:6,y:y+4,style:'font:600 11px var(--f-mono);fill:var(--ink)'},'q'+q);});
+  const caja=(i,txt,col)=>{const x=x0+6+i*paso,w=paso-8;return '<rect x="'+x+'" y="20" width="'+w+'" height="90" rx="5" style="fill:'+col+';stroke:var(--accent);stroke-width:1.2"/>'+el('text',{x:x+w/2+4,y:65,'text-anchor':'middle',transform:'rotate(-90 '+(x+w/2+4)+' 65)',style:'font:600 11px var(--f-display);fill:var(--ink)'},txt);};
+  let i=0;
+  s+=caja(i++,'H en los 3','var(--accent-soft)');
+  for(let t=0;t<k;t++){s+=caja(i++,'Oráculo','var(--accent-soft)');s+=caja(i++,'Difusión','var(--accent-soft)');}
+  s+=caja(i++,'Medir','var(--good-soft)');
+  s+=el('text',{x:W/2,y:136,'text-anchor':'middle',style:'font:500 11px var(--f-mono);fill:var(--muted)'},cn.tot+' compuertas: '+cn.dos+' de dos qubits y '+cn.uno+' de uno');
+  return s+'</svg>';
+}
+function curvaSvg(k,p2,datos,clasico){
+  const W=340,H=190,m={l:34,r:10,t:12,b:30},ix=v=>m.l+(W-m.l-m.r)*v/6,iy=v=>H-m.b-(H-m.t-m.b)*v;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probabilidad de acertar frente al error de la compuerta de dos qubits">';
+  [0,0.25,0.5,0.75,1].forEach(v=>{s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+iy(v)+'" y2="'+iy(v)+'" style="stroke:var(--line);stroke-width:1"/>'+el('text',{x:m.l-4,y:iy(v)+4,'text-anchor':'end',style:'font:500 10px var(--f-mono);fill:var(--muted)'},fx(v,2));});
+  [0,1,2,3,4,5,6].forEach(v=>{s+=el('text',{x:ix(v),y:H-m.b+14,'text-anchor':'middle',style:'font:500 10px var(--f-mono);fill:var(--muted)'},v+' %');});
+  s+=el('text',{x:(W+m.l)/2,y:H-3,'text-anchor':'middle',style:'font:500 10px var(--f-display);fill:var(--muted)'},'parámetro p₂ de la compuerta de dos qubits');
+  s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+iy(1/8)+'" y2="'+iy(1/8)+'" style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 3"/>';
+  s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+iy(clasico)+'" y2="'+iy(clasico)+'" style="stroke:var(--warm);stroke-width:1.6;stroke-dasharray:6 3"/>';
+  s+='<polyline points="'+datos.map(d=>ix(d[0]).toFixed(1)+','+iy(d[1]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>';
+  const v=correr(k,p2/100).pr[MARC];
+  s+='<circle cx="'+ix(p2)+'" cy="'+iy(v)+'" r="5.5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>';
+  return s+'</svg>';
+}
+function actualiza(){
+  const p2=parseInt($('#cq10l2-p').value,10)/10,k=parseInt($('#cq10l2-k').value,10);
+  $('#cq10l2-pv').textContent=fx(p2,1);$('#cq10l2-kv').textContent=k;
+  const R=correr(k,p2/100),R0=correr(k,0);
+  let dos=0;R.L.forEach(g=>{if(g[1].length===2)dos++;});
+  const cn={tot:R.L.length,dos:dos,uno:R.L.length-dos};
+  $('#cq10l2-circ').innerHTML=circuitoSvg(k,cn);
+  $('#cq10l2-bars').innerHTML=barras(R.pr,'var(--accent)','Probabilidad exacta de cada uno de los 8 resultados',1);
+  // 1000 tiros con la semilla fija del curso
+  const rnd=Q.azar(42),cuenta=new Array(N).fill(0);
+  for(let v=0;v<1000;v++){let u=rnd(),i=0;while(i<N-1&&u>=R.pr[i]){u-=R.pr[i];i++;}cuenta[i]++;}
+  $('#cq10l2-hist').innerHTML=barras(cuenta.map(c=>c/1000),'var(--good)','Histograma de 1000 mediciones',1);
+  const clasico=Math.min(1,(k+1)/8);
+  const datos=[];for(let q=0;q<=60;q+=2)datos.push([q/10,correr(k,q/1000).pr[MARC]]);
+  $('#cq10l2-curv').innerHTML=curvaSvg(k,p2,datos,clasico);
+  // cruce con el clásico
+  let cruce=null;
+  for(let q=0;q<60&&cruce===null;q++){const a=correr(k,q/1000).pr[MARC],b=correr(k,(q+1)/1000).pr[MARC];if(a>=clasico&&b<clasico)cruce=(q+(a-clasico)/(a-b))/10;}
+  const P=R.pr[MARC];
+  let msg='Con p₂ = '+fx(p2,1)+' % y '+k+(k===1?' iteración':' iteraciones')+': '+cn.tot+' compuertas ('+cn.dos+' de dos qubits). P(|101⟩) = '+fx(P,4)+' frente a '+fx(R0.pr[MARC],4)+' sin ruido; en 1000 tiros, '+cuenta[MARC]+' aciertos. ';
+  if(k===0)msg+='Con 0 iteraciones solo hay tres H: el estado es la superposición uniforme y acertar es adivinar (0,125).';
+  else{
+    msg+='Un algoritmo clásico con '+k+' consultas acierta '+fx(clasico,3)+'. ';
+    if(P>clasico)msg+='Grover todavía gana'+(cruce!==null?' (deja de ganar cerca de p₂ = '+fx(cruce,1)+' %)':'')+'.';
+    else if(R0.pr[MARC]>clasico)msg+='Con este ruido la ventaja ya desapareció: el chip rinde menos que el algoritmo clásico.';
+    else msg+='Con '+k+' iteraciones Grover ni siquiera gana sin ruido: se pasó del óptimo (2 iteraciones para N = 8).';
+  }
+  const o=$('#cq10l2-out');o.textContent='';const sp=document.createElement('span');sp.textContent=msg;o.appendChild(sp);
+}
+['cq10l2-p','cq10l2-k'].forEach(i=>$('#'+i).addEventListener('input',actualiza));
+$('#cq10l2-paso').addEventListener('click',()=>{const k=$('#cq10l2-k');k.value=String((parseInt(k.value,10)+1)%5);actualiza();});
+$('#cq10l2-reset').addEventListener('click',()=>{$('#cq10l2-p').value='5';$('#cq10l2-k').value='2';actualiza();});
+actualiza();
+})();
+</script>
+</body>
+</html>

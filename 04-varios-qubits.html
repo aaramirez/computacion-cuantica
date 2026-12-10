@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Varios qubits · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="varios-qubits">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 12</span><h1>Varios qubits: producto tensorial y compuertas controladas</h1><p class="lede">Un qubit cabe en una esfera; dos ya no caben en ninguna figura, porque su estado vive en cuatro amplitudes, y n qubits en 2ⁿ. Este capítulo arma ese espacio con el producto tensorial, mide cuánta memoria pide simularlo, estrena la primera compuerta de dos qubits, la CNOT (controlled NOT, «NO controlado»), y su prima de tres, la de Toffoli (también CCNOT), con la que se construye un sumador reversible, y termina con las dos preguntas prácticas de cualquier circuito: qué compuertas bastan para todo y cuánto cuesta ejecutarlo. En la terminal instalas Qiskit en tu carpeta `cuantica` y corres el primer circuito de Bell.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: hasta ahora el simulador tenía un cable. Desde este capítulo tiene varios, con un vector de estado de 2ⁿ amplitudes, compuertas controladas por otros qubits, y por primera vez puede mostrar un estado que no se puede describir qubit por qubit.</i></p></div></section>
+<section><h2>El producto tensorial: |0⟩ ⊗ |1⟩ = |01⟩</h2><div class="prose"><p>Un qubit se describe con dos números, <span class="math">\alpha</span> y <span class="math">\beta</span>. ¿Cómo se describen dos qubits? Piensa primero en el azar clásico del <a href="01-por-que-cuantica.html">capítulo 1</a>: dos monedas que no se influyen tienen cuatro resultados posibles (cara-cara, cara-sello, sello-cara, sello-sello), y la probabilidad de cada pareja es el producto de las probabilidades de cada moneda. Con amplitudes pasa lo mismo, pero lo que se multiplica son amplitudes.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como un tablero de <span class="math">2 \times 2</span> casillas: cada casilla se identifica con una fila (el valor de <span class="math">q_0</span>) y una columna (el valor de <span class="math">q_1</span>). El estado de dos qubits es un número por casilla, y cuando los dos qubits no se influyen, el número de cada casilla es el producto del que le toca a su fila por el que le toca a su columna.</p></div><div class="prose"><p>El <b>producto tensorial</b> (<i>tensor product</i>, o <b>producto de Kronecker</b>, <i>Kronecker product</i>, cuando se escribe con matrices) de dos vectores <span class="math">(\alpha, \beta)</span> y <span class="math">(\gamma, \delta)</span> es el vector de cuatro entradas</p><div class="math-display">\begin{pmatrix}\alpha\\\beta\end{pmatrix} \otimes \begin{pmatrix}\gamma\\\delta\end{pmatrix} = \begin{pmatrix}\alpha\gamma\\\alpha\delta\\\beta\gamma\\\beta\delta\end{pmatrix}.</div><p>Para los estados base sale la notación que ya conoces: <span class="math">|0\rangle \otimes |1\rangle = |0\rangle|1\rangle = |01\rangle</span>. La <b>base computacional</b> (<i>computational basis</i>) de dos qubits es <span class="math">|00\rangle, |01\rangle, |10\rangle, |11\rangle</span>, que son los cuatro vectores canónicos de <span class="math">\mathbb{C}^4</span>. Con la convención del curso, el qubit <span class="math">q_0</span> (el cable de arriba) es el bit de la <b>izquierda</b> del ket, así que <span class="math">|01\rangle</span> es el vector <span class="math">(0, 1, 0, 0)</span> y <span class="math">|10\rangle</span> es <span class="math">(0, 0, 1, 0)</span>: la posición de un estado base es su número en binario, con <span class="math">q_0</span> como el bit más significativo.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 320" style="min-width:760px" role="img" aria-label="Producto tensorial. El qubit q0 en el estado más, con amplitudes uno sobre raíz de dos y uno sobre raíz de dos, y el qubit q1 en el estado uno, con amplitudes cero y uno, dan un vector de cuatro amplitudes: cero para 00, 0,707 para 01, cero para 10 y 0,707 para 11. La fórmula es alfa beta por gamma delta igual a alfa gamma, alfa delta, beta gamma, beta delta." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c04f1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c04f1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c04f1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c04f1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL PRODUCTO TENSORIAL: DOS QUBITS SUELTOS SE VUELVEN UN VECTOR DE CUATRO AMPLITUDES</text>
+<rect x="30" y="60" width="190" height="84" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="125" y="84" class="t t-s t-b" text-anchor="middle">q0 = |+⟩</text>
+<text x="125" y="106" class="t t-s t-mono" text-anchor="middle">(1/√2, 1/√2)</text>
+<text x="125" y="128" class="t t-xs t-m" text-anchor="middle">primer factor, bit de la izquierda</text>
+<text x="252" y="108" class="t t-b" text-anchor="middle" style="font-size:26px">⊗</text>
+<rect x="280" y="60" width="190" height="84" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="375" y="84" class="t t-s t-b" text-anchor="middle">q1 = |1⟩</text>
+<text x="375" y="106" class="t t-s t-mono" text-anchor="middle">(0, 1)</text>
+<text x="375" y="128" class="t t-xs t-m" text-anchor="middle">segundo factor, bit de la derecha</text>
+<line x1="480" y1="102" x2="540" y2="102" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#c04f1-m)"/>
+<text x="560" y="71" class="t t-s t-b t-mono" text-anchor="start">|00⟩</text>
+<rect x="612" y="60" width="110" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<text x="732" y="72" class="t t-xs t-m" text-anchor="start">0 = (1/√2)·0</text>
+<text x="560" y="103" class="t t-s t-b t-mono" text-anchor="start">|01⟩</text>
+<rect x="612" y="92" width="110" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="612" y="92" width="99" height="16" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="732" y="104" class="t t-xs t-m" text-anchor="start">0,707 = (1/√2)·1</text>
+<text x="560" y="135" class="t t-s t-b t-mono" text-anchor="start">|10⟩</text>
+<rect x="612" y="124" width="110" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<text x="732" y="136" class="t t-xs t-m" text-anchor="start">0 = (1/√2)·0</text>
+<text x="560" y="167" class="t t-s t-b t-mono" text-anchor="start">|11⟩</text>
+<rect x="612" y="156" width="110" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="612" y="156" width="99" height="16" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="732" y="168" class="t t-xs t-m" text-anchor="start">0,707 = (1/√2)·1</text>
+<rect x="30" y="200" width="840" height="100" rx="6" class="caja"/>
+<text x="450" y="226" class="t t-b t-mono" text-anchor="middle">(α, β) ⊗ (γ, δ) = (αγ, αδ, βγ, βδ)</text>
+<text x="450" y="250" class="t t-s" text-anchor="middle">Cada amplitud del resultado es un producto: una amplitud de q0 por una de q1. Aquí sobreviven |01⟩ y |11⟩: el estado (|01⟩ + |11⟩)/√2.</text>
+<text x="450" y="272" class="t t-s" text-anchor="middle">Con n qubits hay 2ⁿ productos: el vector duplica su largo por cada qubit que se agrega.</text>
+<text x="450" y="292" class="t t-s t-m" text-anchor="middle">Ojo: no todo vector de cuatro amplitudes es un producto; los que no lo son están entrelazados (capítulo 5).</text>
+
+</svg></div><figcaption><b>El producto tensorial.</b> El qubit <span class="math">q_0</span> en <span class="math">|+\rangle</span> y el qubit <span class="math">q_1</span> en <span class="math">|1\rangle</span> se combinan en un vector de cuatro amplitudes, que son los cuatro productos posibles de una amplitud de <span class="math">q_0</span> por una de <span class="math">q_1</span>. Aquí sobreviven <span class="math">|01\rangle</span> y <span class="math">|11\rangle</span>, con amplitud <span class="math">1/\sqrt{2}</span> cada una.</figcaption></figure><div class="prose"><p>Una compuerta de un qubit que actúa sobre uno solo de los dos se escribe con el mismo producto: aplicar <span class="math">X</span> a <span class="math">q_0</span> y no tocar <span class="math">q_1</span> es la matriz <span class="math">X \otimes I</span>,</p><div class="math-display">X \otimes I = \begin{pmatrix}0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\\1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\end{pmatrix}.</div><p>Aplicada a <span class="math">|00\rangle</span> (el primer vector canónico) da su primera columna, <span class="math">(0, 0, 1, 0)</span>, que es <span class="math">|10\rangle</span>: la convención del curso, <span class="math">X</span> en <span class="math">q_0</span> de dos qubits produce <span class="math">|10\rangle</span>. La regla que lo explica es <span class="math">(A \otimes B)(u \otimes v) = (Au) \otimes (Bv)</span>: cada factor actúa sobre su propio qubit. Dos compuertas en cables distintos «no se enteran» una de la otra, conmutan y se ejecutan a la vez.</p><p>Ahora la advertencia que da sentido a todo el capítulo siguiente. Un producto de dos vectores usa cuatro números (<span class="math">\alpha, \beta, \gamma, \delta</span>) pero solo describe una parte pequeña de los vectores de cuatro entradas. Prueba con <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>. Si fuera un producto, tendría <span class="math">\alpha\gamma = 1/\sqrt{2}</span> y <span class="math">\beta\delta = 1/\sqrt{2}</span>, y a la vez <span class="math">\alpha\delta = 0</span> (la amplitud de <span class="math">|01\rangle</span>) y <span class="math">\beta\gamma = 0</span>. Pero <span class="math">\alpha\delta = 0</span> obliga a <span class="math">\alpha = 0</span> o <span class="math">\delta = 0</span>, y entonces uno de los dos productos que deben valer <span class="math">1/\sqrt{2}</span> se anula. Es una contradicción: <b>ese estado no es un producto</b>. Los estados de varios qubits que no se factorizan se llaman <b>entrelazados</b> (<i>entangled</i>) y son el tema del <a href="05-entrelazamiento.html">capítulo 5</a>; la mayoría de los vectores de <span class="math">\mathbb{C}^{2^n}</span> son así.</p></div></section>
+<section><h2>2ⁿ amplitudes: por qué simular 50 qubits ya no cabe en la memoria</h2><div class="prose"><p>Con tres qubits hay <span class="math">2^3 = 8</span> productos de base (<span class="math">|000\rangle, \ldots, |111\rangle</span>) y el estado general es una combinación <span class="math">\sum_{x} c_x |x\rangle</span> de las ocho, con <span class="math">\sum_x |c_x|^2 = 1</span>. En general, <span class="math">n</span> qubits viven en un espacio de <span class="math">N = 2^n</span> dimensiones. El estado de <span class="math">n</span> qubits no es <span class="math">n</span> copias de un estado de un qubit: es un vector con <span class="math">2^n</span> números complejos.</p><p>Eso tiene un costo que se calcula con una línea. Un simulador clásico que guarda el <b>vector de estado</b> (<i>state vector</i>) necesita una amplitud por cada estado base, y una amplitud compleja son dos <code>float64</code> de 8 bytes: 16 bytes. La memoria es <span class="math">16 \cdot 2^n</span> bytes:</p><ul><li>20 qubits: <span class="math">2^{20}</span> amplitudes, 16 MiB. Cabe en una página web.</li><li>30 qubits: <span class="math">2^{30} = 1.073.741.824</span> amplitudes, 16 GiB. Es toda la memoria de trabajo (RAM, <i>random access memory</i>, memoria de acceso aleatorio) de un portátil grande.</li><li>40 qubits: 16 TiB. Más que un servidor normal.</li><li>50 qubits: <span class="math">2^{50}</span> amplitudes, 16 PiB (unos 18 petabytes). No cabe en ninguna máquina que puedas comprar.</li></ul><p>(Las unidades <b>MiB</b>, <b>GiB</b>, <b>TiB</b> y <b>PiB</b> son múltiplos de 1.024: <i>mebibyte</i>, <i>gibibyte</i>, <i>tebibyte</i> y <i>pebibyte</i>.) Cada qubit que se agrega duplica la memoria, y también el trabajo: una compuerta toca las <span class="math">2^n</span> amplitudes. Por eso 30 qubits son cómodos en un simulador y 50 no se pueden simular guardando el estado completo.</p></div><figure class="fig fig-comparacion" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:760px" role="img" aria-label="Barras de memoria para simular n qubits con 16 bytes por amplitud. Con 10 qubits son 1.024 amplitudes y 16 kibibytes; con 20, 16 mebibytes; con 30, 16 gibibytes, toda la memoria de un portátil de 16; con 40, 16 tebibytes; con 50, 16 pebibytes. La longitud de la barra es n y cada qubit duplica la memoria." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LA MEMORIA DE UN SIMULADOR: 16 BYTES POR AMPLITUD, 2ⁿ AMPLITUDES</text>
+<text x="20" y="70" class="t t-s t-b t-mono" text-anchor="start">n = 10</text>
+<text x="20" y="86" class="t t-xs t-m" text-anchor="start">1.024 amplitudes</text>
+<rect x="250" y="56" width="90" height="26" rx="4" class="caja" style="fill:var(--good);stroke:var(--good)"/>
+<text x="350" y="74" class="t t-s t-b" text-anchor="start">16 KiB</text>
+<text x="20" y="122" class="t t-s t-b t-mono" text-anchor="start">n = 20</text>
+<text x="20" y="138" class="t t-xs t-m" text-anchor="start">1.048.576 amplitudes</text>
+<rect x="250" y="108" width="180" height="26" rx="4" class="caja" style="fill:var(--good);stroke:var(--good)"/>
+<text x="440" y="126" class="t t-s t-b" text-anchor="start">16 MiB</text>
+<text x="20" y="174" class="t t-s t-b t-mono" text-anchor="start">n = 30</text>
+<text x="20" y="190" class="t t-xs t-m" text-anchor="start">1.073.741.824 amplitudes</text>
+<rect x="250" y="160" width="270" height="26" rx="4" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="530" y="178" class="t t-s t-b" text-anchor="start">16 GiB</text>
+<text x="20" y="226" class="t t-s t-b t-mono" text-anchor="start">n = 40</text>
+<text x="20" y="242" class="t t-xs t-m" text-anchor="start">1.099.511.627.776 amplitudes</text>
+<rect x="250" y="212" width="360" height="26" rx="4" class="caja" style="fill:var(--warm);stroke:var(--warm)"/>
+<text x="620" y="230" class="t t-s t-b" text-anchor="start">16 TiB</text>
+<text x="20" y="278" class="t t-s t-b t-mono" text-anchor="start">n = 50</text>
+<text x="20" y="294" class="t t-xs t-m" text-anchor="start">1.125.899.906.842.624 amplitudes</text>
+<rect x="250" y="264" width="450" height="26" rx="4" class="caja" style="fill:var(--warm);stroke:var(--warm)"/>
+<text x="710" y="282" class="t t-s t-b" text-anchor="start">16 PiB</text>
+<line x1="520.0" y1="44" x2="520.0" y2="300" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4" />
+<text x="526.0" y="56" class="t t-xs t-b" text-anchor="start">30 qubits = toda la RAM de un portátil de 16 GiB</text>
+<rect x="20" y="312" width="860" height="50" rx="6" class="caja"/>
+<text x="450" y="334" class="t t-s" text-anchor="middle">La barra mide n, no la memoria: cada qubit nuevo duplica los bytes, así que 10 qubits más multiplican la memoria por 1.024.</text>
+<text x="450" y="352" class="t t-s" text-anchor="middle">Cada amplitud es un complejo: dos números float64 de 8 bytes. Con 50 qubits el vector ya no cabe en ninguna máquina.</text>
+
+</svg></div><figcaption><b>La memoria crece al doble por qubit.</b> Cada barra mide <span class="math">n</span>, no la memoria: de 10 a 50 qubits la memoria se multiplica por <span class="math">2^{40}</span>, un billón de veces, y pasa de 16 KiB a 16 PiB. La línea marca los 30 qubits, que ocupan los 16 GiB de un portátil.</figcaption></figure><div class="prose"><p>Hay dos matices que conviene decir de una vez. Primero, no significa que un computador cuántico «guarde» <span class="math">2^{50}</span> números: guarda 50 qubits físicos. La cuenta describe lo caro que es <i>describirlo</i> con un computador clásico, y por eso es un argumento a favor de la ventaja cuántica. Segundo, ese espacio enorme no se puede leer: al medir, de los 50 qubits salen 50 bits, no <span class="math">2^{50}</span> amplitudes. (Un resultado de Holevo, 1973, dice que <span class="math">n</span> qubits no transportan más de <span class="math">n</span> bits clásicos.) El poder está en lo que se puede hacer con las amplitudes antes de medir, que es el tema de la parte 3. Y tercero, hay circuitos concretos, con poco entrelazamiento o formados solo por compuertas <span class="math">H</span>, <span class="math">S</span> y CNOT, que se simulan con muchos más qubits usando otras técnicas; lo que no cabe es el caso general.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Agrega qubits al simulador y mira crecer el vector de estado y la memoria que necesita</h3></div><p class="hint">Mueve el deslizador de 1 a 50 qubits. Hasta 5 el laboratorio guarda el vector completo: aplica <span class="math">H</span>, <span class="math">X</span>, <span class="math">T</span> y CNOT y mira las amplitudes (largo = módulo, color = fase) y el circuito que vas armando. Con «Preparar Bell» (<span class="math">H</span> en <span class="math">q_0</span> y CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>) la pureza de <span class="math">q_0</span> baja a 0,5: <span class="math">q_0</span> ya no tiene un estado propio, está entrelazado con <span class="math">q_1</span>. Con n mayor solo se calcula la memoria: 30 qubits son 16 GiB y 50, 16 PiB. «Medir 1000 veces» usa la semilla 42; con <span class="math">H</span> en un qubit da 480 ceros y 520 unos.</p><style>
+[id="04-lab-1"] .cq4l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="04-lab-1"] .cq4l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="04-lab-1"] .cq4l1-sc{overflow-x:auto}
+[id="04-lab-1"] .cq4l1-sc svg{display:block;height:auto}
+[id="04-lab-1"] .cq4l1-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="04-lab-1"] .cq4l1-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="04-lab-1"] .cq4l1-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="04-lab-1"] .cq4l1-fila .b i{display:block;height:100%;border-radius:3px}
+[id="04-lab-1"] .cq4l1-fila.cero{opacity:.4}
+[id="04-lab-1"] .cq4l1-fila .n{text-align:right;white-space:nowrap}
+[id="04-lab-1"] .cq4l1-hh .b i{background:var(--good)}
+[id="04-lab-1"] .cq4l1-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="04-lab-1"] .cq4l1-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="04-lab-1"] .cq4l1-pan>div{flex:1 1 290px;min-width:0}
+[id="04-lab-1"] .cq4l1-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="04-lab-1"] .cq4l1-tb th,[id="04-lab-1"] .cq4l1-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="04-lab-1"] .cq4l1-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="04-lab-1"] .cq4l1-tb td.ok{color:var(--good);font-weight:700}
+[id="04-lab-1"] .cq4l1-tb td.mal{color:var(--warm);font-weight:700}
+[id="04-lab-1"] .cq4l1-tb tr.act td{background:var(--accent-soft)}
+[id="04-lab-1"] .cq4l1-ctl select,[id="04-lab-1"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="04-lab-1"] .cq4l1-mem td:first-child,[id="04-lab-1"] .cq4l1-mem th:first-child{text-align:center}
+[id="04-lab-1"] .cq4l1-mem td{text-align:right}
+</style>
+<div class="ctls">
+  <label class="ctl"><span>Número de qubits n</span><output id="cq4l1-no">3</output>
+    <input type="range" id="cq4l1-n" min="1" max="50" step="1" value="3" aria-label="Número de qubits">
+  </label>
+</div>
+<div class="opciones">
+  <label>Qubit q (cable de arriba = q0)<select id="cq4l1-q"></select></label>
+  <label>Objetivo del CNOT<select id="cq4l1-t"></select></label>
+</div>
+<div class="btns" role="group" aria-label="Compuertas">
+  <button type="button" id="cq4l1-H">H en q</button>
+  <button type="button" id="cq4l1-X">X en q</button>
+  <button type="button" id="cq4l1-T">T en q</button>
+  <button type="button" id="cq4l1-C">CNOT q → objetivo</button>
+  <button type="button" id="cq4l1-B">Preparar Bell</button>
+  <button type="button" id="cq4l1-M" class="primary">Medir 1000 veces</button>
+  <button type="button" id="cq4l1-R">Reiniciar</button>
+</div>
+<div class="cq4l1-caja"><span class="cq4l1-rot">El circuito</span><div class="cq4l1-sc" id="cq4l1-c"></div></div>
+<div class="cq4l1-pan">
+  <div class="cq4l1-caja"><span class="cq4l1-rot">Las 2ⁿ amplitudes (n ≤ 5)</span><div class="cq4l1-amps" id="cq4l1-a" aria-live="polite"></div><div id="cq4l1-w"></div></div>
+  <div class="cq4l1-caja"><span class="cq4l1-rot">La memoria que pide un simulador</span><div class="cq4l1-sc"><table class="cq4l1-tb cq4l1-mem" id="cq4l1-m"></table></div>
+    <span class="cq4l1-rot" style="margin-top:10px">Mediciones (semilla 42)</span><div id="cq4l1-h"></div></div>
+</div>
+<div class="readout texto" id="cq4l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada amplitud es un número complejo de 16 bytes (dos <i>float64</i>), así que n qubits piden 16 · 2ⁿ bytes. Con n ≤ 5 el laboratorio guarda el vector completo y deja aplicar compuertas; con n mayor solo calcula la memoria. «Preparar Bell» aplica H en q0 y CNOT de q0 a q1: la pureza de q0 baja de 1 a 0,5, la marca de un estado que no es un producto.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide cuánto tarda y cuánta memoria usa un vector de estado de verdad</h3></div><p>Vas a escribir un programa corto con NumPy, el mismo de la carpeta <code>cuantica</code> del capítulo 2, que guarda el estado de <span class="math">n</span> qubits, aplica <span class="math">n</span> compuertas <span class="math">H</span> y mide el tiempo. Activa tu entorno virtual (si no lo tienes, créalo como en el capítulo 2: <code>python -m venv .venv</code> dentro de la carpeta <code>cuantica</code>, e instala NumPy con <code>pip install numpy</code>):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>notepad estado.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano estado.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Pega este programa y guárdalo. La función <code>aplicar</code> hace lo mismo que el producto <span class="math">I \otimes \cdots \otimes H \otimes \cdots \otimes I</span> sin construir nunca la matriz de <span class="math">2^n \times 2^n</span>: reorganiza el vector para que el qubit <span class="math">q</span> sea un eje de tamaño 2.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import time</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)</span>
+<span class="ln"></span>
+<span class="ln">def aplicar(psi, g, q, n):</span>
+<span class="ln">    """Aplica la compuerta g (2x2) al qubit q (q0 = el bit de la izquierda del ket)."""</span>
+<span class="ln">    v = psi.reshape(2**q, 2, 2**(n - q - 1))</span>
+<span class="ln">    sal = np.empty_like(v)</span>
+<span class="ln">    sal[:, 0, :] = g[0, 0] * v[:, 0, :] + g[0, 1] * v[:, 1, :]</span>
+<span class="ln">    sal[:, 1, :] = g[1, 0] * v[:, 0, :] + g[1, 1] * v[:, 1, :]</span>
+<span class="ln">    return sal.reshape(-1)</span>
+<span class="ln"></span>
+<span class="ln">for n in (10, 14, 18, 22):</span>
+<span class="ln">    psi = np.zeros(2**n, dtype=np.complex128)</span>
+<span class="ln">    psi[0] = 1</span>
+<span class="ln">    t = time.perf_counter()</span>
+<span class="ln">    for q in range(n):</span>
+<span class="ln">        psi = aplicar(psi, H, q, n)</span>
+<span class="ln">    seg = time.perf_counter() - t</span>
+<span class="ln">    print(f"n = {n:2d}: {psi.size:&gt;10,} amplitudes, {psi.nbytes / 2**20:8.2f} MiB, {seg:6.3f} s para n compuertas H")</span>
+<span class="ln">    assert np.allclose(psi, 1 / np.sqrt(2**n))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python estado.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la memoria sale exacta: 0,02 MiB para <span class="math">n = 10</span>, 0,25 para 14, 4,00 para 18 y 64,00 para 22, cada cuatro qubits multiplicada por 16, y es lo que predice <span class="math">16 \cdot 2^n</span> bytes. El tiempo sube todavía más rápido, porque a cada paso se suma que hay más compuertas (<span class="math">n</span>) y cada una toca más amplitudes (<span class="math">2^n</span>); los segundos exactos dependen de tu equipo. La comprobación final confirma que <span class="math">n</span> compuertas <span class="math">H</span> sobre <span class="math">|0\cdots0\rangle</span> dan todas las amplitudes iguales a <span class="math">1/\sqrt{2^n}</span>. Agrega 24 a la lista si tu máquina tiene al menos 1 GiB libre, y piensa qué pasaría con 34.</p></div></section>
+<section><h2>CNOT y las compuertas controladas</h2><div class="prose"><p>Hace falta una compuerta que haga que un qubit dependa de otro. Es el equivalente cuántico de un <code>if</code>: «si este qubit vale 1, haz esto al otro». La <b>compuerta NO controlada</b> (<i>controlled NOT</i>, <b>CNOT</b>, o <i>CX</i>) tiene un qubit de <b>control</b> y uno <b>objetivo</b> (<i>target</i>): si el control vale <span class="math">|1\rangle</span>, aplica <span class="math">X</span> al objetivo; si vale <span class="math">|0\rangle</span>, no hace nada. En la base computacional es una suma módulo 2, o XOR (<i>exclusive or</i>, «o exclusivo»), in situ, <span class="math">|a, b\rangle \mapsto |a, a \oplus b\rangle</span>:</p><div class="math-display">|00\rangle \mapsto |00\rangle,\quad |01\rangle \mapsto |01\rangle,\quad |10\rangle \mapsto |11\rangle,\quad |11\rangle \mapsto |10\rangle,</div><div class="math-display">\mathrm{CNOT} = \begin{pmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;0\end{pmatrix} = |0\rangle\langle 0| \otimes I + |1\rangle\langle 1| \otimes X.</div><p>En los circuitos el control es un punto negro y el objetivo, un círculo con una cruz (<span class="math">\oplus</span>). La segunda forma de la fórmula es la que se generaliza: una <b>compuerta controlada</b> (<i>controlled gate</i>) <span class="math">C(U) = |0\rangle\langle 0| \otimes I + |1\rangle\langle 1| \otimes U</span> aplica cualquier unitaria <span class="math">U</span> al objetivo cuando el control vale 1. Con <span class="math">U = Z</span> sale la compuerta Z controlada (CZ, <i>controlled Z</i>), que invierte la fase de <span class="math">|11\rangle</span> y deja todo lo demás: <span class="math">\mathrm{diag}(1, 1, 1, -1)</span>. Es simétrica (no hay control ni objetivo, solo «los dos valen 1») y de ahí sale un truco muy usado: como <span class="math">HZH = X</span> (capítulo 3), <span class="math">\mathrm{CNOT} = (I \otimes H)\, CZ\, (I \otimes H)</span>.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:800px" role="img" aria-label="La compuerta CNOT. Dibujada como un punto en el control q0 unido a un más rodeado en el objetivo q1. Deja igual 00 y 01 y lleva 10 a 11 y 11 a 10. Su matriz de 4 por 4 intercambia las dos últimas filas de la identidad. Abajo, H en q0 seguido de CNOT convierte 00 en el estado de Bell 00 más 11 sobre raíz de dos." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CNOT: INVIERTE EL OBJETIVO SOLO SI EL CONTROL VALE 1</text>
+<text x="62" y="84" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="68" y1="80" x2="142" y2="80" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="62" y="128" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="68" y1="124" x2="142" y2="124" style="stroke:var(--muted);stroke-width:1.2" />
+<line x1="107.0" y1="80" x2="107.0" y2="124" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="107.0" cy="80" r="4.5" style="fill:var(--ink)"/>
+<circle cx="107.0" cy="124" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="96.0" y1="124" x2="118.0" y2="124" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="107.0" y1="113" x2="107.0" y2="135" style="stroke:var(--accent);stroke-width:1.6" />
+<text x="110" y="56" class="t t-xs t-m" text-anchor="middle">control (punto)</text>
+<text x="110" y="150" class="t t-xs t-m" text-anchor="middle">objetivo (⊕ = X)</text>
+<text x="20" y="190" class="t t-xs t-m" text-anchor="start">(se lee de izquierda a derecha)</text>
+<rect x="230" y="50" width="270" height="150" rx="6" class="caja"/>
+<text x="365" y="72" class="t t-s t-b" text-anchor="middle">entrada → salida (q0 q1)</text>
+<text x="300" y="98" class="t t-s t-mono" text-anchor="middle">|00⟩</text>
+<text x="365" y="98" class="t t-s" text-anchor="middle">→</text>
+<text x="430" y="98" class="t t-s t-b t-mono" text-anchor="middle">|00⟩</text>
+<text x="300" y="122" class="t t-s t-mono" text-anchor="middle">|01⟩</text>
+<text x="365" y="122" class="t t-s" text-anchor="middle">→</text>
+<text x="430" y="122" class="t t-s t-b t-mono" text-anchor="middle">|01⟩</text>
+<text x="300" y="146" class="t t-s t-mono" text-anchor="middle">|10⟩</text>
+<text x="365" y="146" class="t t-s" text-anchor="middle">→</text>
+<text x="430" y="146" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">|11⟩</text>
+<text x="300" y="170" class="t t-s t-mono" text-anchor="middle">|11⟩</text>
+<text x="365" y="170" class="t t-s" text-anchor="middle">→</text>
+<text x="430" y="170" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">|10⟩</text>
+<text x="365" y="192" class="t t-xs t-m" text-anchor="middle">solo cambian las filas con q0 = 1</text>
+<rect x="530" y="50" width="340" height="150" rx="6" class="caja"/>
+<text x="700" y="72" class="t t-s t-b" text-anchor="middle">matriz 4 × 4 (base |00⟩, |01⟩, |10⟩, |11⟩)</text>
+<text x="620" y="104" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--accent)">1</text>
+<text x="652" y="104" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="684" y="104" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="716" y="104" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="620" y="126" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="652" y="126" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--accent)">1</text>
+<text x="684" y="126" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="716" y="126" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="620" y="148" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="652" y="148" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="684" y="148" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="716" y="148" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--accent)">1</text>
+<text x="620" y="170" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="652" y="170" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="684" y="170" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--accent)">1</text>
+<text x="716" y="170" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<line x1="602" y1="90" x2="602" y2="180" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="602" y1="90" x2="608" y2="90" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="602" y1="180" x2="608" y2="180" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="740" y1="90" x2="740" y2="180" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="740" y1="90" x2="734" y2="90" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="740" y1="180" x2="734" y2="180" style="stroke:var(--ink);stroke-width:1.5" />
+<text x="805" y="128" class="t t-xs t-m" text-anchor="middle">intercambia</text>
+<text x="805" y="142" class="t t-xs t-m" text-anchor="middle">|10⟩ y |11⟩</text>
+<rect x="20" y="220" width="850" height="100" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="82" y="254" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="88" y1="250" x2="212" y2="250" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="82" y="294" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="88" y1="290" x2="212" y2="290" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="108.0" y="236" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="122.0" y="254.5" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="182.0" y1="250" x2="182.0" y2="290" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="182.0" cy="250" r="4.5" style="fill:var(--ink)"/>
+<circle cx="182.0" cy="290" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="171.0" y1="290" x2="193.0" y2="290" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="182.0" y1="279" x2="182.0" y2="301" style="stroke:var(--accent);stroke-width:1.6" />
+<text x="300" y="258" class="t t-s" text-anchor="start">|00⟩ → H en q0 → (|00⟩ + |10⟩)/√2 → CNOT → (|00⟩ + |11⟩)/√2 = |Φ⁺⟩</text>
+<text x="300" y="282" class="t t-s" text-anchor="start">El CNOT aplicado a una superposición de control no «copia» el qubit: construye un estado</text>
+<text x="300" y="300" class="t t-s" text-anchor="start">que ya no se puede describir qubit por qubit. Es la puerta del entrelazamiento (capítulo 5).</text>
+
+</svg></div><figcaption><b>La compuerta CNOT.</b> A la izquierda, su símbolo (punto en el control, <span class="math">\oplus</span> en el objetivo); en el centro, su tabla de entrada y salida; a la derecha, su matriz <span class="math">4 \times 4</span>, que intercambia <span class="math">|10\rangle</span> y <span class="math">|11\rangle</span>. Abajo, <span class="math">H</span> y después CNOT fabrican <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>, el estado de Bell <span class="math">|\Phi^+\rangle</span>.</figcaption></figure><div class="prose"><p>Fíjate en lo que <b>no</b> hace. Con control y objetivo en estados base, el CNOT copia: <span class="math">|a\rangle|0\rangle \mapsto |a\rangle|a\rangle</span> para <span class="math">a = 0, 1</span>. Pero con el control en superposición, <span class="math">|+\rangle|0\rangle = (|00\rangle + |10\rangle)/\sqrt{2}</span> se transforma en <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>, que no es <span class="math">|+\rangle|+\rangle</span> (esa tiene cuatro amplitudes iguales a <span class="math">1/2</span>). El CNOT copia los estados base, no las superposiciones; y lo que produce con una superposición es justo el estado entrelazado de la sección anterior. Es el ladrillo con el que se construye el entrelazamiento, y por qué copiar un estado desconocido es imposible lo demuestra el <a href="05-entrelazamiento.html">capítulo 5</a>. Otras dos propiedades que vas a usar: tres CNOT encadenados en vaivén intercambian dos qubits (<b>SWAP</b>, «intercambio», <span class="math">\mathrm{CNOT}_{0\to1}\,\mathrm{CNOT}_{1\to0}\,\mathrm{CNOT}_{0\to1}</span>), y rodeado de <span class="math">H</span> en los dos qubits, un CNOT cambia su dirección: <span class="math">(H \otimes H)\,\mathrm{CNOT}_{0\to1}\,(H \otimes H) = \mathrm{CNOT}_{1\to0}</span>. En la base <span class="math">|+\rangle, |-\rangle</span> el «control» es el que recibe la fase, una idea que el <a href="06-primeros-algoritmos.html">capítulo 6</a> llama retroceso de fase.</p><h3>El orden de los bits en Qiskit</h3><p>Todo el curso escribe <span class="math">|q_0 q_1 \ldots q_{n-1}\rangle</span>: el qubit <span class="math">q_0</span>, el cable de arriba, es el bit de la <b>izquierda</b>. <b>Qiskit</b> (<i>Qiskit</i>, el kit de desarrollo de IBM para circuitos cuánticos, de código abierto) hace lo contrario: escribe <span class="math">|q_{n-1} \ldots q_1 q_0\rangle</span>, con <span class="math">q_0</span> a la <b>derecha</b>. Es la convención <i>little-endian</i> de los números binarios, donde el índice de un estado base es <span class="math">\sum_i q_i 2^i</span>, cómoda para aritmética. El circuito se dibuja igual (con <span class="math">q_0</span> arriba) y la física es la misma; cambia cómo se imprime la cadena. Con un solo qubit no se nota. Con dos o más, <code>X</code> en <span class="math">q_0</span> da <span class="math">|10\rangle</span> en el curso y la cadena <code>'01'</code> en Qiskit.</p></div><figure class="fig fig-comparacion" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 316" style="min-width:760px" role="img" aria-label="Comparación del orden de bits. En un circuito de tres qubits con una compuerta X solo en q0, el curso escribe el resultado como uno cero cero, con q0 como bit de la izquierda e índice 4 por q0 más 2 por q1 más q2. Qiskit escribe cero cero uno, con q0 como bit de la derecha e índice q0 más 2 por q1 más 4 por q2. El circuito se dibuja igual en los dos. Para convertir, se da vuelta la cadena de resultados." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c04f5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c04f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c04f5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c04f5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL ORDEN DE LOS BITS: EL CURSO Y QISKIT ESCRIBEN EL MISMO ESTADO AL REVÉS</text>
+<text x="62" y="74" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="68" y1="70" x2="142" y2="70" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="62" y="116" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="68" y1="112" x2="142" y2="112" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="62" y="158" class="t t-s t-b t-mono" text-anchor="end">q2</text>
+<line x1="68" y1="154" x2="142" y2="154" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="93.0" y="56" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="107.0" y="74.5" class="t t-s t-b" text-anchor="middle">X</text>
+<text x="30" y="175" class="t t-xs t-m" text-anchor="start">X solo en q0.</text>
+<rect x="230" y="52" width="320" height="150" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="390" y="76" class="t t-s t-b" text-anchor="middle">El curso (Nielsen y Chuang)</text>
+<text x="390" y="100" class="t t-s" text-anchor="middle">|q0 q1 q2⟩: q0 es el bit de la IZQUIERDA</text>
+<text x="390" y="134" class="t t-b t-mono" text-anchor="middle" style="font-size:26px;fill:var(--accent)">|100⟩</text>
+<text x="390" y="160" class="t t-s t-mono" text-anchor="middle">índice = 4·q0 + 2·q1 + q2</text>
+<text x="390" y="184" class="t t-xs t-m" text-anchor="middle">dibujo: q0 arriba</text>
+<rect x="570" y="52" width="300" height="150" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="720" y="76" class="t t-s t-b" text-anchor="middle">Qiskit</text>
+<text x="720" y="100" class="t t-s" text-anchor="middle">|q2 q1 q0⟩: q0 es el bit de la DERECHA</text>
+<text x="720" y="134" class="t t-b t-mono" text-anchor="middle" style="font-size:26px;fill:var(--warm)">'001'</text>
+<text x="720" y="160" class="t t-s t-mono" text-anchor="middle">índice = q0 + 2·q1 + 4·q2</text>
+<text x="720" y="184" class="t t-xs t-m" text-anchor="middle">dibujo: q_0 arriba (igual)</text>
+<rect x="20" y="222" width="850" height="74" rx="6" class="caja"/>
+<text x="445" y="246" class="t t-s t-b" text-anchor="middle">El circuito se dibuja igual; lo que cambia es cómo se escribe la cadena de resultados.</text>
+<text x="445" y="268" class="t t-s t-mono" text-anchor="middle">Para pasar de Qiskit al curso, se da vuelta la cadena: clave[::-1].  Para dibujar el circuito al revés: qc.reverse_bits().</text>
+<text x="445" y="286" class="t t-s t-m" text-anchor="middle">Con un solo qubit no hay diferencia; con 2 o más, sí. Un estado simétrico como 101 engaña: se lee igual al revés.</text>
+
+</svg></div><figcaption><b>El mismo estado, escrito al revés.</b> Con una <span class="math">X</span> solo en <span class="math">q_0</span>, el curso lee <span class="math">|100\rangle</span> y Qiskit imprime <code>'001'</code>. Para pasar de Qiskit al curso se da vuelta la cadena (<code>clave[::-1]</code>); un estado simétrico como 101 engaña porque se lee igual de los dos lados.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Instala Qiskit en tu carpeta <code>cuantica</code> y corre el circuito de Bell</h3></div><p>La carpeta <code>cuantica</code> y su entorno virtual <code>.venv</code> salen del capítulo 2 (donde instalaste NumPy). Aquí le agregas Qiskit y su simulador local, <code>qiskit-aer</code>, y escribes <code>bell.py</code>. Todo corre en tu equipo, sin cuentas ni hardware real:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install qiskit qiskit-aer</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea el archivo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>notepad bell.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>nano bell.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Pega este contenido y guarda. Es el circuito de la figura de arriba más la medición de mil tiros con semilla fija:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit.quantum_info import Statevector</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln"># 1) El circuito de Bell: H en q0 y CNOT de q0 a q1</span>
+<span class="ln">qc = QuantumCircuit(2)</span>
+<span class="ln">qc.h(0)</span>
+<span class="ln">qc.cx(0, 1)</span>
+<span class="ln">print(qc.draw())</span>
+<span class="ln">print("profundidad:", qc.depth(), "| compuertas:", qc.size())</span>
+<span class="ln">print("vector de estado:", Statevector(qc).data.round(4))</span>
+<span class="ln"></span>
+<span class="ln"># 2) Medirlo 1000 veces en el simulador local, con semilla fija</span>
+<span class="ln">qm = qc.copy()</span>
+<span class="ln">qm.measure_all()</span>
+<span class="ln">sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln">conteos = sim.run(transpile(qm, sim), shots=1000).result().get_counts()</span>
+<span class="ln">print("conteos:", dict(sorted(conteos.items())))</span>
+<span class="ln"></span>
+<span class="ln"># 3) El orden de los bits: X solo en q0</span>
+<span class="ln">qx = QuantumCircuit(2)</span>
+<span class="ln">qx.x(0)</span>
+<span class="ln">probs = {str(k): float(v) for k, v in Statevector(qx).probabilities_dict().items()}</span>
+<span class="ln">print("Qiskit escribe el resultado como", probs)</span>
+<span class="ln">print("el curso lo escribe como        ", {k[::-1]: v for k, v in probs.items()})</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 25 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python bell.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el dibujo muestra <span class="math">q_0</span> arriba con <span class="math">H</span> y un punto, y <span class="math">q_1</span> abajo con el <span class="math">\oplus</span> (la «X» de Qiskit). La profundidad es 2 y hay 2 compuertas. El vector de estado es <code>[0.7071+0.j 0.+0.j 0.+0.j 0.7071+0.j]</code>: amplitud <span class="math">1/\sqrt{2} \approx 0{,}7071</span> en <span class="math">|00\rangle</span> y <span class="math">|11\rangle</span> y cero en los otros dos. En los mil tiros solo aparecen <code>00</code> y <code>11</code>, nunca <code>01</code> ni <code>10</code>, repartidos casi mitad y mitad (con la semilla 42 y Aer 0.18.4 salen <code>{'00': 510, '11': 490}</code>; con otra versión pueden variar unas decenas). Y la última línea: Qiskit imprime <code>'01'</code> donde el curso escribe <code>'10'</code>. Cambia el programa para usar <code>qx.x(1)</code> y verifica que ahora Qiskit imprime <code>'10'</code>.</p></div></section>
+<section><h2>Toffoli y la computación clásica reversible</h2><div class="prose"><p>Una compuerta cuántica siempre se puede deshacer (es unitaria), así que cualquier cálculo clásico que quieras correr en un circuito cuántico debe ser <b>reversible</b> (<i>reversible</i>): de la salida se tiene que poder recuperar la entrada. Las compuertas clásicas comunes no lo son. La AND (<i>and</i>, «y») de dos bits tiene tres entradas distintas (<span class="math">00</span>, <span class="math">01</span>, <span class="math">10</span>) que dan la misma salida, 0, así que de un 0 no sabes de dónde vino.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como un cuaderno donde no se puede usar goma de borrar: cada cuenta se hace en una hoja nueva que conserva los datos de partida, de modo que siempre se puede volver hacia atrás. A cambio de no borrar, gastas hojas (qubits auxiliares).</p></div><div class="prose"><p>La <b>compuerta de Toffoli</b> (<i>Toffoli gate</i>, también <b>CCNOT</b>, NO con dos controles) tiene dos controles y un objetivo: invierte el objetivo solo si los dos controles valen 1, <span class="math">|a, b, c\rangle \mapsto |a, b, c \oplus ab\rangle</span>. Es una permutación de los ocho estados base de tres qubits, que intercambia <span class="math">|110\rangle</span> y <span class="math">|111\rangle</span>, y se dibuja como el CNOT con dos puntos. Con ella sale todo:</p><ul><li><b>AND</b> con el objetivo en 0: <span class="math">c \oplus ab = ab</span>.</li><li><b>NAND</b> (<i>not and</i>, «no y») con el objetivo en 1: <span class="math">1 \oplus ab = \overline{ab}</span>, y la NAND basta para construir cualquier circuito clásico.</li><li><b>Copia</b> (<i>fan-out</i>): un CNOT con el objetivo en 0 copia un bit.</li><li><b>NOT</b>: la compuerta <span class="math">X</span>.</li></ul><p>Por tanto, <b>cualquier circuito clásico con <span class="math">s</span> compuertas se vuelve un circuito reversible con <span class="math">O(s)</span> compuertas de Toffoli y CNOT</b>, a cambio de bits auxiliares y de «basura» que se limpia al final (Bennett, 1973). Es lo que usan los oráculos del capítulo 6 y la exponenciación modular del algoritmo de Shor: un cuántico es <i>al menos</i> tan capaz como uno clásico. (Un aparte de la física: borrar un bit disipa al menos <span class="math">k_B T \ln 2</span> de energía, el principio de Landauer, 1961; la computación reversible lo evita. Los computadores comunes aún están lejos de ese límite.)</p></div><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 356" style="min-width:760px" role="img" aria-label="Sumador completo reversible de cuatro qubits: a, b, c_in y un acarreo que empieza en cero. Cinco compuertas en este orden: Toffoli de a y b al acarreo; CNOT de a a b; Toffoli de b y c_in al acarreo; CNOT de b a c_in; CNOT de a a b. Salen a, b, la suma s en la línea de c_in y el acarreo de salida c_out en la cuarta línea. Ejemplo: uno más uno más uno da suma uno y acarreo uno." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">UN SUMADOR COMPLETO CON 3 CNOT Y 2 TOFFOLI (4 QUBITS)</text>
+<text x="62" y="84" class="t t-s t-b t-mono" text-anchor="end">a</text>
+<line x1="68" y1="80" x2="472" y2="80" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="480" y="84" class="t t-s t-b t-mono" text-anchor="start">a</text>
+<text x="62" y="130" class="t t-s t-b t-mono" text-anchor="end">b</text>
+<line x1="68" y1="126" x2="472" y2="126" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="480" y="130" class="t t-s t-b t-mono" text-anchor="start">b</text>
+<text x="62" y="176" class="t t-s t-b t-mono" text-anchor="end">c_in</text>
+<line x1="68" y1="172" x2="472" y2="172" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="480" y="176" class="t t-s t-b t-mono" text-anchor="start">s</text>
+<text x="62" y="222" class="t t-s t-b t-mono" text-anchor="end">0</text>
+<line x1="68" y1="218" x2="472" y2="218" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="480" y="222" class="t t-s t-b t-mono" text-anchor="start">c_out</text>
+<line x1="111.0" y1="80" x2="111.0" y2="218" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="111.0" cy="80" r="4.5" style="fill:var(--ink)"/>
+<circle cx="111.0" cy="126" r="4.5" style="fill:var(--ink)"/>
+<circle cx="111.0" cy="218" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="100.0" y1="218" x2="122.0" y2="218" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="111.0" y1="207" x2="111.0" y2="229" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="189.0" y1="80" x2="189.0" y2="126" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="189.0" cy="80" r="4.5" style="fill:var(--ink)"/>
+<circle cx="189.0" cy="126" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="178.0" y1="126" x2="200.0" y2="126" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="189.0" y1="115" x2="189.0" y2="137" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="267.0" y1="126" x2="267.0" y2="218" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="267.0" cy="126" r="4.5" style="fill:var(--ink)"/>
+<circle cx="267.0" cy="172" r="4.5" style="fill:var(--ink)"/>
+<circle cx="267.0" cy="218" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="256.0" y1="218" x2="278.0" y2="218" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="267.0" y1="207" x2="267.0" y2="229" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="345.0" y1="126" x2="345.0" y2="172" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="345.0" cy="126" r="4.5" style="fill:var(--ink)"/>
+<circle cx="345.0" cy="172" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="334.0" y1="172" x2="356.0" y2="172" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="345.0" y1="161" x2="345.0" y2="183" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="423.0" y1="80" x2="423.0" y2="126" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="423.0" cy="80" r="4.5" style="fill:var(--ink)"/>
+<circle cx="423.0" cy="126" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="412.0" y1="126" x2="434.0" y2="126" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="423.0" y1="115" x2="423.0" y2="137" style="stroke:var(--accent);stroke-width:1.6" />
+<text x="111" y="52" class="t t-b" text-anchor="middle">①</text>
+<text x="189" y="52" class="t t-b" text-anchor="middle">②</text>
+<text x="267" y="52" class="t t-b" text-anchor="middle">③</text>
+<text x="345" y="52" class="t t-b" text-anchor="middle">④</text>
+<text x="423" y="52" class="t t-b" text-anchor="middle">⑤</text>
+<text x="30" y="262" class="t t-s" text-anchor="start">① Toffoli: c_out = a · b</text>
+<text x="30" y="280" class="t t-s" text-anchor="start">② CNOT: q1 = a xor b</text>
+<text x="30" y="298" class="t t-s" text-anchor="start">③ Toffoli: c_out = c_out xor (a xor b) · c_in</text>
+<text x="30" y="316" class="t t-s" text-anchor="start">④ CNOT: q2 = a xor b xor c_in = s</text>
+<text x="30" y="334" class="t t-s" text-anchor="start">⑤ CNOT: q1 vuelve a ser b</text>
+<rect x="470" y="244" width="400" height="100" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.2"/>
+<text x="670" y="268" class="t t-s t-b" text-anchor="middle">Ejemplo: 1 + 1 + 1</text>
+<text x="670" y="290" class="t t-s t-mono" text-anchor="middle">entra a = 1, b = 1, c_in = 1, 0</text>
+<text x="670" y="310" class="t t-s t-mono" text-anchor="middle">sale a = 1, b = 1, s = 1, c_out = 1</text>
+<text x="670" y="330" class="t t-xs t-m" text-anchor="middle">(1 + 1 + 1 = 3 = «11» en binario)</text>
+
+</svg></div><figcaption><b>Un sumador completo reversible.</b> Cuatro qubits (<span class="math">a</span>, <span class="math">b</span>, <span class="math">c_{in}</span> y un acarreo en cero), cinco compuertas, dos de ellas Toffoli. Al terminar, <span class="math">a</span> y <span class="math">b</span> están como al principio, la suma <span class="math">s</span> queda en la línea de <span class="math">c_{in}</span> y el acarreo de salida, en la cuarta línea. El ejemplo suma <span class="math">1 + 1 + 1 = 3</span>, que en binario es 11.</figcaption></figure><div class="prose"><p>El ejemplo clásico es el <b>sumador completo</b> (<i>full adder</i>), la celda con la que una ALU (<i>arithmetic logic unit</i>, unidad aritmético-lógica) suma bits: entran <span class="math">a</span>, <span class="math">b</span> y un acarreo de entrada <span class="math">c_{in}</span> y salen la suma <span class="math">s = a \oplus b \oplus c_{in}</span> y un acarreo de salida <span class="math">c_{out} = ab \oplus (a \oplus b)c_{in}</span>, la mayoría de los tres. La figura lo arma con dos Toffoli y tres CNOT sin perder las entradas. Con <span class="math">a = b = c_{in} = 1</span>: la primera Toffoli pone <span class="math">c_{out} = 1</span>; el CNOT deja <span class="math">b = 0</span>; la segunda Toffoli no cambia nada (porque <span class="math">b = 0</span>); el cuarto paso deja <span class="math">s = 1 \oplus 0 = 1</span>; y el último restaura <span class="math">b = 1</span>.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma un sumador reversible con Toffoli y CNOT y pruébalo con todas las entradas</h3></div><p class="hint">Agrega compuertas (CNOT o Toffoli, eligiendo control y objetivo) hasta que el circuito suma. La tabla prueba las ocho entradas y marca con ✓ cada una correcta. Hay dos metas: el medio sumador (suma <span class="math">a \oplus b</span> en <span class="math">q_1</span>, acarreo en <span class="math">q_3</span>) y el sumador completo (suma en <span class="math">q_2</span>, acarreo en <span class="math">q_3</span>). Los botones «Cargar» ponen una solución; con el medio sumador activo y el circuito completo verás cómo falla la meta porque <span class="math">b</span> se restauró. Abajo, la entrada <span class="math">a = |+\rangle</span>, <span class="math">b = 1</span>: una sola corrida calcula las dos sumas a la vez, como un estado entrelazado <span class="math">(|0110\rangle + |1101\rangle)/\sqrt{2}</span>, aunque medirlo da solo una.</p><style>
+[id="04-lab-2"] .cq4l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="04-lab-2"] .cq4l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="04-lab-2"] .cq4l2-sc{overflow-x:auto}
+[id="04-lab-2"] .cq4l2-sc svg{display:block;height:auto}
+[id="04-lab-2"] .cq4l2-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="04-lab-2"] .cq4l2-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="04-lab-2"] .cq4l2-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="04-lab-2"] .cq4l2-fila .b i{display:block;height:100%;border-radius:3px}
+[id="04-lab-2"] .cq4l2-fila.cero{opacity:.4}
+[id="04-lab-2"] .cq4l2-fila .n{text-align:right;white-space:nowrap}
+[id="04-lab-2"] .cq4l2-hh .b i{background:var(--good)}
+[id="04-lab-2"] .cq4l2-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="04-lab-2"] .cq4l2-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="04-lab-2"] .cq4l2-pan>div{flex:1 1 290px;min-width:0}
+[id="04-lab-2"] .cq4l2-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="04-lab-2"] .cq4l2-tb th,[id="04-lab-2"] .cq4l2-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="04-lab-2"] .cq4l2-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="04-lab-2"] .cq4l2-tb td.ok{color:var(--good);font-weight:700}
+[id="04-lab-2"] .cq4l2-tb td.mal{color:var(--warm);font-weight:700}
+[id="04-lab-2"] .cq4l2-tb tr.act td{background:var(--accent-soft)}
+[id="04-lab-2"] .cq4l2-ctl select,[id="04-lab-2"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="04-lab-2"] .cq4l2-tb td:first-child,[id="04-lab-2"] .cq4l2-tb td:nth-child(2),[id="04-lab-2"] .cq4l2-tb td:nth-child(3){letter-spacing:.08em}
+</style>
+<div class="opciones">
+  <label>Meta<select id="cq4l2-meta">
+    <option value="full" selected>Sumador completo: a + b + c_in</option>
+    <option value="half">Medio sumador: a + b</option></select></label>
+  <label>Compuerta<select id="cq4l2-tipo"><option value="cnot" selected>CNOT (1 control)</option><option value="toff">Toffoli (2 controles)</option></select></label>
+  <label>Control 1<select id="cq4l2-c1"></select></label>
+  <label>Control 2 (solo Toffoli)<select id="cq4l2-c2"></select></label>
+  <label>Objetivo<select id="cq4l2-ob"></select></label>
+</div>
+<div class="btns" role="group" aria-label="Armar el circuito">
+  <button type="button" class="primary" id="cq4l2-add">Agregar compuerta</button>
+  <button type="button" id="cq4l2-quita">Quitar la última</button>
+  <button type="button" id="cq4l2-borra">Borrar todo</button>
+  <button type="button" id="cq4l2-pm">Cargar el medio sumador</button>
+  <button type="button" id="cq4l2-pf">Cargar el sumador completo</button>
+</div>
+<div class="cq4l2-caja"><span class="cq4l2-rot" style="text-transform:none">El circuito (q0 = a, q1 = b, q2 = c_in, q3 = 0 al empezar; suma en q2 y acarreo en q3, o en q1 y q3 para el medio sumador)</span><div class="cq4l2-sc" id="cq4l2-c"></div></div>
+<div class="cq4l2-pan">
+  <div class="cq4l2-caja"><span class="cq4l2-rot">Prueba con todas las entradas</span><div class="cq4l2-sc"><table class="cq4l2-tb" id="cq4l2-t"></table></div></div>
+  <div class="cq4l2-caja"><span class="cq4l2-rot" style="text-transform:none">Entrada en superposición: a = |+⟩, b = 1, c_in = 0</span>
+    <div class="cq4l2-amps" id="cq4l2-a"></div><div id="cq4l2-w"></div></div>
+</div>
+<div class="readout texto" id="cq4l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada compuerta es una permutación de los estados base: se puede deshacer aplicándola otra vez. Por eso el circuito entero también es reversible, y las entradas que no se necesitan se conservan en las salidas (a, y b o c_in según el diseño). Un Toffoli se descompone en 6 CNOT y 9 compuertas de un qubit (2 H y 7 T o T†), así que se cuenta el costo elemental con ese factor.</p></div><div class="prose"><p>Esa última línea es el primer atisbo de lo que el curso ha dicho que no es: con una entrada en superposición, el sumador «suma las dos entradas a la vez», pero el resultado es un estado entrelazado de los dos casos, y al medirlo sale uno solo. Para sacar provecho hace falta que la interferencia ordene las amplitudes antes de medir, y eso es lo que arman los capítulos 6 y 7.</p></div></section>
+<section><h2>Conjuntos universales: {H, T, CNOT} y el teorema de Solovay-Kitaev</h2><div class="prose"><p>¿Cuántas compuertas distintas hacen falta? Un <b>conjunto universal</b> (<i>universal gate set</i>) es un conjunto de compuertas con las que se puede aproximar cualquier unitaria sobre <span class="math">n</span> qubits con tanta precisión como se quiera. Hay dos resultados, y conviene separarlos:</p><ol class="steps"><li><span><b>Un qubit más CNOT, exactos.</b> Cualquier unitaria sobre <span class="math">n</span> qubits es un producto de compuertas de un qubit y CNOT (Barenco y otros, 1995). Pero las compuertas de un qubit son un continuo: infinitas.</span></li><li><span><b>Un conjunto finito, aproximado.</b> Las compuertas <span class="math">\{H, T, \mathrm{CNOT}\}</span> bastan para aproximar cualquier unitaria con la precisión que se quiera (Nielsen y Chuang, sección 4.5). Para un qubit, el bosquejo de la idea es: <span class="math">HT</span> y <span class="math">TH</span> son rotaciones de la esfera de Bloch sobre dos ejes distintos por un ángulo que es un múltiplo irracional de <span class="math">\pi</span>, así que sus potencias se acercan tanto como se quiera a cualquier rotación sobre ese eje, y combinar dos ejes cubre toda la esfera.</span></li></ol><p>Hay una advertencia: <b>casi todas las unitarias necesitan un número exponencial de compuertas</b> (un conteo: con <span class="math">g</span> compuertas, los circuitos de largo <span class="math">L</span> son a lo sumo <span class="math">g^L</span>, y las unitarias forman un continuo de dimensión <span class="math">4^n</span>). Que un conjunto sea universal no hace eficiente cada cálculo, sino que existe un circuito. Los algoritmos del curso son las excepciones: unitarias con un circuito corto.</p><p>Y la pregunta práctica es cuántas compuertas cuesta una precisión <span class="math">\varepsilon</span>. La respuesta es el <b>teorema de Solovay-Kitaev</b> (Kitaev, 1997; Solovay lo anunció antes): si un conjunto finito de compuertas de un qubit es cerrado bajo inversas y genera un conjunto denso, cualquier unitaria de un qubit se aproxima con error <span class="math">\varepsilon</span> con <span class="math">O(\log^c (1/\varepsilon))</span> compuertas del conjunto, donde la versión de Dawson y Nielsen da <span class="math">c \approx 3{,}97</span>, y hay un algoritmo clásico que halla la secuencia en tiempo parecido. Lo que importa es que <b>la precisión es barata (polilogarítmica)</b>: pasar de 1 % a <span class="math">10^{-9}</span> de error no multiplica el circuito por mil millones, sino por unos cientos; y como todos los conjuntos universales se traducen entre sí con ese costo, la elección del conjunto es una decisión de ingeniería y no cambia qué es eficiente. Algoritmos posteriores bajan el exponente casi a 1: el de Ross y Selinger sintetiza rotaciones <span class="math">R_z</span> con compuertas <span class="math">\{H, S, T\}</span> con un costo cercano a lineal en <span class="math">\log(1/\varepsilon)</span>.</p><p>En la práctica el conjunto que cuenta es <b>Clifford + T</b>: Clifford son <span class="math">\{H, S, \mathrm{CNOT}\}</span>, que (Gottesman-Knill) un computador clásico simula con eficiencia, y la compuerta <span class="math">T</span> es lo que le da poder cuántico. Por eso, en los códigos de corrección de errores del <a href="11-correccion-de-errores.html">capítulo 11</a>, las Clifford son baratas y las <span class="math">T</span> son las que cuestan caro, y la métrica de un circuito es su número de <span class="math">T</span>.</p></div></section>
+<section><h2>Profundidad, ancho y costo de un circuito</h2><div class="prose"><p>Un circuito se mide con tres números. El <b>ancho</b> (<i>width</i>) es el número de qubits, contando los auxiliares. El <b>tamaño</b> (<i>size</i>) es el número de compuertas. La <b>profundidad</b> (<i>depth</i>) es la longitud del camino más largo: compuertas en qubits distintos se ejecutan a la vez, y se cuentan como una sola capa. El circuito de Bell tiene ancho 2, tamaño 2 y profundidad 2 (el CNOT necesita la salida de la <span class="math">H</span>); el sumador de la figura tiene ancho 4, tamaño 5 y profundidad 5 (cada compuerta toca un qubit que usó la anterior).</p><p>Cada medida cuesta algo distinto. El <b>ancho</b> es la memoria del simulador y los qubits del chip. La <b>profundidad</b> es el tiempo, y como los qubits pierden su estado con el tiempo (decoherencia, <a href="10-ruido-y-decoherencia.html">capítulo 10</a>), un circuito demasiado profundo ya no calcula nada. El <b>tamaño</b> pesa por la tasa de error, y no todas las compuertas pesan igual: las de dos qubits duran más y fallan más (de ordinario, con un error unas diez veces mayor) que las de un qubit, y las <span class="math">T</span> son las caras de una máquina con corrección de errores. Con eso se cuenta el sumador a nivel elemental: cada Toffoli se descompone en 6 CNOT y 9 compuertas de un qubit (2 <span class="math">H</span> y 7 <span class="math">T</span> o <span class="math">T^\dagger</span>, Nielsen y Chuang, fig. 4.9), unas 15 en total, así que el sumador de 5 compuertas se convierte en unas <span class="math">3 + 2 \cdot 15 = 33</span>. El laboratorio de arriba lo calcula.</p><p>Y un chip real agrega un último costo, la conectividad: si dos qubits no son vecinos hay que mover estados con compuertas SWAP, que son tres CNOT cada una. Eso es la <b>transpilación</b> (<i>transpilation</i>), tema del <a href="12-hardware-y-limites.html">capítulo 12</a>. Por eso un buen diseño cuenta compuertas de dos qubits y profundidad, no el número de líneas de código.</p></div><div class="ml"><b>En la práctica</b><p>Los equipos que desarrollan algoritmos cuánticos casi nunca empiezan en un chip: prueban en un simulador de vector de estado, hasta donde alcance la memoria (en un portátil, hacia los 28 a 30 qubits, que es lo que sale de <span class="math">16 \cdot 2^n</span> bytes). Para circuitos más grandes con poco entrelazamiento se usan otras técnicas de simulación (redes de tensores, simuladores de estabilizadores), y para más allá, el hardware real. Las bibliotecas de uso común (Qiskit, Cirq, PennyLane) ofrecen el vector de estado completo, la medición con tiros y los modelos de ruido; cuentan profundidad y tamaño como parte de su análisis de un circuito, y transpilan al conjunto de compuertas del dispositivo antes de ejecutar.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>El estado de <span class="math">n</span> qubits es un vector de <span class="math">2^n</span> amplitudes, el producto tensorial de los qubits cuando no están entrelazados y un vector cualquiera cuando sí lo están. El CNOT, con las compuertas de un qubit, basta para construir cualquier circuito, y con él se simula todo cálculo clásico reversible (Toffoli, sumadores). <b>El estado de <span class="math">n</span> qubits vive en <span class="math">2^n</span> dimensiones, pero solo se accede a él midiendo.</b> El <a href="05-entrelazamiento.html">capítulo 5</a> explota lo que el producto tensorial no puede describir: el entrelazamiento.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es el vector <span class="math">|1\rangle \otimes |0\rangle</span> y en qué posición del vector de cuatro entradas está su único 1?</summary><p>Es <span class="math">(0, 0, 1, 0)</span>, el estado <span class="math">|10\rangle</span>: el 1 está en la posición 2 (contando desde 0), el número binario <span class="math">10</span>.</p></details><details><summary>¿Cuánta memoria pide guardar el vector de estado de 32 qubits?</summary><p><span class="math">2^{32} \cdot 16</span> bytes <span class="math">= 2^{36}</span> bytes <span class="math">= 64</span> GiB.</p></details><details><summary>¿Qué da un CNOT de <span class="math">q_0</span> a <span class="math">q_1</span> sobre <span class="math">|+\rangle|0\rangle</span>, y por qué no es <span class="math">|+\rangle|+\rangle</span>?</summary><p>Da <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>, un estado de Bell. <span class="math">|+\rangle|+\rangle</span> tiene cuatro amplitudes iguales a <span class="math">1/2</span>; este tiene dos amplitudes y no se factoriza.</p></details><details><summary>¿Por qué la AND de dos bits no puede ser una compuerta cuántica, y cómo la rescata la Toffoli?</summary><p>Porque tres entradas distintas dan la misma salida y una unitaria es reversible. La Toffoli conserva <span class="math">a</span> y <span class="math">b</span> y pone <span class="math">ab</span> en un tercer qubit que empieza en 0.</p></details><details><summary>¿Qué profundidad y qué tamaño tiene el circuito con <span class="math">H</span> en <span class="math">q_0</span>, <span class="math">H</span> en <span class="math">q_1</span> y después un CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>?</summary><p>Tamaño 3; profundidad 2, porque las dos <span class="math">H</span> son una sola capa y el CNOT va después.</p></details><details><summary>¿Qué afirma el teorema de Solovay-Kitaev y por qué importa?</summary><p>Que con un conjunto finito y denso de compuertas, cualquier unitaria de un qubit se aproxima con error <span class="math">\varepsilon</span> con <span class="math">O(\log^c(1/\varepsilon))</span> compuertas, así que la precisión es barata y la elección del conjunto no cambia qué es eficiente.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una red de tensores (<i>tensor network</i>) y por qué permite simular circuitos de más de 50 qubits cuando tienen poco entrelazamiento?<small>Pista: busca «tensor network quantum circuit simulation matrix product state».</small></li><li>¿Hasta cuántos qubits simulan hoy los simuladores de estabilizadores y para qué los usan quienes diseñan códigos de corrección de errores?<small>Pista: busca «Stim stabilizer circuit simulator».</small></li><li>¿Qué compuertas de dos qubits usan de forma nativa los chips de superconductores y los de iones atrapados (CZ, iSWAP, Mølmer-Sørensen)?<small>Pista: busca «native two-qubit gates superconducting trapped ion».</small></li><li>¿Cuántas compuertas <span class="math">T</span> cuesta, según Ross y Selinger, sintetizar una rotación con error <span class="math">10^{-10}</span>, y por qué su costo se considera casi óptimo?<small>Pista: busca «Ross Selinger optimal Clifford+T z-rotations T-count».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/9503016" target="_blank" rel="noopener">Barenco y otros: Elementary gates for quantum computation (1995) <small>el artículo que muestra que las compuertas de un qubit y el CNOT bastan, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/0505030" target="_blank" rel="noopener">Dawson y Nielsen: The Solovay-Kitaev algorithm <small>una exposición clara del teorema y su algoritmo, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/1403.2975" target="_blank" rel="noopener">Ross y Selinger: Optimal ancilla-free Clifford+T approximation of z-rotations <small>cómo sintetizar rotaciones con Clifford + T con costo casi óptimo, en inglés</small></a><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information" target="_blank" rel="noopener">IBM Quantum Learning: Basics of quantum information <small>el curso de IBM, con su sección de varios sistemas y circuitos en Qiskit, en inglés</small></a><a class="vid" href="https://www.theory.caltech.edu/~preskill/" target="_blank" rel="noopener">John Preskill: página con sus notas de curso (Caltech) <small>desde ahí se llega a las notas gratuitas de los cursos de computación cuántica de Caltech (Ph219), en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="04-lab-1"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq4l1-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const NMAX = 5, S42 = 42;
+let n = 3, gates = [], s, medidas = null;
+const selQ = $("#cq4l1-q"), selT = $("#cq4l1-t"), rn = $("#cq4l1-n");
+function aplica(st, g) { if (g.g === "X" && g.c) Q.cnot(st, g.c[0], g.q); else Q.aplicar(st, Q.G[g.g], g.q); }
+function recalcula() { s = Q.estado(Math.min(n, NMAX)); gates.forEach(g => aplica(s, g)); }
+function tam(b) {
+  const u = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
+  let k = 0, v = b;
+  while (v >= 1024 && k < u.length - 1) { v /= 1024; k++; }
+  return fmt(v, v % 1 === 0 ? 0 : 1) + " " + u[k];
+}
+function opciones() {
+  const m = Math.min(n, NMAX);
+  [selQ, selT].forEach((sel, j) => {
+    const prev = sel.value;
+    sel.innerHTML = Array.from({ length: m }, (_, i) => `<option value="${i}">q${i}</option>`).join("");
+    sel.value = prev !== "" && +prev < m ? prev : String(j === 1 ? Math.min(1, m - 1) : 0);
+  });
+}
+function pureza() {
+  const m = Math.min(n, NMAX), N = 1 << m, h = N / 2;
+  let a = 0, d = 0, br = 0, bi = 0;
+  for (let i = 0; i < h; i++) {
+    const r0 = s.re[i], i0 = s.im[i], r1 = s.re[i + h], i1 = s.im[i + h];
+    a += r0 * r0 + i0 * i0; d += r1 * r1 + i1 * i1;
+    br += r0 * r1 + i0 * i1; bi += r0 * i1 - i0 * r1;
+  }
+  return a * a + d * d + 2 * (br * br + bi * bi);
+}
+function dibuja() {
+  const m = Math.min(n, NMAX), vis = n <= NMAX;
+  ["H", "X", "T", "C", "B"].forEach(k => { $("#cq4l1-" + k).disabled = !vis; });
+  $("#cq4l1-M").disabled = !vis;
+  selQ.disabled = selT.disabled = !vis;
+  $("#cq4l1-no").textContent = n;
+  const cols = gates.map(g => [g]);
+  $("#cq4l1-c").innerHTML = vis ? circ(m, cols.length ? cols : [[]], undefined, "Circuito de " + m + " qubits con " + gates.length + " compuertas") : "<p class=\"hint\">Con más de 5 qubits no se dibuja el circuito: la tabla ya no cabe.</p>";
+  $("#cq4l1-a").innerHTML = vis ? filasAmp(s) : "<p class=\"hint\">Con n = " + n + " la tabla tendría " + fmtN(2 ** n) + " filas.</p>";
+  $("#cq4l1-w").innerHTML = vis ? rueda() : "";
+  const filas = Array.from(new Set([10, 20, 30, 40, 50, n])).sort((x, y) => x - y);
+  $("#cq4l1-m").innerHTML = "<tr><th>n</th><th>amplitudes 2ⁿ</th><th>memoria</th></tr>" + filas.map(k =>
+    `<tr${k === n ? ' class="act"' : ""}><td>${k}</td><td>${(1n << BigInt(k)).toLocaleString("de-DE")}</td><td>${tam(16 * 2 ** k)}</td></tr>`).join("");
+  $("#cq4l1-h").innerHTML = medidas ? histo(medidas, m, 1000) : "<p class=\"hint\">Pulsa «Medir 1000 veces».</p>";
+  const bytes = 16 * 2 ** n;
+  let juicio;
+  if (bytes < 2 ** 30) juicio = "cabe holgado en cualquier portátil.";
+  else if (bytes < 2 ** 34) juicio = "cabe en un portátil de 16 GiB, pero ya pesa.";
+  else if (bytes === 2 ** 34) juicio = "es toda la RAM de un portátil de 16 GiB: no queda lugar para nada más.";
+  else if (bytes <= 2 ** 40) juicio = "pide un servidor con mucha memoria.";
+  else if (bytes < 2 ** 50) juicio = "pasa de lo que tiene un servidor: harían falta muchos nodos.";
+  else juicio = "supera la memoria de cualquier computador que puedas comprar.";
+  let ent = "";
+  if (vis && n >= 2) { const p = pureza(); ent = " Pureza de q0: " + fmt(p, 3) + (p > 0.999 ? " (q0 está separado del resto)." : " (q0 está entrelazado con el resto)."); }
+  $("#cq4l1-out").innerHTML = "<span>n = " + n + ": 2<sup>" + n + "</sup> = " + (1n << BigInt(n)).toLocaleString("de-DE") + " amplitudes de 16 bytes, <b>" + tam(bytes) + "</b>, " + juicio + ent + "</span>";
+}
+function pon(g) { if (gates.length >= 12) gates.shift(); gates.push(g); medidas = null; recalcula(); dibuja(); }
+rn.addEventListener("input", () => { n = +rn.value; gates = []; medidas = null; opciones(); recalcula(); dibuja(); });
+$("#cq4l1-H").addEventListener("click", () => pon({ g: "H", q: +selQ.value }));
+$("#cq4l1-X").addEventListener("click", () => pon({ g: "X", q: +selQ.value }));
+$("#cq4l1-T").addEventListener("click", () => pon({ g: "T", q: +selQ.value }));
+$("#cq4l1-C").addEventListener("click", () => { const c = +selQ.value, t = +selT.value; if (c !== t) pon({ g: "X", q: t, c: [c] }); else $("#cq4l1-out").innerHTML = "<span class=\"warn\">El control y el objetivo del CNOT deben ser qubits distintos.</span>"; });
+$("#cq4l1-B").addEventListener("click", () => { if (n < 2) { $("#cq4l1-out").innerHTML = "<span class=\"warn\">Bell necesita al menos 2 qubits.</span>"; return; } gates = [{ g: "H", q: 0 }, { g: "X", q: 1, c: [0] }]; medidas = null; recalcula(); dibuja(); });
+$("#cq4l1-M").addEventListener("click", () => { medidas = Q.muestrear(s, 1000, Q.azar(S42)); dibuja(); });
+$("#cq4l1-R").addEventListener("click", () => { gates = []; medidas = null; recalcula(); dibuja(); });
+opciones(); recalcula(); dibuja();
+})();
+</script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="04-lab-2"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq4l2-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const ROT = ["a", "b", "cin", "0"];
+let gates = [], meta = "full";
+const sel = id => $("#cq4l2-" + id);
+["c1", "c2", "ob"].forEach(id => { sel(id).innerHTML = [0, 1, 2, 3].map(i => `<option value="${i}">q${i} (${ROT[i]})</option>`).join(""); });
+sel("c1").value = "0"; sel("c2").value = "1"; sel("ob").value = "3";
+function corre(entrada, h) {
+  const st = Q.estado(4);
+  entrada.forEach((b, i) => { if (b) Q.aplicar(st, Q.G.X, i); });
+  if (h) Q.aplicar(st, Q.G.H, 0);
+  gates.forEach(g => Q.aplicar(st, Q.G.X, g.q, g.c));
+  return st;
+}
+function bitsDe(st) {
+  const p = Q.probs(st); let k = 0;
+  p.forEach((x, i) => { if (x > p[k]) k = i; });
+  return Q.etiqueta(4, k).split("").map(Number);
+}
+function profundidad() {
+  const nivel = [0, 0, 0, 0]; let d = 0;
+  gates.forEach(g => { const qs = [g.q, ...g.c], l = 1 + Math.max(...qs.map(q => nivel[q])); qs.forEach(q => { nivel[q] = l; }); d = Math.max(d, l); });
+  return d;
+}
+function dibuja() {
+  $("#cq4l2-c").innerHTML = circ(4, gates.length ? gates.map(g => [{ g: "X", q: g.q, c: g.c }]) : [[]], undefined, "Circuito reversible de " + gates.length + " compuertas sobre 4 qubits", ROT);
+  const entradas = [];
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) if (meta === "full" || c === 0) entradas.push([a, b, c]);
+  let buenas = 0;
+  const filas = entradas.map(e => {
+    const o = bitsDe(corre([e[0], e[1], e[2], 0])), suma = e[0] + e[1] + e[2];
+    const sq = meta === "full" ? 2 : 1, esp = [suma & 1, suma >> 1];
+    const ok = o[sq] === esp[0] && o[3] === esp[1];
+    if (ok) buenas++;
+    return `<tr><td>${e.join("")}</td><td>${o.join("")}</td><td>s=${esp[0]} cout=${esp[1]}</td><td class="${ok ? "ok" : "mal"}">${ok ? "✓" : "✗"}</td></tr>`;
+  });
+  $("#cq4l2-t").innerHTML = `<tr><th>entrada a b ${meta === "full" ? "c_in" : "(c_in = 0)"}</th><th>salida q0 q1 q2 q3</th><th>esperado</th><th></th></tr>` + filas.join("");
+  const sp = corre([0, 1, 0, 0], true);
+  $("#cq4l2-a").innerHTML = filasAmp(sp, true);
+  $("#cq4l2-w").innerHTML = rueda();
+  const nc = gates.filter(g => g.c.length === 1).length, nt = gates.filter(g => g.c.length === 2).length;
+  const todas = entradas.length, ok = buenas === todas;
+  $("#cq4l2-out").innerHTML = "<span>" + (gates.length ? `Circuito de ${gates.length} compuertas (${nc} CNOT, ${nt} Toffoli), profundidad ${profundidad()}, unas ${nc + 15 * nt} compuertas elementales. ` : "Todavía no hay compuertas. ") +
+    `<b class="${ok ? "ok" : "warn"}">${buenas} de ${todas} entradas correctas${ok ? ": el circuito suma." : "."}</b></span>`;
+}
+function agrega() {
+  const tipo = sel("tipo").value, c1 = +sel("c1").value, c2 = +sel("c2").value, ob = +sel("ob").value;
+  const c = tipo === "cnot" ? [c1] : [c1, c2];
+  if (new Set([...c, ob]).size !== c.length + 1) { $("#cq4l2-out").innerHTML = "<span class=\"warn\">Los controles y el objetivo deben ser qubits distintos.</span>"; return; }
+  if (gates.length >= 14) gates.shift();
+  gates.push({ q: ob, c }); dibuja();
+}
+sel("add").addEventListener("click", agrega);
+sel("quita").addEventListener("click", () => { gates.pop(); dibuja(); });
+sel("borra").addEventListener("click", () => { gates = []; dibuja(); });
+sel("meta").addEventListener("change", () => { meta = sel("meta").value; dibuja(); });
+sel("pm").addEventListener("click", () => { gates = [{ q: 3, c: [0, 1] }, { q: 1, c: [0] }]; sel("meta").value = meta = "half"; dibuja(); });
+sel("pf").addEventListener("click", () => { gates = [{ q: 3, c: [0, 1] }, { q: 1, c: [0] }, { q: 3, c: [1, 2] }, { q: 2, c: [1] }, { q: 1, c: [0] }]; sel("meta").value = meta = "full"; dibuja(); });
+sel("tipo").addEventListener("change", () => { sel("c2").disabled = sel("tipo").value === "cnot"; });
+sel("c2").disabled = true;
+dibuja();
+})();
+</script>
+</body>
+</html>

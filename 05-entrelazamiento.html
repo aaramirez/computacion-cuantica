@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrelazamiento · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="entrelazamiento">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 12</span><h1>Entrelazamiento, la desigualdad de Bell y la teleportación</h1><p class="lede">Dos qubits pueden quedar en un estado que no se describe por partes: ninguno de los dos tiene estado propio, y sin embargo sus resultados al medir están perfectamente ligados. Este capítulo reconoce esos estados con una cuenta de una línea, los prepara con una Hadamard y una compuerta NO controlada, y muestra con el juego CHSH que ninguna estrategia con respuestas decididas de antemano gana más del 75 %, mientras que un par entrelazado llega al 85,36 %. Con el mismo recurso demuestra que un estado desconocido no se puede clonar, teleporta un qubit con dos bits clásicos, envía dos bits con un solo qubit y explica por qué nada de esto permite mandar mensajes más rápido que la luz.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: el simulador ya tiene la compuerta NO controlada (CNOT, del inglés controlled NOT). Aquí gana dos cosas: una lectura que dice si un estado de dos qubits es separable o entrelazado, y los protocolos con nombre propio (el juego CHSH y la teleportación), que corren sobre tres qubits con medición y corrección.</i></p></div></section>
+<section><h2>Estados separables y entrelazados</h2><div class="prose"><p>Un estado de dos qubits es <b>separable</b> (<i>separable</i>, o estado producto) si se puede escribir como <span class="math">|\psi\rangle \otimes |\varphi\rangle</span>: cada qubit tiene su propio estado, y el conjunto es solo la suma de las partes. Es <b>entrelazado</b> (<i>entangled</i>) si no. El <a href="04-varios-qubits.html">capítulo 4</a> mostró un ejemplo, <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>; aquí hace falta un criterio que sirva para cualquier estado.</p><p>Escribe el estado como <span class="math">c_{00}|00\rangle + c_{01}|01\rangle + c_{10}|10\rangle + c_{11}|11\rangle</span> y ordena las cuatro amplitudes en una matriz <span class="math">C</span> de <span class="math">2 \times 2</span>. Si es un producto, <span class="math">c_{ij} = a_i b_j</span> (con <span class="math">a</span> las amplitudes del primer qubit y <span class="math">b</span> las del segundo), así que <span class="math">C</span> es el producto externo <span class="math">a\,b^T</span>, una matriz de <b>rango 1</b> y de determinante cero:</p><div class="math-display">c_{00}c_{11} - c_{01}c_{10} = a_0b_0a_1b_1 - a_0b_1a_1b_0 = 0.</div><p>Al revés, si el determinante es cero, las dos filas de <span class="math">C</span> son proporcionales, y eso es justo escribir <span class="math">C = a\,b^T</span>. Es decir: <b>un estado puro de dos qubits es separable si y solo si <span class="math">c_{00}c_{11} = c_{01}c_{10}</span></b>. La cantidad <span class="math">2\,|c_{00}c_{11} - c_{01}c_{10}|</span> (la <i>concurrencia</i>, <i>concurrence</i>) va de 0 (separable) a 1 (entrelazamiento máximo). Algunos casos:</p><ul><li><span class="math">|+\rangle|0\rangle = (|00\rangle + |10\rangle)/\sqrt{2}</span>: <span class="math">c_{00}c_{11} = 0</span> y <span class="math">c_{01}c_{10} = 0</span>. Separable.</li><li><span class="math">|+\rangle|+\rangle = (|00\rangle + |01\rangle + |10\rangle + |11\rangle)/2</span>: <span class="math">\tfrac14 - \tfrac14 = 0</span>. Separable, aunque «parezca» más complicado.</li><li><span class="math">(|00\rangle + |01\rangle + |10\rangle - |11\rangle)/2</span> (es lo que sale de una <span class="math">Z</span> controlada, <span class="math">CZ</span>, del inglés <i>controlled-Z</i>, sobre <span class="math">|+\rangle|+\rangle</span>): <span class="math">-\tfrac14 - \tfrac14 = -\tfrac12</span>, concurrencia 1. Entrelazado.</li><li><span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>: <span class="math">\tfrac12 - 0 = \tfrac12</span>, concurrencia 1. Entrelazado.</li></ul><p>La forma general de esta idea es la <b>descomposición de Schmidt</b> (<i>Schmidt decomposition</i>): toda <span class="math">C</span> se escribe con la descomposición en valores singulares y el número de valores singulares distintos de cero dice cuánto se entrelaza. Con uno solo, el estado es separable.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en dos cajas selladas, una con un guante izquierdo y otra con un guante derecho, que se reparten al azar entre dos personas y se envían lejos. Cuando una abre su caja y ve un guante izquierdo, sabe al instante que la otra tiene el derecho. Eso es <b>correlación</b>, y no tiene nada de misterioso: los guantes ya eran lo que eran desde antes de abrir las cajas. Con el entrelazamiento hay algo más fuerte: el resultado no estaba decidido de antemano y, además, lo que ves depende de <b>cómo decides mirar</b>. Donde falla la analogía es lo que dice el juego CHSH de este capítulo.</p></div><div class="prose"><p>En este estado de dos qubits, cada uno por separado no tiene estado propio: un observador que solo ve el qubit 0 de <span class="math">|\Phi^+\rangle</span> obtiene 0 o 1 con probabilidad <span class="math">1/2</span>, sin importar qué base use, como una moneda perfecta. La información está en la relación entre los dos, no en ninguno. (En el simulador del capítulo 4, la «pureza» de <span class="math">q_0</span> lo midió: 1 para un estado separable, 0,5 para el entrelazamiento máximo.) Y casi todo vector de <span class="math">\mathbb{C}^4</span> es entrelazado: los separables son un conjunto de dimensión más baja, así que un estado elegido al azar casi seguro no lo es.</p></div></section>
+<section><h2>Los cuatro estados de Bell y cómo prepararlos</h2><div class="prose"><p>Los cuatro estados de entrelazamiento máximo de dos qubits son los <b>estados de Bell</b> (<i>Bell states</i>):</p><div class="math-display">|\Phi^\pm\rangle = \frac{|00\rangle \pm |11\rangle}{\sqrt{2}}, \qquad |\Psi^\pm\rangle = \frac{|01\rangle \pm |10\rangle}{\sqrt{2}}.</div><p>Son ortonormales, así que forman una base de <span class="math">\mathbb{C}^4</span> (la <b>base de Bell</b>), y todos tienen la misma propiedad: cada qubit solo es una moneda perfecta, y juntos están perfectamente correlacionados. La fórmula general es <span class="math">|\beta_{ab}\rangle = (|0, b\rangle + (-1)^a |1, 1 \oplus b\rangle)/\sqrt{2}</span>, y se prepara con el mismo circuito para los cuatro: parte de la base computacional <span class="math">|ab\rangle</span>, aplica <span class="math">H</span> en <span class="math">q_0</span> y luego CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>.</p><ul><li><span class="math">|00\rangle \to |\Phi^+\rangle</span>: <span class="math">H</span> da <span class="math">(|00\rangle + |10\rangle)/\sqrt{2}</span> y el CNOT lo lleva a <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>.</li><li><span class="math">|10\rangle \to |\Phi^-\rangle</span>: <span class="math">H</span> da <span class="math">(|00\rangle - |10\rangle)/\sqrt{2}</span> y el CNOT lo lleva a <span class="math">(|00\rangle - |11\rangle)/\sqrt{2}</span>.</li><li><span class="math">|01\rangle \to |\Psi^+\rangle</span> y <span class="math">|11\rangle \to |\Psi^-\rangle</span>, igual.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 346" style="min-width:800px" role="img" aria-label="Los cuatro estados de Bell. Un circuito con una compuerta H en el qubit cero y un CNOT hacia el qubit uno convierte la entrada 00 en Phi más, 10 en Phi menos, 01 en Psi más y 11 en Psi menos. En la base Z, Phi da bits iguales y Psi bits distintos. En la base X, Phi más y Psi más dan resultados iguales y Phi menos y Psi menos, distintos." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LOS CUATRO ESTADOS DE BELL: UN CIRCUITO Y DOS BITS QUE LOS DISTINGUEN</text>
+<text x="62" y="94" class="t t-s t-b t-mono" text-anchor="end">|a⟩</text>
+<line x1="68" y1="90" x2="200" y2="90" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="62" y="150" class="t t-s t-b t-mono" text-anchor="end">|b⟩</text>
+<line x1="68" y1="146" x2="200" y2="146" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="90.0" y="76" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="104.0" y="94.5" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="168.0" y1="90" x2="168.0" y2="146" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="168.0" cy="90" r="4.5" style="fill:var(--ink)"/>
+<circle cx="168.0" cy="146" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="157.0" y1="146" x2="179.0" y2="146" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="168.0" y1="135" x2="168.0" y2="157" style="stroke:var(--accent);stroke-width:1.6" />
+<text x="110" y="60" class="t t-xs t-m" text-anchor="middle">preparación (la misma para los cuatro)</text>
+<text x="20" y="186" class="t t-s" text-anchor="start">Entra |ab⟩ y sale |β_ab⟩ =</text>
+<text x="20" y="204" class="t t-s" text-anchor="start">(|0,b⟩ + (−1)ᵃ |1,1⊕b⟩)/√2.</text>
+<text x="20" y="222" class="t t-s t-m" text-anchor="start">Medir en la base de Bell: el circuito al revés.</text>
+<rect x="20" y="244" width="860" height="84" rx="6" class="caja"/>
+<text x="450" y="270" class="t t-s" text-anchor="middle">Φ y Ψ se distinguen por la base Z (bits iguales o distintos); + y − se distinguen por la base X.</text>
+<text x="450" y="292" class="t t-s" text-anchor="middle">Dos preguntas de sí o no, una en cada base, identifican uno de los cuatro estados. Cada qubit suelto es una moneda perfecta.</text>
+<text x="450" y="314" class="t t-s t-m" text-anchor="middle">Y la correlación perfecta vale en dos bases a la vez: ahí está lo que ninguna regla «decidida de antemano» explica.</text>
+<rect x="350" y="44" width="530" height="184" rx="6" class="caja"/>
+<text x="394" y="66" class="t t-xs t-b t-m" text-anchor="middle">entrada</text>
+<text x="495" y="66" class="t t-xs t-b t-m" text-anchor="middle">estado</text>
+<text x="680" y="66" class="t t-xs t-b t-m" text-anchor="middle">en Z</text>
+<text x="780" y="66" class="t t-xs t-b t-m" text-anchor="middle">en X</text>
+<text x="394" y="96" class="t t-s t-b t-mono" text-anchor="middle">|00⟩</text>
+<text x="495" y="96" class="t t-s t-mono" text-anchor="middle">Φ⁺ = (|00⟩ + |11⟩)/√2</text>
+<text x="680" y="96" class="t t-s" text-anchor="middle" style="fill:var(--accent)">iguales</text>
+<text x="780" y="96" class="t t-s" text-anchor="middle" style="fill:var(--accent)">iguales</text>
+<line x1="364" y1="112" x2="866" y2="112" style="stroke:var(--line);stroke-width:1" />
+<text x="394" y="128" class="t t-s t-b t-mono" text-anchor="middle">|10⟩</text>
+<text x="495" y="128" class="t t-s t-mono" text-anchor="middle">Φ⁻ = (|00⟩ − |11⟩)/√2</text>
+<text x="680" y="128" class="t t-s" text-anchor="middle" style="fill:var(--accent)">iguales</text>
+<text x="780" y="128" class="t t-s" text-anchor="middle" style="fill:var(--warm)">distintos</text>
+<line x1="364" y1="144" x2="866" y2="144" style="stroke:var(--line);stroke-width:1" />
+<text x="394" y="160" class="t t-s t-b t-mono" text-anchor="middle">|01⟩</text>
+<text x="495" y="160" class="t t-s t-mono" text-anchor="middle">Ψ⁺ = (|01⟩ + |10⟩)/√2</text>
+<text x="680" y="160" class="t t-s" text-anchor="middle" style="fill:var(--warm)">distintos</text>
+<text x="780" y="160" class="t t-s" text-anchor="middle" style="fill:var(--accent)">iguales</text>
+<line x1="364" y1="176" x2="866" y2="176" style="stroke:var(--line);stroke-width:1" />
+<text x="394" y="192" class="t t-s t-b t-mono" text-anchor="middle">|11⟩</text>
+<text x="495" y="192" class="t t-s t-mono" text-anchor="middle">Ψ⁻ = (|01⟩ − |10⟩)/√2</text>
+<text x="680" y="192" class="t t-s" text-anchor="middle" style="fill:var(--warm)">distintos</text>
+<text x="780" y="192" class="t t-s" text-anchor="middle" style="fill:var(--warm)">distintos</text>
+
+</svg></div><figcaption><b>Los estados de Bell.</b> A la izquierda, el circuito que los prepara (<span class="math">H</span> en <span class="math">q_0</span> y CNOT) y la entrada que da cada uno. A la derecha, qué resultados salen al medirlos en la base <span class="math">Z</span> y qué los distingue: <span class="math">\Phi</span> da bits iguales y <span class="math">\Psi</span> da bits distintos; el signo <span class="math">+</span> o <span class="math">-</span> solo se ve cambiando de base.</figcaption></figure><div class="prose"><p>Para medir en la base de Bell se corre el circuito al revés: CNOT, después <span class="math">H</span> en <span class="math">q_0</span>, y se mide; el resultado <span class="math">m_0 m_1</span> dice cuál de los cuatro era (esa medición es la que usa la teleportación). Un detalle de estas parejas, que el juego CHSH de la sección siguiente va a aprovechar: <span class="math">|\Phi^+\rangle</span> también se puede escribir <span class="math">(|{+}{+}\rangle + |{-}{-}\rangle)/\sqrt{2}</span>. Si Alicia y Beto miden los dos en la base <span class="math">X</span> en vez de la <span class="math">Z</span>, también obtienen siempre el mismo resultado. La correlación perfecta vale en dos bases a la vez, y un valor «decidido de antemano» para la base <span class="math">Z</span> no explica también el de la <span class="math">X</span>: eso es lo que formaliza la sección siguiente.</p></div></section>
+<section><h2>EPR y la desigualdad CHSH: el límite clásico 2 y el cuántico 2√2</h2><div class="prose"><p>En 1935 Einstein, Podolsky y Rosen (EPR) publicaron un argumento: si medir una partícula te permite predecir con certeza una propiedad de otra, lejana, sin tocarla, esa propiedad ya existía; luego la mecánica cuántica, que no la tiene escrita en el estado, estaría <b>incompleta</b> y debería haber <b>variables ocultas</b> (<i>hidden variables</i>) que la completen. Se llama <b>realismo local</b> (<i>local realism</i>) a la combinación de dos ideas razonables: los resultados están determinados de antemano (realismo) y lo que se hace aquí no cambia al instante lo que pasa allá (localidad). Durante casi treinta años pareció una pregunta filosófica. En 1964, John Bell demostró que no lo es: cualquier teoría de variables ocultas locales cumple unas desigualdades que la mecánica cuántica viola. La versión que se prueba en laboratorios es de Clauser, Horne, Shimony y Holt (<b>CHSH</b>, 1969).</p><h3>El juego CHSH</h3><p>Hay un árbitro, Alicia y Beto. Se pueden poner de acuerdo antes, pero después no pueden comunicarse. El árbitro elige dos bits al azar, <span class="math">x</span> para Alicia e <span class="math">y</span> para Beto. Alicia responde un bit <span class="math">a</span> y Beto un bit <span class="math">b</span>. <b>Ganan si <span class="math">a \oplus b = x \wedge y</span></b>: las respuestas deben ser iguales, salvo cuando <span class="math">x = y = 1</span>, donde deben ser distintas.</p></div><figure class="fig fig-esquema" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 388" style="min-width:800px" role="img" aria-label="El juego CHSH. Un árbitro entrega un bit x a Alicia y un bit y a Beto. Ellos responden bits a y b sin comunicarse y ganan si a o exclusivo b es igual a x y y. Con el par entrelazado y los ángulos de medición del curso, Alicia 0 y pi sobre 4, Beto pi sobre 8 y menos pi sobre 8, ganan con probabilidad 0,8536 en cada una de las cuatro combinaciones. La mejor estrategia clásica gana 0,75." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c05f2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05f2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05f2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c05f2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL JUEGO CHSH: GANAN SI a ⊕ b = x ∧ y, SIN HABLARSE</text>
+<rect x="360" y="40" width="180" height="40" rx="6" class="caja" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/>
+<text x="450" y="56" class="t t-s t-b" text-anchor="middle">Árbitro</text>
+<text x="450" y="72" class="t t-xs t-m" text-anchor="middle">elige x, y al azar</text>
+<rect x="40" y="140" width="220" height="64" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="150" y="162" class="t t-s t-b" text-anchor="middle">Alicia</text>
+<text x="150" y="182" class="t t-s" text-anchor="middle">ve x, responde a</text>
+<text x="150" y="198" class="t t-xs t-m" text-anchor="middle">(qubit q0 del par)</text>
+<rect x="640" y="140" width="220" height="64" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="750" y="162" class="t t-s t-b" text-anchor="middle">Beto</text>
+<text x="750" y="182" class="t t-s" text-anchor="middle">ve y, responde b</text>
+<text x="750" y="198" class="t t-xs t-m" text-anchor="middle">(qubit q1 del par)</text>
+<line x1="400" y1="80" x2="190" y2="138" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c05f2-a)"/>
+<text x="270" y="104" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">x</text>
+<line x1="500" y1="80" x2="710" y2="138" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#c05f2-g)"/>
+<text x="630" y="104" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">y</text>
+<line x1="150" y1="204" x2="150" y2="232" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#c05f2-a)"/>
+<text x="166" y="226" class="t t-s t-b" text-anchor="start">a</text>
+<line x1="750" y1="204" x2="750" y2="232" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#c05f2-g)"/>
+<text x="766" y="226" class="t t-s t-b" text-anchor="start">b</text>
+<line x1="280" y1="172" x2="620" y2="172" style="stroke:var(--warm);stroke-width:1.5;stroke-dasharray:6 5" />
+<text x="450" y="164" class="t t-s" text-anchor="middle" style="fill:var(--warm)">sin comunicación</text>
+<text x="450" y="192" class="t t-xs t-m" text-anchor="middle">(solo comparten el par entrelazado)</text>
+<rect x="20" y="244" width="560" height="128" rx="6" class="caja"/>
+<text x="70" y="264" class="t t-xs t-b t-m" text-anchor="middle">x y</text>
+<text x="150" y="264" class="t t-xs t-b t-m" text-anchor="middle">quieren</text>
+<text x="290" y="264" class="t t-xs t-b t-m" text-anchor="middle">ángulo de Alicia</text>
+<text x="400" y="264" class="t t-xs t-b t-m" text-anchor="middle">ángulo de Beto</text>
+<text x="515" y="264" class="t t-xs t-b t-m" text-anchor="middle">gana con</text>
+<text x="70" y="288" class="t t-s t-mono" text-anchor="middle">0 0</text>
+<text x="150" y="288" class="t t-s t-mono" text-anchor="middle">a = b</text>
+<text x="290" y="288" class="t t-s t-mono" text-anchor="middle">0</text>
+<text x="400" y="288" class="t t-s t-mono" text-anchor="middle">π/8</text>
+<text x="515" y="288" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">0,8536</text>
+<text x="70" y="310" class="t t-s t-mono" text-anchor="middle">0 1</text>
+<text x="150" y="310" class="t t-s t-mono" text-anchor="middle">a = b</text>
+<text x="290" y="310" class="t t-s t-mono" text-anchor="middle">0</text>
+<text x="400" y="310" class="t t-s t-mono" text-anchor="middle">−π/8</text>
+<text x="515" y="310" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">0,8536</text>
+<text x="70" y="332" class="t t-s t-mono" text-anchor="middle">1 0</text>
+<text x="150" y="332" class="t t-s t-mono" text-anchor="middle">a = b</text>
+<text x="290" y="332" class="t t-s t-mono" text-anchor="middle">π/4</text>
+<text x="400" y="332" class="t t-s t-mono" text-anchor="middle">π/8</text>
+<text x="515" y="332" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">0,8536</text>
+<text x="70" y="354" class="t t-s t-mono" text-anchor="middle">1 1</text>
+<text x="150" y="354" class="t t-s t-mono" text-anchor="middle">a ≠ b</text>
+<text x="290" y="354" class="t t-s t-mono" text-anchor="middle">π/4</text>
+<text x="400" y="354" class="t t-s t-mono" text-anchor="middle">−π/8</text>
+<text x="515" y="354" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">0,8536</text>
+<rect x="600" y="244" width="280" height="128" rx="6" class="caja"/>
+<text x="740" y="264" class="t t-xs t-b t-m" text-anchor="middle">tasa de victoria</text>
+<rect x="620" y="282" width="240" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="620" y="282" width="120" height="16" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="620" y="316" class="t t-s" text-anchor="start">clásica: 0,75 (S ≤ 2)</text>
+<rect x="620" y="328" width="240" height="16" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="620" y="328" width="170" height="16" rx="3" class="caja" style="fill:var(--good);stroke:var(--good)"/>
+<text x="620" y="362" class="t t-s" text-anchor="start">par entrelazado: 0,8536 (S = 2√2)</text>
+
+</svg></div><figcaption><b>El juego CHSH.</b> El árbitro reparte <span class="math">x</span> e <span class="math">y</span>; Alicia y Beto responden <span class="math">a</span> y <span class="math">b</span> sin hablarse. Ganan si <span class="math">a \oplus b = x \wedge y</span>. A la derecha, el mejor plan clásico (75 %) frente al par entrelazado con los ángulos de medición del curso (85,36 %).</figcaption></figure><div class="prose"><p><b>Con recursos clásicos, ganan a lo sumo el 75 %.</b> Una estrategia determinista es una función <span class="math">a(x)</span> y una <span class="math">b(y)</span>. Para ganar las cuatro combinaciones habría que cumplir</p><div class="math-display">a(0) \oplus b(0) = 0,\quad a(0) \oplus b(1) = 0,\quad a(1) \oplus b(0) = 0,\quad a(1) \oplus b(1) = 1.</div><p>Suma las cuatro ecuaciones (módulo 2). A la izquierda, cada variable aparece exactamente dos veces y todo se cancela: <span class="math">0</span>. A la derecha, <span class="math">0 + 0 + 0 + 1 = 1</span>. Contradicción: nunca se pueden cumplir las cuatro, y como mucho se ganan tres de las cuatro combinaciones, o sea el 75 % (por ejemplo, las dos responden siempre 0). Si usan azar compartido, es un promedio de estrategias deterministas y tampoco supera el 75 %. En términos de correlaciones <span class="math">E_{xy}</span> (el promedio de <span class="math">(-1)^{a \oplus b}</span> con las entradas <span class="math">x, y</span>), esto es la desigualdad CHSH:</p><div class="math-display">S = E_{00} + E_{01} + E_{10} - E_{11}, \qquad |S| \le 2.</div><p>(Con valores <span class="math">A_x, B_y \in \{\pm 1\}</span>, <span class="math">S = A_0(B_0 + B_1) + A_1(B_0 - B_1)</span>: uno de los dos paréntesis vale 0 y el otro <span class="math">\pm 2</span>, así que <span class="math">|S| \le 2</span>.) La relación entre las dos formas es: tasa de victoria <span class="math">= \tfrac12 + S/8</span>, así que el 75 % es <span class="math">S = 2</span>.</p><p><b>Con un par entrelazado, ganan el 85,36 %.</b> Alicia y Beto comparten <span class="math">|\Phi^+\rangle</span> (Alicia tiene <span class="math">q_0</span>, Beto <span class="math">q_1</span>). Cada uno mide su qubit en una base rotada: la del vector <span class="math">\cos\phi\,|0\rangle + \sin\phi\,|1\rangle</span> y su ortogonal, y el resultado es 0 si sale el primero. La amplitud de que ambos obtengan 0 es</p><div class="math-display">\bigl(\langle\phi_A| \otimes \langle\phi_B|\bigr)|\Phi^+\rangle = \frac{\cos\phi_A\cos\phi_B + \sin\phi_A\sin\phi_B}{\sqrt{2}} = \frac{\cos(\phi_A - \phi_B)}{\sqrt{2}},</div><p>y la de que ambos obtengan 1 es la misma. Entonces <span class="math">P(a = b) = \cos^2(\phi_A - \phi_B)</span> y <span class="math">E = \cos\bigl(2(\phi_A - \phi_B)\bigr)</span>: la correlación depende solo de la diferencia entre los ángulos. Los ángulos del curso son <span class="math">\phi_A = 0</span> si <span class="math">x = 0</span> y <span class="math">\pi/4</span> si <span class="math">x = 1</span>; <span class="math">\phi_B = \pi/8</span> si <span class="math">y = 0</span> y <span class="math">-\pi/8</span> si <span class="math">y = 1</span>:</p><ul><li><span class="math">(x, y) = (0, 0)</span>: diferencia <span class="math">\pi/8</span>, <span class="math">P(a = b) = \cos^2(\pi/8) \approx 0{,}8536</span>: gana con esa probabilidad.</li><li><span class="math">(0, 1)</span> y <span class="math">(1, 0)</span>: la diferencia también es <span class="math">\pi/8</span> en valor absoluto; misma probabilidad.</li><li><span class="math">(1, 1)</span>: diferencia <span class="math">3\pi/8</span>, <span class="math">P(a = b) = \cos^2(3\pi/8) \approx 0{,}1464</span>; como aquí deben ser <i>distintas</i>, gana con <span class="math">1 - 0{,}1464 = 0{,}8536</span>.</li></ul><p>Las cuatro combinaciones dan <span class="math">\cos^2(\pi/8) = (2 + \sqrt{2})/4 \approx 0{,}8536</span>, y <span class="math">S = 4\cos(\pi/4) = 2\sqrt{2} \approx 2{,}828</span>. Es mayor que 2. Es el máximo posible para la mecánica cuántica (el <b>límite de Tsirelson</b>, 1980): ninguna medición sobre ningún estado entrelazado pasa de <span class="math">2\sqrt{2}</span>. (Cajas hipotéticas que lleguen a <span class="math">S = 4</span>, llamadas de Popescu y Rohrlich, violarían la relatividad por otros motivos, y la naturaleza no parece tenerlas.)</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El juego CHSH: juega con estrategias clásicas y con un par entrelazado y compara la tasa de victorias</h3></div><p class="hint">Elige una estrategia clásica (siempre 0; Alicia responde <span class="math">x</span> y Beto 0; al azar; o tus cuatro respuestas) o la cuántica con un par <span class="math">|\Phi^+\rangle</span> y cuatro ángulos de medición que puedes mover. «1000 rondas» corre mil partidas con la semilla 42 y muestra la tasa de victoria simulada junto a la teórica. Con los ángulos del curso (0°, 45°, 22,5° y −22,5°) la teórica es 0,8536 y <span class="math">S = 2{,}828</span>; con cualquier estrategia clásica la teórica nunca pasa de 0,75. «Probar las 16 clásicas» comprueba que ninguna de las 16 estrategias deterministas gana más de tres de cuatro. Mueve los ángulos y busca cuánto puedes bajar del máximo.</p><style>
+[id="05-lab-1"] .cq5l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="05-lab-1"] .cq5l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="05-lab-1"] .cq5l1-sc{overflow-x:auto}
+[id="05-lab-1"] .cq5l1-sc svg{display:block;height:auto}
+[id="05-lab-1"] .cq5l1-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="05-lab-1"] .cq5l1-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="05-lab-1"] .cq5l1-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="05-lab-1"] .cq5l1-fila .b i{display:block;height:100%;border-radius:3px}
+[id="05-lab-1"] .cq5l1-fila.cero{opacity:.4}
+[id="05-lab-1"] .cq5l1-fila .n{text-align:right;white-space:nowrap}
+[id="05-lab-1"] .cq5l1-hh .b i{background:var(--good)}
+[id="05-lab-1"] .cq5l1-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="05-lab-1"] .cq5l1-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="05-lab-1"] .cq5l1-pan>div{flex:1 1 290px;min-width:0}
+[id="05-lab-1"] .cq5l1-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="05-lab-1"] .cq5l1-tb th,[id="05-lab-1"] .cq5l1-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="05-lab-1"] .cq5l1-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="05-lab-1"] .cq5l1-tb td.ok{color:var(--good);font-weight:700}
+[id="05-lab-1"] .cq5l1-tb td.mal{color:var(--warm);font-weight:700}
+[id="05-lab-1"] .cq5l1-tb tr.act td{background:var(--accent-soft)}
+[id="05-lab-1"] .cq5l1-ctl select,[id="05-lab-1"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="05-lab-1"] .cq5l1-dir{max-width:210px;margin:0 auto}
+[id="05-lab-1"] .cq5l1-dir svg,[id="05-lab-1"] .cq5l1-bar svg{width:100%;height:auto;display:block}
+[id="05-lab-1"] .cq5l1-reg{font:500 .78rem var(--f-mono);color:var(--muted);margin:6px 0 0;min-height:1.3em}
+</style>
+<div class="opciones">
+  <label>Estrategia de Alicia y Beto<select id="cq5l1-est">
+    <option value="q" selected>Cuántica: comparten el par |Φ⁺⟩ y miden en bases elegidas</option>
+    <option value="ceros">Clásica: las dos responden siempre 0</option>
+    <option value="x">Clásica: Alicia responde x y Beto responde 0</option>
+    <option value="azar">Clásica: cada uno responde al azar</option>
+    <option value="custom">Clásica a tu medida: eliges las cuatro respuestas</option></select></label>
+</div>
+<div class="ctls" id="cq5l1-angs">
+  <label class="ctl"><span>Alicia con x = 0 (ángulo)</span><output id="cq5l1-o0">0°</output><input type="range" id="cq5l1-s0" min="-90" max="90" step="0.5" value="0" aria-label="Ángulo de Alicia con x igual a 0"></label>
+  <label class="ctl"><span>Alicia con x = 1</span><output id="cq5l1-o1">45°</output><input type="range" id="cq5l1-s1" min="-90" max="90" step="0.5" value="45" aria-label="Ángulo de Alicia con x igual a 1"></label>
+  <label class="ctl"><span>Beto con y = 0</span><output id="cq5l1-o2">22,5°</output><input type="range" id="cq5l1-s2" min="-90" max="90" step="0.5" value="22.5" aria-label="Ángulo de Beto con y igual a 0"></label>
+  <label class="ctl"><span>Beto con y = 1</span><output id="cq5l1-o3">-22,5°</output><input type="range" id="cq5l1-s3" min="-90" max="90" step="0.5" value="-22.5" aria-label="Ángulo de Beto con y igual a 1"></label>
+</div>
+<div class="opciones" id="cq5l1-cust" hidden>
+  <label>Alicia con x = 0 responde<select id="cq5l1-d0"><option>0</option><option>1</option></select></label>
+  <label>Alicia con x = 1 responde<select id="cq5l1-d1"><option>0</option><option>1</option></select></label>
+  <label>Beto con y = 0 responde<select id="cq5l1-d2"><option>0</option><option>1</option></select></label>
+  <label>Beto con y = 1 responde<select id="cq5l1-d3"><option>0</option><option>1</option></select></label>
+</div>
+<div class="btns" role="group" aria-label="Rondas">
+  <button type="button" id="cq5l1-paso">Paso (una ronda)</button>
+  <button type="button" class="primary" id="cq5l1-mil">1000 rondas</button>
+  <button type="button" id="cq5l1-mejor">Probar las 16 clásicas</button>
+  <button type="button" id="cq5l1-rs">Reiniciar</button>
+</div>
+<div class="cq5l1-pan">
+  <div class="cq5l1-caja"><span class="cq5l1-rot">Las cuatro direcciones de medición</span><div class="cq5l1-dir" id="cq5l1-dir"></div></div>
+  <div class="cq5l1-caja"><span class="cq5l1-rot">Tasa de victoria frente al límite clásico</span><div class="cq5l1-bar" id="cq5l1-bar"></div>
+    <div class="cq5l1-sc"><table class="cq5l1-tb" id="cq5l1-tb"></table></div></div>
+</div>
+<p class="cq5l1-reg" id="cq5l1-reg"></p>
+<div class="readout texto" id="cq5l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada ronda: un árbitro elige al azar x e y (bits), Alicia ve x y responde a, Beto ve y y responde b, sin hablarse. Ganan si a ⊕ b = x ∧ y. El ángulo φ es el de la base cos φ|0⟩ + sin φ|1⟩: se mide aplicando R<sub>y</sub>(−2φ) y leyendo en la base 0/1. Las rondas usan la semilla 42, así que «1000 rondas» da siempre lo mismo. Con S = E₀₀ + E₀₁ + E₁₀ − E₁₁, la tasa de victoria teórica es 1/2 + S/8.</p></div><div class="prose"><h3>Los experimentos</h3><p>El resultado cuántico no es solo una cuenta: se ha medido. Freedman y Clauser lo hicieron en 1972 y Alain Aspect en 1982, con fotones entrelazados y detectores cuya orientación se elegía mientras los fotones volaban. Quedaban dos <b>lagunas</b> (<i>loopholes</i>): la de <b>localidad</b> (que una señal a la velocidad de la luz pudiera coordinar los dos extremos) y la de <b>detección</b> (que los detectores perdieran justo los fotones incómodos). En 2015 hubo tres experimentos que cerraron las dos a la vez: el de Delft, con espines de electrones separados 1,3 km (Hensen y otros), y los de Viena y del NIST (<i>National Institute of Standards and Technology</i>, de Estados Unidos) con fotones. Alain Aspect, John Clauser y Anton Zeilinger recibieron por esta línea de trabajo el <b>Premio Nobel de Física de 2022</b>.</p><p>Qué se ha refutado y qué no: se refuta el <b>realismo local</b>. No se refuta la mecánica cuántica (la confirma), ni se prueba que haya comunicación más rápida que la luz (la sección final explica por qué no la hay). Y como los resultados al medir son al azar, tampoco se puede explicar con «información enviada».</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Juega CHSH con Qiskit y mide <span class="math">S</span></h3></div><p>Vas a escribir <code>chsh.py</code> en la carpeta <code>cuantica</code> (con el entorno virtual del capítulo 4 activo y Qiskit instalado) y a correr, para cada una de las cuatro combinaciones <span class="math">(x, y)</span>, mil tiros del circuito con el par de Bell y los ángulos del curso. La medición en una base rotada se hace con <span class="math">R_y(-2\phi)</span> antes de medir en la base <span class="math">Z</span>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>notepad chsh.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano chsh.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln"># Ángulos de medición del curso (la base cos(f)|0&gt; + sin(f)|1&gt;): Alicia 0 y pi/4, Beto pi/8 y -pi/8</span>
+<span class="ln">alicia = [0, np.pi / 4]</span>
+<span class="ln">beto = [np.pi / 8, -np.pi / 8]</span>
+<span class="ln">sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln"></span>
+<span class="ln">def ronda(x, y, tiros=1000):</span>
+<span class="ln">    qc = QuantumCircuit(2, 2)</span>
+<span class="ln">    qc.h(0)</span>
+<span class="ln">    qc.cx(0, 1)                          # el par entrelazado |Phi+&gt;</span>
+<span class="ln">    qc.ry(-2 * alicia[x], 0)             # girar la base de medición de Alicia</span>
+<span class="ln">    qc.ry(-2 * beto[y], 1)               # y la de Beto</span>
+<span class="ln">    qc.measure([0, 1], [0, 1])</span>
+<span class="ln">    return sim.run(transpile(qc, sim), shots=tiros).result().get_counts()</span>
+<span class="ln"></span>
+<span class="ln">gana, S = 0, 0</span>
+<span class="ln">for x in (0, 1):</span>
+<span class="ln">    for y in (0, 1):</span>
+<span class="ln">        c = ronda(x, y)</span>
+<span class="ln">        iguales = c.get("00", 0) + c.get("11", 0)</span>
+<span class="ln">        p_gana = (iguales if x * y == 0 else 1000 - iguales) / 1000</span>
+<span class="ln">        E = (2 * iguales - 1000) / 1000</span>
+<span class="ln">        S += -E if (x, y) == (1, 1) else E</span>
+<span class="ln">        gana += p_gana / 4</span>
+<span class="ln">        print(f"x={x} y={y}: gana con probabilidad {p_gana:.3f}")</span>
+<span class="ln">print(f"tasa de victoria: {gana:.4f} (teoría 0.8536) | S = {S:.3f} (teoría 2.828; límite clásico 2)")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 29 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python chsh.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con la semilla 42 y Aer 0.18.4 salen tasas por caso de 0.838, 0.838, 0.838 y 0.885, una tasa global de 0.8498 y <span class="math">S = 2.798</span> (Python imprime con punto decimal). Con mil tiros por caso, el azar mueve los números un par de puntos porcentuales: lo que debe verse es que la tasa queda claramente por encima de 0.75 y <span class="math">S</span> por encima de 2, y que se acerca a los valores teóricos 0.8536 y 2.828. Las claves <code>00</code> y <code>11</code> se leen igual al derecho y al revés, así que aquí el orden de bits de Qiskit no importa. Cambia la línea de <code>ry</code> de Beto por <code>qc.ry(0, 1)</code> (Beto siempre mide en la base <span class="math">Z</span>) y mira cuánto cae la tasa: baja a 0.75, el límite clásico.</p></div></section>
+<section><h2>El teorema de no clonación, con su demostración</h2><div class="prose"><p>La estrategia clásica de «mirar la caja y apuntar el resultado» tiene un equivalente cuántico que no existe: <b>copiar</b> un estado cuántico desconocido. Es el <b>teorema de no clonación</b> (<i>no-cloning theorem</i>), de Wootters y Zurek y, por separado, de Dieks (los dos de 1982; James Park ya había dado un argumento parecido en 1970): <b>no existe una operación cuántica que, para cualquier estado <span class="math">|\psi\rangle</span> desconocido, produzca dos copias <span class="math">|\psi\rangle|\psi\rangle</span>.</b></p><p>Antes de la demostración, qué <i>sí</i> se puede hacer. Se puede <i>preparar</i> tantas copias de un estado como se quiera si se sabe cómo se prepara (cada una con el mismo circuito). Se pueden copiar los estados base, con CNOT: <span class="math">|a\rangle|0\rangle \mapsto |a\rangle|a\rangle</span>. Lo que no se puede es copiar un estado que no conoces, ni un conjunto de estados que no son todos ortogonales.</p><p><b>Demostración.</b> Supón que existe una operación unitaria <span class="math">U</span> que clona (puedes incluir en ella cualquier equipo auxiliar: el estado inicial en blanco <span class="math">|s\rangle</span> representa el segundo qubit y toda la máquina). Clonar significa que, para todo <span class="math">|\psi\rangle</span>,</p><div class="math-display">U\bigl(|\psi\rangle \otimes |s\rangle\bigr) = |\psi\rangle \otimes |\psi\rangle \otimes |m_\psi\rangle,</div><p>donde <span class="math">|m_\psi\rangle</span> es el estado que la máquina deja (puede depender de <span class="math">\psi</span>). Toma dos estados cualesquiera <span class="math">|\psi\rangle</span> y <span class="math">|\varphi\rangle</span>. Como <span class="math">U</span> es unitaria, conserva el producto interno. Calcula el producto interno de las dos salidas y compáralo con el de las dos entradas, que es <span class="math">\langle\psi|\varphi\rangle\langle s|s\rangle = \langle\psi|\varphi\rangle</span>:</p><div class="math-display">\langle\psi|\varphi\rangle = \langle\psi|\varphi\rangle^2\,\langle m_\psi|m_\varphi\rangle.</div><p>Si <span class="math">\langle\psi|\varphi\rangle \ne 0</span> se puede dividir por él: <span class="math">1 = \langle\psi|\varphi\rangle\,\langle m_\psi|m_\varphi\rangle</span>. Pero el módulo de cada producto interno es a lo sumo 1, así que ese producto solo vale 1 si <span class="math">|\langle\psi|\varphi\rangle| = 1</span>, es decir, si <span class="math">|\psi\rangle</span> y <span class="math">|\varphi\rangle</span> son el mismo estado (salvo una fase). Por tanto, <b>dos estados solo se pueden clonar si son idénticos u ortogonales</b> (<span class="math">\langle\psi|\varphi\rangle = 0</span> o <span class="math">1</span>). Pero entre <span class="math">|0\rangle</span> y <span class="math">|+\rangle</span> el producto interno es <span class="math">1/\sqrt{2}</span>, ni 0 ni 1: un clonador que funcione para los dos es imposible, y mucho menos uno que funcione para todos. <span class="math">\blacksquare</span></p><p>La misma conclusión sale de otro lado, la <b>linealidad</b>. Si <span class="math">U</span> clona <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span>, <span class="math">U(|0\rangle|s\rangle) = |00\rangle|m_0\rangle</span> y <span class="math">U(|1\rangle|s\rangle) = |11\rangle|m_1\rangle</span>. Por linealidad, aplicada a <span class="math">|+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}</span> sale <span class="math">(|00\rangle|m_0\rangle + |11\rangle|m_1\rangle)/\sqrt{2}</span>: un estado entrelazado donde falta toda amplitud de <span class="math">|01\rangle</span> y de <span class="math">|10\rangle</span>. Un clon de <span class="math">|+\rangle</span> sería <span class="math">|{+}{+}\rangle|m\rangle = \tfrac12(|00\rangle + |01\rangle + |10\rangle + |11\rangle)|m\rangle</span>, con las cuatro. No coinciden.</p></div><figure class="fig fig-comparacion" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 310" style="min-width:800px" role="img" aria-label="Por qué la linealidad impide clonar. Un clonador que funciona para los estados cero y uno, aplicado al estado más, produce 00 más 11 sobre raíz de dos, con amplitudes solo en 00 y 11. Un clon verdadero, más más, tendría cuatro amplitudes iguales a un medio. Los dos estados son distintos. Además, el producto interno obliga a que solo se puedan clonar estados idénticos u ortogonales." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c05f3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05f3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05f3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c05f3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">NO CLONACIÓN POR LINEALIDAD: UN CLONADOR DE |0⟩ Y |1⟩ FALLA CON |+⟩</text>
+<rect x="20" y="50" width="270" height="130" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="155" y="74" class="t t-s t-b" text-anchor="middle">Un clonador de los estados base</text>
+<text x="155" y="94" class="t t-xs t-m" text-anchor="middle">(CNOT con el objetivo en |0⟩)</text>
+<text x="155" y="124" class="t t-s t-mono" text-anchor="middle">|0⟩|0⟩ → |00⟩</text>
+<text x="155" y="148" class="t t-s t-mono" text-anchor="middle">|1⟩|0⟩ → |11⟩</text>
+<text x="155" y="170" class="t t-xs t-m" text-anchor="middle">para los dos funciona</text>
+<line x1="294" y1="115" x2="330" y2="115" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#c05f3-m)"/>
+<text x="312" y="102" class="t t-s t-b" text-anchor="middle">|+⟩</text>
+<rect x="336" y="50" width="260" height="130" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="466" y="74" class="t t-s t-b" text-anchor="middle">Lo que sale (por linealidad)</text>
+<text x="466" y="94" class="t t-s t-mono" text-anchor="middle">(|00⟩ + |11⟩)/√2</text>
+<text x="390" y="119" class="t t-s t-b t-mono" text-anchor="start">|00⟩</text>
+<rect x="438" y="107" width="120" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="438" y="107" width="108" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="390" y="137" class="t t-s t-b t-mono" text-anchor="start">|01⟩</text>
+<rect x="438" y="125" width="120" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<text x="390" y="155" class="t t-s t-b t-mono" text-anchor="start">|10⟩</text>
+<rect x="438" y="143" width="120" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<text x="390" y="173" class="t t-s t-b t-mono" text-anchor="start">|11⟩</text>
+<rect x="438" y="161" width="120" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="438" y="161" width="108" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="626" y="120" class="t t-b" text-anchor="middle" style="font-size:34px">≠</text>
+<rect x="660" y="50" width="220" height="130" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="770" y="74" class="t t-s t-b" text-anchor="middle">Lo que pediría un clon</text>
+<text x="770" y="94" class="t t-xs t-mono" text-anchor="middle">|+⟩|+⟩ = ½(|00⟩+|01⟩+|10⟩+|11⟩)</text>
+<text x="690" y="119" class="t t-s t-b t-mono" text-anchor="start">|00⟩</text>
+<rect x="738" y="107" width="100" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="738" y="107" width="64" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="690" y="137" class="t t-s t-b t-mono" text-anchor="start">|01⟩</text>
+<rect x="738" y="125" width="100" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="738" y="125" width="64" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="690" y="155" class="t t-s t-b t-mono" text-anchor="start">|10⟩</text>
+<rect x="738" y="143" width="100" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="738" y="143" width="64" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="690" y="173" class="t t-s t-b t-mono" text-anchor="start">|11⟩</text>
+<rect x="738" y="161" width="100" height="12" rx="3" class="caja" style="fill:var(--paper)"/>
+<rect x="738" y="161" width="64" height="12" rx="3" class="caja" style="fill:var(--accent);stroke:var(--accent)"/>
+<rect x="20" y="200" width="860" height="90" rx="6" class="caja"/>
+<text x="450" y="226" class="t t-s" text-anchor="middle">El producto interno lo confirma: si U clona, ⟨ψ|φ⟩ = ⟨ψ|φ⟩² ⟨m_ψ|m_φ⟩, y eso solo se cumple con ⟨ψ|φ⟩ = 0 o 1.</text>
+<text x="450" y="248" class="t t-s" text-anchor="middle">Solo se pueden clonar estados idénticos u ortogonales. Entre |0⟩ y |+⟩ el producto interno es 1/√2: no hay clonador.</text>
+<text x="450" y="270" class="t t-s t-m" text-anchor="middle">Lo que produce el clonador con una superposición es un estado entrelazado, no una copia.</text>
+
+</svg></div><figcaption><b>Por qué la linealidad impide clonar.</b> Un clonador que funciona sobre <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span> (por ejemplo el CNOT con el objetivo en 0), aplicado a <span class="math">|+\rangle</span>, produce <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>, estado de Bell. Un clon verdadero <span class="math">|{+}{+}\rangle</span> tendría cuatro amplitudes. Son estados distintos, y la diferencia es justo el entrelazamiento.</figcaption></figure><div class="prose"><p>Consecuencias que el curso va a usar. Primero, <b>medir no es un atajo</b>: para conocer un estado desconocido hace falta tener muchas copias iguales, y con una sola no se puede. Segundo, <b>BB84</b> (el protocolo de distribución cuántica de claves, <b>QKD</b> por <i>quantum key distribution</i>, <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, capítulo 12</a>) es seguro porque Eva no puede copiar el fotón de Alicia: si lo mide, lo perturba. Tercero, la <b>corrección de errores</b> cuántica (<a href="11-correccion-de-errores.html">capítulo 11</a>) no puede proteger un qubit con tres copias como lo hace un disco duro, y por eso se inventaron los códigos que reparten un estado entre varios qubits sin copiarlo. Cuarto, si pudiera copiarse, el entrelazamiento permitiría mandar mensajes a mayor velocidad que la luz (la última sección de este capítulo). Lo que sí existe es la clonación <b>aproximada</b>: la mejor máquina que copia un estado cualquiera lo hace con fidelidad <span class="math">5/6</span> (Bužek y Hillery, 1996), y hay otra regla hermana, la <b>no eliminación</b> (<i>no-deleting</i>), que impide borrar una copia de dos.</p></div></section>
+<section><h2>Teleportación cuántica paso a paso</h2><div class="prose"><p>Si no se puede copiar un qubit, ¿se puede <i>mover</i>? Sí, con ayuda de un par entrelazado y de dos bits clásicos. Es la <b>teleportación cuántica</b> (<i>quantum teleportation</i>), de Bennett, Brassard, Crépeau, Jozsa, Peres y Wootters (1993). No traslada materia: traslada un estado, y destruye el original al hacerlo, lo que no viola la no clonación porque nunca hay dos copias a la vez.</p><p>Alicia tiene un qubit en un estado <span class="math">|\psi\rangle = \alpha|0\rangle + \beta|1\rangle</span> que <b>ella no conoce</b> y quiere que Beto lo tenga. Antes de empezar comparten un par <span class="math">|\Phi^+\rangle</span>: Alicia guarda <span class="math">q_1</span> y Beto se lleva <span class="math">q_2</span> (el estado <span class="math">|\psi\rangle</span> está en <span class="math">q_0</span>, en el laboratorio de Alicia). El sistema completo de tres qubits es</p><div class="math-display">|\psi\rangle \otimes |\Phi^+\rangle = \tfrac{1}{\sqrt{2}}\bigl(\alpha|0\rangle + \beta|1\rangle\bigr)\bigl(|00\rangle + |11\rangle\bigr).</div><p><b>Paso 1: Alicia hace un CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>.</b> El estado se convierte en <span class="math">\tfrac{1}{\sqrt{2}}\bigl[\alpha|0\rangle(|00\rangle + |11\rangle) + \beta|1\rangle(|10\rangle + |01\rangle)\bigr]</span>.</p><p><b>Paso 2: Alicia aplica <span class="math">H</span> a <span class="math">q_0</span>.</b> Con <span class="math">H|0\rangle = (|0\rangle + |1\rangle)/\sqrt{2}</span> y <span class="math">H|1\rangle = (|0\rangle - |1\rangle)/\sqrt{2}</span>, agrupando por los valores de los dos qubits de Alicia queda</p><div class="math-display">\tfrac12\Bigl[|00\rangle\bigl(\alpha|0\rangle + \beta|1\rangle\bigr) + |01\rangle\bigl(\alpha|1\rangle + \beta|0\rangle\bigr) + |10\rangle\bigl(\alpha|0\rangle - \beta|1\rangle\bigr) + |11\rangle\bigl(\alpha|1\rangle - \beta|0\rangle\bigr)\Bigr].</div><p>Mira la fórmula: el qubit de Beto ya está en una de cuatro versiones de <span class="math">|\psi\rangle</span>, atada al resultado de los qubits de Alicia. Las cuatro son <span class="math">|\psi\rangle</span>, <span class="math">X|\psi\rangle</span>, <span class="math">Z|\psi\rangle</span> y <span class="math">XZ|\psi\rangle</span>.</p><p><b>Paso 3: Alicia mide <span class="math">q_0</span> y <span class="math">q_1</span></b> y obtiene <span class="math">m_0 m_1</span>. Los cuatro resultados son equiprobables (1/4 cada uno), cualquiera que sea <span class="math">|\psi\rangle</span>: las amplitudes tienen todas módulo <span class="math">1/2</span>. El estado de Beto colapsa a una de las cuatro versiones.</p><p><b>Paso 4: Alicia le envía a Beto los dos bits <span class="math">m_0 m_1</span></b> por un canal clásico (una llamada, un mensaje).</p><p><b>Paso 5: Beto corrige</b> con <span class="math">Z^{m_0} X^{m_1}</span> (primero <span class="math">X</span> si <span class="math">m_1 = 1</span>, después <span class="math">Z</span> si <span class="math">m_0 = 1</span>):</p><ul><li><span class="math">m_0 m_1 = 00</span>: tiene <span class="math">|\psi\rangle</span>; no hace nada.</li><li><span class="math">01</span>: tiene <span class="math">X|\psi\rangle</span>; aplica <span class="math">X</span>.</li><li><span class="math">10</span>: tiene <span class="math">Z|\psi\rangle</span>; aplica <span class="math">Z</span>.</li><li><span class="math">11</span>: tiene <span class="math">XZ|\psi\rangle</span>; aplica <span class="math">Z</span> después de <span class="math">X</span> (<span class="math">ZX \cdot XZ|\psi\rangle = |\psi\rangle</span>).</li></ul><p>Después de eso, el qubit <span class="math">q_2</span> está en <span class="math">|\psi\rangle</span> exactamente, sin errores.</p></div><figure class="fig fig-flujo" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 372" style="min-width:800px" role="img" aria-label="Circuito de teleportación. El qubit cero lleva el estado psi de Alicia. Los qubits uno y dos forman el par de Bell con una compuerta H y un CNOT. Alicia aplica un CNOT del qubit cero al uno y una H al cero, y mide ambos, obteniendo m cero y m uno. Con líneas punteadas, esos bits controlan en el qubit dos de Beto una compuerta X si m uno vale uno y después una Z si m cero vale uno. Al final el qubit dos es psi. La tabla da el estado del qubit dos según los bits." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c05f4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05f4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05f4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c05f4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">TELEPORTACIÓN: UN PAR ENTRELAZADO Y DOS BITS CLÁSICOS MUEVEN UN QUBIT</text>
+<text x="52" y="104" class="t t-s t-b t-mono" text-anchor="end">q0 (ψ)</text>
+<line x1="58" y1="100" x2="514" y2="100" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="156" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="58" y1="152" x2="514" y2="152" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="52" y="208" class="t t-s t-b t-mono" text-anchor="end">q2</text>
+<line x1="58" y1="204" x2="514" y2="204" style="stroke:var(--muted);stroke-width:1.2" />
+<rect x="75.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="89.0" y="104.5" class="t t-s t-b" text-anchor="middle">ψ</text>
+<rect x="129.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="143.0" y="156.5" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="197.0" y1="152" x2="197.0" y2="204" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="197.0" cy="152" r="4.5" style="fill:var(--ink)"/>
+<circle cx="197.0" cy="204" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="186.0" y1="204" x2="208.0" y2="204" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="197.0" y1="193" x2="197.0" y2="215" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="251.0" y1="100" x2="251.0" y2="152" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="251.0" cy="100" r="4.5" style="fill:var(--ink)"/>
+<circle cx="251.0" cy="152" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="240.0" y1="152" x2="262.0" y2="152" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="251.0" y1="141" x2="251.0" y2="163" style="stroke:var(--accent);stroke-width:1.6" />
+<rect x="291.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="305.0" y="104.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="345.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M351.0 106A8 8 0 0 1 367.0 106" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="359.0" y1="106" x2="366.0" y2="93" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="345.0" y="138" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M351.0 158A8 8 0 0 1 367.0 158" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="359.0" y1="158" x2="366.0" y2="145" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="399.0" y="190" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="413.0" y="208.5" class="t t-s t-b" text-anchor="middle">X</text>
+<rect x="453.0" y="190" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="467.0" y="208.5" class="t t-s t-b" text-anchor="middle">Z</text>
+<path d="M373 152 H413 V190" style="fill:none;stroke:var(--warm);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#c05f4-w)"/>
+<path d="M373 100 H383 V248 H467 V218" style="fill:none;stroke:var(--warm);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#c05f4-w)"/>
+<text x="419" y="146" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">m1</text>
+<text x="475" y="264" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">m0</text>
+<line x1="119" y1="62" x2="221" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="170.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">par de Bell</text>
+<line x1="227" y1="62" x2="383" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="305.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">Alicia</text>
+<line x1="389" y1="62" x2="491" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="440.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">Beto corrige</text>
+<text x="10" y="308" class="t t-s" text-anchor="start">1) Alicia y Beto comparten |Φ⁺⟩ en q1 y q2.   2) Alicia hace CNOT q0→q1 y H en q0, y mide q0 y q1.</text>
+<text x="10" y="330" class="t t-s" text-anchor="start">3) Los dos bits m0 m1 van por un canal clásico.   4) Beto aplica X si m1 = 1 y después Z si m0 = 1.</text>
+<text x="10" y="352" class="t t-s t-m" text-anchor="start">Al final q2 = |ψ⟩; el original en q0 se destruyó al medir, así que nunca hay dos copias a la vez.</text>
+<rect x="540" y="56" width="340" height="200" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="710" y="80" class="t t-s t-b" text-anchor="middle">qué hay en q2 según m0 m1</text>
+<text x="600" y="106" class="t t-xs t-b t-m" text-anchor="middle">m0 m1</text>
+<text x="720" y="106" class="t t-xs t-b t-m" text-anchor="middle">q2 antes de corregir</text>
+<text x="835" y="106" class="t t-xs t-b t-m" text-anchor="middle">corrige</text>
+<text x="600" y="134" class="t t-s t-b t-mono" text-anchor="middle">0 0</text>
+<text x="720" y="134" class="t t-s t-mono" text-anchor="middle">ψ</text>
+<text x="835" y="134" class="t t-s t-mono" text-anchor="middle">nada</text>
+<text x="600" y="164" class="t t-s t-b t-mono" text-anchor="middle">0 1</text>
+<text x="720" y="164" class="t t-s t-mono" text-anchor="middle">X ψ</text>
+<text x="835" y="164" class="t t-s t-mono" text-anchor="middle">X</text>
+<text x="600" y="194" class="t t-s t-b t-mono" text-anchor="middle">1 0</text>
+<text x="720" y="194" class="t t-s t-mono" text-anchor="middle">Z ψ</text>
+<text x="835" y="194" class="t t-s t-mono" text-anchor="middle">Z</text>
+<text x="600" y="224" class="t t-s t-b t-mono" text-anchor="middle">1 1</text>
+<text x="720" y="224" class="t t-s t-mono" text-anchor="middle">X Z ψ</text>
+<text x="835" y="224" class="t t-s t-mono" text-anchor="middle">Z tras X</text>
+<text x="710" y="246" class="t t-xs t-m" text-anchor="middle">cada resultado: probabilidad 1/4, sin importar ψ</text>
+
+</svg></div><figcaption><b>El circuito de la teleportación.</b> Alicia prepara <span class="math">|\psi\rangle</span> en <span class="math">q_0</span>; el par de Bell se hace con <span class="math">H</span> y CNOT en <span class="math">q_1</span> y <span class="math">q_2</span>; Alicia hace CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>, <span class="math">H</span> en <span class="math">q_0</span> y mide los dos; con los bits <span class="math">m_0</span> y <span class="math">m_1</span> (líneas punteadas) Beto aplica <span class="math">X^{m_1}</span> y después <span class="math">Z^{m_0}</span>. A la derecha, qué versión de <span class="math">|\psi\rangle</span> queda en <span class="math">q_2</span> según los bits.</figcaption></figure><div class="prose"><p>Lo que <b>no</b> pasa es lo que hace falta ver con cuidado. Los dos bits <span class="math">m_0 m_1</span> son uniformes (1/4 cada uno) y no dependen de <span class="math">\alpha</span> ni de <span class="math">\beta</span>: ni Alicia ni quien escuche el canal clásico aprende nada de <span class="math">|\psi\rangle</span>. Antes de que lleguen los bits, el qubit de Beto, promediado sobre los cuatro resultados, es <span class="math">\tfrac14\bigl(|\psi\rangle\langle\psi| + X|\psi\rangle\langle\psi|X + Z|\psi\rangle\langle\psi|Z + XZ|\psi\rangle\langle\psi|ZX\bigr) = I/2</span> para <b>cualquier</b> <span class="math">|\psi\rangle</span>: una moneda perfecta. Y como los bits viajan por un canal ordinario, <b>la teleportación no es más rápida que la luz</b>. La cuenta de recursos es: 1 par entrelazado (un <b>ebit</b>, del inglés <i>entanglement bit</i>: la unidad de entrelazamiento, un par de Bell) + 2 bits clásicos = 1 qubit transmitido.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Teleporta un qubit: elige el estado, mira las mediciones de Alicia y las correcciones de Beto</h3></div><p class="hint">Elige el estado de Alicia con <span class="math">\theta</span> y <span class="math">\varphi</span> (por defecto <span class="math">60°</span> y <span class="math">45°</span>, el ejemplo del capítulo 2, con <span class="math">P(0) = 0{,}75</span>) y avanza con «Paso»: se prepara <span class="math">|\psi\rangle</span>, el par de Bell, el CNOT, la <span class="math">H</span>, la medición (con la semilla 42) y las dos correcciones. Mira la esfera de Bloch: antes de medir, el qubit <span class="math">q_2</span> de Beto está en el centro (una mezcla perfecta); después de medir, en la esfera hay un punto que depende de <span class="math">m_0 m_1</span> y que la corrección lleva de vuelta a <span class="math">|\psi\rangle</span>. «Repetir 1000 veces» cuenta los resultados de Alicia (unos 250 de cada uno) y la fidelidad mínima con la corrección. Si dices que Beto no corrige, la fidelidad promedio es 0,5, para cualquier estado.</p><style>
+[id="05-lab-2"] .cq5l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="05-lab-2"] .cq5l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="05-lab-2"] .cq5l2-sc{overflow-x:auto}
+[id="05-lab-2"] .cq5l2-sc svg{display:block;height:auto}
+[id="05-lab-2"] .cq5l2-amps{display:grid;gap:3px;max-height:300px;overflow:auto;padding-right:4px}
+[id="05-lab-2"] .cq5l2-fila{display:grid;grid-template-columns:4.4rem minmax(30px,1fr) 7.6rem;align-items:center;gap:8px;font:500 .76rem var(--f-mono)}
+[id="05-lab-2"] .cq5l2-fila .b{height:12px;background:var(--paper);border-radius:3px;overflow:hidden}
+[id="05-lab-2"] .cq5l2-fila .b i{display:block;height:100%;border-radius:3px}
+[id="05-lab-2"] .cq5l2-fila.cero{opacity:.4}
+[id="05-lab-2"] .cq5l2-fila .n{text-align:right;white-space:nowrap}
+[id="05-lab-2"] .cq5l2-hh .b i{background:var(--good)}
+[id="05-lab-2"] .cq5l2-rueda{display:flex;align-items:center;gap:8px;font:500 .72rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="05-lab-2"] .cq5l2-pan{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+[id="05-lab-2"] .cq5l2-pan>div{flex:1 1 290px;min-width:0}
+[id="05-lab-2"] .cq5l2-tb{border-collapse:collapse;font:500 .76rem var(--f-mono);width:100%}
+[id="05-lab-2"] .cq5l2-tb th,[id="05-lab-2"] .cq5l2-tb td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="05-lab-2"] .cq5l2-tb th{font:600 .68rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="05-lab-2"] .cq5l2-tb td.ok{color:var(--good);font-weight:700}
+[id="05-lab-2"] .cq5l2-tb td.mal{color:var(--warm);font-weight:700}
+[id="05-lab-2"] .cq5l2-tb tr.act td{background:var(--accent-soft)}
+[id="05-lab-2"] .cq5l2-ctl select,[id="05-lab-2"] select{font:600 .82rem var(--f-display);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+[id="05-lab-2"] .cq5l2-sph{text-align:center}
+[id="05-lab-2"] .cq5l2-sph svg{margin:0 auto}
+[id="05-lab-2"] .cq5l2-paso{font:600 .84rem var(--f-display);margin:0 0 6px}
+</style>
+<div class="ctls">
+  <label class="ctl"><span>Estado de Alicia: θ</span><output id="cq5l2-ot">60°</output><input type="range" id="cq5l2-th" min="0" max="180" step="1" value="60" aria-label="Ángulo theta del estado a teleportar"></label>
+  <label class="ctl"><span>Estado de Alicia: φ</span><output id="cq5l2-of">45°</output><input type="range" id="cq5l2-ph" min="-180" max="180" step="1" value="45" aria-label="Ángulo phi del estado a teleportar"></label>
+</div>
+<div class="opciones"><label>Beto corrige con las dos mediciones<select id="cq5l2-cor"><option value="1" selected>Sí: X si m1 = 1 y después Z si m0 = 1</option><option value="0">No: se queda con lo que le tocó</option></select></label></div>
+<div class="btns" role="group" aria-label="Protocolo">
+  <button type="button" class="primary" id="cq5l2-paso">Paso</button>
+  <button type="button" id="cq5l2-todo">Todo el protocolo</button>
+  <button type="button" id="cq5l2-mil">Repetir 1000 veces</button>
+  <button type="button" id="cq5l2-rs">Reiniciar</button>
+</div>
+<div class="cq5l2-caja"><span class="cq5l2-rot">El circuito de la teleportación (q0 = el estado, q1 = Alicia, q2 = Beto)</span><div class="cq5l2-sc" id="cq5l2-c"></div></div>
+<div class="cq5l2-pan">
+  <div class="cq5l2-caja"><span class="cq5l2-rot">Las 8 amplitudes de los tres qubits</span><div class="cq5l2-amps" id="cq5l2-a"></div><div id="cq5l2-w"></div></div>
+  <div class="cq5l2-caja cq5l2-sph"><span class="cq5l2-rot">Esfera de Bloch: lo de Alicia y lo de Beto</span><div id="cq5l2-e"></div>
+    <div class="cq5l2-sc"><table class="cq5l2-tb" id="cq5l2-tb"></table></div></div>
+</div>
+<div class="cq5l2-caja"><span class="cq5l2-rot">Mil teleportaciones (semilla 42)</span><div id="cq5l2-h"><p class="hint">Pulsa «Repetir 1000 veces».</p></div></div>
+<div class="readout texto" id="cq5l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">El estado es cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩; con θ = 60° y φ = 45° da P(0) = 0,75. Antes de que lleguen los dos bits, el qubit de Beto es una mezcla máxima (el punto en el centro de la esfera) sin importar el estado: no hay información que viaje sola. La fidelidad es |⟨ψ|φ⟩|²: 1 es una copia perfecta.</p></div><div class="prose"><p>Usos reales. La teleportación sola es un resultado de laboratorio (primeros experimentos con fotones en 1997 y 1998; a más de mil kilómetros entre una estación en tierra y un satélite en 2017, y entre chips). Pero como pieza interna es ubicua: los <b>repetidores cuánticos</b> (<i>quantum repeaters</i>) la usan para pasar entrelazamiento de un tramo al siguiente, y en la computación cuántica con corrección de errores, la <b>teleportación de compuertas</b> (<i>gate teleportation</i>) se usa para aplicar compuertas difíciles como <span class="math">T</span> de forma segura.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Teleporta un estado en Qiskit y comprueba la fidelidad de Beto</h3></div><p>Vas a escribir <code>teleportacion.py</code> en la carpeta <code>cuantica</code> (con Qiskit instalado en tu entorno, como en el capítulo 4). Usa una medición a mitad de circuito y compuertas condicionadas (<code>if_test</code>), que el simulador Aer admite. El programa prepara el estado del capítulo 2, teleporta seis veces con semillas distintas y compara el qubit de Beto con el original:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>notepad teleportacion.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano teleportacion.py</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln">from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile</span>
+<span class="ln">from qiskit.quantum_info import Statevector, DensityMatrix, partial_trace, state_fidelity</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln">theta, phi = np.pi / 3, np.pi / 4          # el estado del capítulo 2: P(0) = 0,75</span>
+<span class="ln">objetivo = Statevector([np.cos(theta / 2), np.exp(1j * phi) * np.sin(theta / 2)])</span>
+<span class="ln"></span>
+<span class="ln">q = QuantumRegister(3, "q")</span>
+<span class="ln">m0 = ClassicalRegister(1, "m0")</span>
+<span class="ln">m1 = ClassicalRegister(1, "m1")</span>
+<span class="ln">qc = QuantumCircuit(q, m0, m1)</span>
+<span class="ln">qc.prepare_state(objetivo, [0])            # Alicia: el estado a teleportar, en q0</span>
+<span class="ln">qc.h(1)                                    # el par de Bell en q1 (Alicia) y q2 (Beto)</span>
+<span class="ln">qc.cx(1, 2)</span>
+<span class="ln">qc.cx(0, 1)                                # Alicia: CNOT q0 -&gt; q1, H en q0 y mide</span>
+<span class="ln">qc.h(0)</span>
+<span class="ln">qc.measure(0, m0[0])</span>
+<span class="ln">qc.measure(1, m1[0])</span>
+<span class="ln">with qc.if_test((m1, 1)):                  # Beto: X si m1 = 1 ...</span>
+<span class="ln">    qc.x(2)</span>
+<span class="ln">with qc.if_test((m0, 1)):                  # ... y después Z si m0 = 1</span>
+<span class="ln">    qc.z(2)</span>
+<span class="ln">qc.save_statevector()</span>
+<span class="ln"></span>
+<span class="ln">sim = AerSimulator()</span>
+<span class="ln">for corrida in range(6):</span>
+<span class="ln">    res = sim.run(transpile(qc, sim), shots=1, seed_simulator=corrida).result()</span>
+<span class="ln">    psi = res.get_statevector()</span>
+<span class="ln">    beto = partial_trace(psi, [0, 1])      # el estado de q2</span>
+<span class="ln">    f = state_fidelity(DensityMatrix(objetivo), beto)</span>
+<span class="ln">    mediciones = list(res.get_counts())[0] # 'm1 m0' en el orden de Qiskit</span>
+<span class="ln">    print(f"corrida {corrida}: m0 m1 = {mediciones[::-1].replace(' ', '')}, fidelidad de Beto = {f:.6f}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python teleportacion.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> cada línea muestra los dos bits que obtuvo Alicia y que la fidelidad de Beto con el estado original es <code>1.000000</code>, sin importar cuáles fueron. Con las semillas de este programa y Aer 0.18.4 salen los resultados <code>01</code>, <code>00</code>, <code>11</code>, <code>10</code>, <code>10</code> y <code>10</code>; con otra versión pueden cambiar de orden, pero los cuatro aparecen. Para ver qué hace la corrección, pon un <code>#</code> delante de las cuatro líneas de los dos <code>if_test</code> y vuelve a correr: la fidelidad es <code>1.000000</code> solo cuando salió <code>00</code>; con <code>10</code> baja a <code>0.250</code> y con <code>01</code> o <code>11</code>, a <code>0.375</code> (un promedio de 0,5 sobre los cuatro resultados). La cadena de resultados de Qiskit se imprime en el orden <code>m1 m0</code>, por eso el programa la da vuelta.</p></div></section>
+<section><h2>Codificación superdensa: dos bits con un qubit</h2><div class="prose"><p>La teleportación gasta un ebit y dos bits clásicos para mover un qubit. La <b>codificación superdensa</b> (<i>superdense coding</i>, Bennett y Wiesner, 1992) hace lo contrario: gasta un ebit y <b>un solo qubit enviado</b> para transmitir <b>dos bits clásicos</b>.</p><p>Alicia y Beto comparten <span class="math">|\Phi^+\rangle</span> de antemano (Alicia tiene <span class="math">q_0</span> y Beto <span class="math">q_1</span>). Alicia quiere enviar dos bits <span class="math">m_0 m_1</span>. Con un solo qubit y sin el ebit, no podría pasar de un bit (así lo limita el teorema de Holevo), pero con el ebit sí. Ella aplica a su <span class="math">q_0</span> una compuerta que depende del mensaje, <span class="math">Z^{m_0} X^{m_1}</span>, y después envía <span class="math">q_0</span> a Beto:</p><ul><li><span class="math">00</span>: <span class="math">I</span>, el par queda en <span class="math">|\Phi^+\rangle</span>.</li><li><span class="math">01</span>: <span class="math">X</span>, lo convierte en <span class="math">|\Psi^+\rangle</span>.</li><li><span class="math">10</span>: <span class="math">Z</span>, lo convierte en <span class="math">|\Phi^-\rangle</span>.</li><li><span class="math">11</span>: <span class="math">ZX</span>, lo convierte en <span class="math">|\Psi^-\rangle</span>.</li></ul><p>Los cuatro estados resultantes son los estados de Bell, ortogonales entre sí, así que Beto los distingue sin error. Con los dos qubits en la mano hace la medición de Bell: CNOT de <span class="math">q_0</span> a <span class="math">q_1</span>, <span class="math">H</span> en <span class="math">q_0</span> y medir, y lee <span class="math">m_0 m_1</span> directamente. (Es exactamente el circuito de Alicia en la teleportación, y las cuatro correcciones de allá son los cuatro mensajes de aquí: las dos ideas son duales.)</p></div><figure class="fig fig-flujo" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 290" style="min-width:800px" role="img" aria-label="Codificación superdensa. Alicia y Beto comparten un par de Bell. Alicia aplica a su qubit cero una compuerta que depende del mensaje de dos bits: identidad para 00, X para 01, Z para 10, Z después de X para 11. Envía el qubit a Beto, que hace un CNOT, una H y mide los dos qubits, obteniendo los dos bits del mensaje. Cuatro mensajes corresponden a los cuatro estados de Bell, que son ortogonales." xmlns="http://www.w3.org/2000/svg"><defs><marker id="c05f5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05f5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05f5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="c05f5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CODIFICACIÓN SUPERDENSA: UN QUBIT ENVIADO, DOS BITS RECIBIDOS</text>
+<text x="52" y="104" class="t t-s t-b t-mono" text-anchor="end">q0</text>
+<line x1="58" y1="100" x2="442" y2="100" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="450" y="104" class="t t-s t-b t-mono" text-anchor="start">m0</text>
+<text x="52" y="164" class="t t-s t-b t-mono" text-anchor="end">q1</text>
+<line x1="58" y1="160" x2="442" y2="160" style="stroke:var(--muted);stroke-width:1.2" />
+<text x="450" y="164" class="t t-s t-b t-mono" text-anchor="start">m1</text>
+<rect x="78.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="92.0" y="104.5" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="152.0" y1="100" x2="152.0" y2="160" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="152.0" cy="100" r="4.5" style="fill:var(--ink)"/>
+<circle cx="152.0" cy="160" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="141.0" y1="160" x2="163.0" y2="160" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="152.0" y1="149" x2="152.0" y2="171" style="stroke:var(--accent);stroke-width:1.6" />
+<rect x="198.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="212.0" y="104.5" class="t t-s t-b" text-anchor="middle">U</text>
+<line x1="272.0" y1="100" x2="272.0" y2="160" style="stroke:var(--ink);stroke-width:1.5" />
+<circle cx="272.0" cy="100" r="4.5" style="fill:var(--ink)"/>
+<circle cx="272.0" cy="160" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/><line x1="261.0" y1="160" x2="283.0" y2="160" style="stroke:var(--accent);stroke-width:1.6" />
+<line x1="272.0" y1="149" x2="272.0" y2="171" style="stroke:var(--accent);stroke-width:1.6" />
+<rect x="318.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="332.0" y="104.5" class="t t-s t-b" text-anchor="middle">H</text>
+<rect x="378.0" y="86" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M384.0 106A8 8 0 0 1 400.0 106" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="392.0" y1="106" x2="399.0" y2="93" style="stroke:var(--ink);stroke-width:1.5" />
+<rect x="378.0" y="146" width="28" height="28" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><path d="M384.0 166A8 8 0 0 1 400.0 166" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><line x1="392.0" y1="166" x2="399.0" y2="153" style="stroke:var(--ink);stroke-width:1.5" />
+<line x1="66" y1="62" x2="178" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="122.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">par compartido</text>
+<line x1="186" y1="62" x2="238" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="212.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">Alicia</text>
+<line x1="246" y1="62" x2="418" y2="62" style="stroke:var(--accent);stroke-width:2.5" />
+<text x="332.0" y="52" class="t t-xs t-b t-m" text-anchor="middle">Beto: medición de Bell</text>
+<line x1="226" y1="132" x2="258" y2="132" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#c05f5-w)"/>
+<text x="242.0" y="124" class="t t-xs" text-anchor="middle" style="fill:var(--warm)">q0 viaja</text>
+<text x="10" y="232" class="t t-s" text-anchor="start">U = Z^m0 X^m1 (según el mensaje m0 m1 que Alicia quiere enviar).</text>
+<text x="10" y="254" class="t t-s" text-anchor="start">Los cuatro estados que resultan son ortogonales: Beto los distingue sin error.</text>
+<text x="10" y="276" class="t t-s t-b" text-anchor="start">Recursos: 1 ebit + 1 qubit enviado = 2 bits clásicos.</text>
+<rect x="540" y="56" width="340" height="210" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2"/>
+<text x="710" y="80" class="t t-s t-b" text-anchor="middle">mensaje, compuerta y estado enviado</text>
+<text x="590" y="106" class="t t-xs t-b t-m" text-anchor="middle">m0 m1</text>
+<text x="660" y="106" class="t t-xs t-b t-m" text-anchor="middle">U</text>
+<text x="790" y="106" class="t t-xs t-b t-m" text-anchor="middle">estado de los dos qubits</text>
+<text x="590" y="134" class="t t-s t-b t-mono" text-anchor="middle">0 0</text>
+<text x="660" y="134" class="t t-s t-mono" text-anchor="middle">I</text>
+<text x="790" y="134" class="t t-s t-mono" text-anchor="middle">Φ⁺</text>
+<text x="590" y="164" class="t t-s t-b t-mono" text-anchor="middle">0 1</text>
+<text x="660" y="164" class="t t-s t-mono" text-anchor="middle">X</text>
+<text x="790" y="164" class="t t-s t-mono" text-anchor="middle">Ψ⁺</text>
+<text x="590" y="194" class="t t-s t-b t-mono" text-anchor="middle">1 0</text>
+<text x="660" y="194" class="t t-s t-mono" text-anchor="middle">Z</text>
+<text x="790" y="194" class="t t-s t-mono" text-anchor="middle">Φ⁻</text>
+<text x="590" y="224" class="t t-s t-b t-mono" text-anchor="middle">1 1</text>
+<text x="660" y="224" class="t t-s t-mono" text-anchor="middle">Z tras X</text>
+<text x="790" y="224" class="t t-s t-mono" text-anchor="middle">Ψ⁻</text>
+<text x="710" y="256" class="t t-xs t-m" text-anchor="middle">Eva solo ve q0 en tránsito: una moneda perfecta</text>
+
+</svg></div><figcaption><b>Codificación superdensa.</b> Alicia y Beto comparten <span class="math">|\Phi^+\rangle</span>. Según el mensaje <span class="math">m_0 m_1</span>, Alicia aplica <span class="math">I</span>, <span class="math">X</span>, <span class="math">Z</span> o <span class="math">ZX</span> a su qubit y se lo envía; Beto hace CNOT y <span class="math">H</span> y mide, y obtiene <span class="math">m_0 m_1</span>. La tabla muestra el estado de Bell que corresponde a cada mensaje.</figcaption></figure><div class="prose"><p>Una advertencia: no es «dos bits por un qubit» gratis. Para empezar, el ebit tuvo que viajar antes (un qubit que Beto se llevó), así que en total se movieron dos qubits para enviar dos bits; la ventaja es que el qubit del mensaje viaja <i>después</i> y que la preparación se puede hacer cuando el canal está libre. Si Eva intercepta el qubit de Alicia, sin el de Beto ve una moneda perfecta (<span class="math">I/2</span>) sea cual sea el mensaje: no aprende nada. Se demostró en un laboratorio por primera vez en 1996 con fotones (Mattle, Weinfurter, Kwiat y Zeilinger), con una limitación: la medición de Bell completa con fotones y óptica lineal solo distingue 2 de los 4 estados de Bell (con teleportación, el 50 % de éxito), y por eso Mattle y otros (1996), con una medición parcial, distinguieron 3 clases de mensaje (una de ellas agrupa dos estados).</p></div></section>
+<section><h2>Por qué el entrelazamiento no transmite información más rápido que la luz</h2><div class="prose"><p>Medir un qubit de <span class="math">|\Phi^+\rangle</span> en la Tierra y obtener un 0 dice que el otro, a años luz, dará 0. ¿No es una señal instantánea? No, y la razón es una cuenta, no una opinión. Mira las probabilidades de Beto. Para <span class="math">|\Phi^+\rangle</span>, el qubit de Beto, <b>sin saber qué hizo Alicia</b>, es una moneda perfecta: <span class="math">P(b = 0) = P(b = 1) = 1/2</span>. Si Alicia mide en la base <span class="math">Z</span>, o en <span class="math">X</span>, o aplica una compuerta, o no hace nada, esa descripción <b>no cambia</b>. En el juego CHSH se ve así: la probabilidad de que Beto responda <span class="math">b = 0</span> es <span class="math">1/2</span> sin importar si Alicia recibió <span class="math">x = 0</span> o <span class="math">x = 1</span> (suma sobre las dos respuestas posibles de ella). En general (<b>no señalización</b>, <i>no-signaling</i>): ninguna operación local de Alicia, incluso una medición cuyo resultado Beto no ve, cambia las probabilidades de ninguna medición de Beto.</p><p>Lo que sí cambia es la <b>correlación</b>, y solo se ve al juntar los dos registros. Alicia mide y anota; Beto mide y anota; los resultados de cada uno parecen monedas. Cuando después comparan las listas por un canal clásico, que no puede ir más rápido que la luz, encuentran las coincidencias. La teleportación es la prueba: sin los dos bits que llegan por teléfono, Beto no puede deshacer los cuatro posibles errores, y lo que tiene es <span class="math">I/2</span>. El entrelazamiento es un recurso de correlación, no de comunicación.</p><p>Y aquí cierra el argumento de la no clonación. Si Beto pudiera clonar su qubit, tendría muchas copias iguales y mediría su estadística: Alicia podría elegir medir en <span class="math">Z</span> (dejándolo en <span class="math">|0\rangle</span> o <span class="math">|1\rangle</span>) o en <span class="math">X</span> (en <span class="math">|+\rangle</span> o <span class="math">|-\rangle</span>) y Beto distinguiría las dos situaciones con las copias. Sería un mensaje instantáneo. Como no se puede clonar, no hay mensaje. Las dos reglas (no clonación y no señalización) se sostienen una a la otra.</p></div><div class="ml"><b>En la práctica</b><p>El entrelazamiento ya es una pieza de ingeniería. Los computadores cuánticos lo producen con compuertas de dos qubits y miden su calidad con la <b>fidelidad del estado de Bell</b>. Los proveedores de computación cuántica en la nube publican esa cifra de sus dispositivos. En comunicaciones, hay redes de laboratorio que distribuyen entrelazamiento por fibra y por satélite, y varios países las usan para pruebas de QKD. Las dos aplicaciones de este capítulo, teleportación y superdensa, son por ahora más importantes como pruebas del recurso que como productos: lo que más se usa de este capítulo en el trabajo diario es el circuito de Bell como prueba de que un dispositivo entrelaza.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>El entrelazamiento es una correlación que no se puede describir por partes: la matriz de coeficientes tiene rango mayor que 1, ningún qubit tiene estado propio, y esas correlaciones superan lo que cualquier teoría de variables ocultas locales permite (CHSH: 2,828 frente a 2, el 85,36 % frente al 75 %). Es un recurso que se gasta: con un ebit y dos bits clásicos se teleporta un qubit, con un ebit y un qubit se mandan dos bits, y con ninguno se puede clonar un estado desconocido ni mandar un mensaje más rápido que la luz. <b>El entrelazamiento es correlación sin descripción por partes: un recurso que se gasta en protocolos.</b> Con él y con las compuertas del capítulo 4 ya se puede armar el primer algoritmo: el <a href="06-primeros-algoritmos.html">capítulo 6</a> usa interferencia para que un oráculo diga una propiedad global con una sola consulta.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Es separable el estado <span class="math">(|00\rangle + |01\rangle + |10\rangle - |11\rangle)/2</span>?</summary><p>No: <span class="math">c_{00}c_{11} - c_{01}c_{10} = -\tfrac14 - \tfrac14 = -\tfrac12 \neq 0</span> (concurrencia 1). Es lo que sale de una <span class="math">CZ</span> sobre <span class="math">|+\rangle|+\rangle</span>.</p></details><details><summary>¿Qué entrada <span class="math">|ab\rangle</span> hay que darle a «<span class="math">H</span> en <span class="math">q_0</span> y CNOT» para obtener <span class="math">|\Psi^-\rangle</span>?</summary><p><span class="math">|11\rangle</span>: la <span class="math">H</span> da <span class="math">(|0\rangle - |1\rangle)|1\rangle/\sqrt{2}</span> y el CNOT, <span class="math">(|01\rangle - |10\rangle)/\sqrt{2}</span>.</p></details><details><summary>En el juego CHSH, ¿por qué ninguna estrategia clásica gana más del 75 %?</summary><p>Ganar las cuatro combinaciones exigiría que la suma módulo 2 de las cuatro ecuaciones diera 0 a la izquierda (cada variable aparece dos veces) y 1 a la derecha; es imposible, así que a lo sumo se cumplen tres de cuatro.</p></details><details><summary>¿Qué valor de <span class="math">S</span> y de tasa de victoria alcanza el par entrelazado con los ángulos del curso?</summary><p><span class="math">S = 2\sqrt{2} \approx 2{,}828</span> y tasa <span class="math">\cos^2(\pi/8) \approx 0{,}8536</span> (la relación es tasa <span class="math">= \tfrac12 + S/8</span>).</p></details><details><summary>¿Por qué un clonador de <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span> no sirve para <span class="math">|+\rangle</span>?</summary><p>Por linealidad: aplicado a <span class="math">|+\rangle</span> produce <span class="math">(|00\rangle + |11\rangle)/\sqrt{2}</span>, no <span class="math">|{+}{+}\rangle</span>. Además, solo se pueden clonar estados idénticos u ortogonales, y <span class="math">\langle 0|+\rangle = 1/\sqrt{2}</span>.</p></details><details><summary>Si Alicia obtiene <span class="math">m_0 m_1 = 10</span> en la teleportación, ¿qué estado tiene Beto y qué hace?</summary><p>Tiene <span class="math">Z|\psi\rangle = \alpha|0\rangle - \beta|1\rangle</span> y aplica <span class="math">Z</span> para recuperar <span class="math">|\psi\rangle</span>.</p></details><details><summary>¿Por qué la teleportación no viola la relatividad?</summary><p>Porque el resultado de Alicia es al azar y el estado de Beto, antes de recibir los dos bits, es <span class="math">I/2</span> para cualquier <span class="math">|\psi\rangle</span>; los bits viajan por un canal clásico, que no supera la velocidad de la luz.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son los estados GHZ (<i>Greenberger-Horne-Zeilinger</i>) y W de tres qubits y en qué se diferencian sus entrelazamientos?<small>Pista: busca «GHZ state W state three qubit entanglement classes».</small></li><li>¿Qué es el estado de Werner y con cuánto ruido deja de violar la desigualdad CHSH?<small>Pista: busca «Werner state CHSH violation visibility threshold».</small></li><li>¿Qué es el intercambio de entrelazamiento (<i>entanglement swapping</i>) y cómo lo usa un repetidor cuántico?<small>Pista: busca «entanglement swapping quantum repeater».</small></li><li>¿Qué es la destilación de entrelazamiento y cómo convierte muchos pares ruidosos en pocos pares casi perfectos?<small>Pista: busca «entanglement distillation purification protocol».</small></li><li>¿Por qué la óptica lineal solo puede distinguir dos de los cuatro estados de Bell, y qué limita eso en la teleportación con fotones?<small>Pista: busca «Bell state measurement linear optics 50% limit».</small></li><li>¿Qué es la entropía de entrelazamiento y cómo se calcula con los valores singulares de Schmidt?<small>Pista: busca «entanglement entropy Schmidt coefficients von Neumann».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://cds.cern.ch/record/111654/files/vol1p195-200_001.pdf" target="_blank" rel="noopener">Bell: On the Einstein Podolsky Rosen paradox (1964) <small>el artículo original de Bell, de seis páginas, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/1508.05949" target="_blank" rel="noopener">Hensen y otros: loophole-free violation of a Bell inequality (2015) <small>el experimento de Delft con espines de electrones a 1,3 km, en inglés</small></a><a class="vid" href="https://www.nobelprize.org/prizes/physics/2022/press-release/" target="_blank" rel="noopener">Premio Nobel de Física 2022: comunicado de prensa <small>Aspect, Clauser y Zeilinger, y qué descubrieron, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/bell-theorem/" target="_blank" rel="noopener">Stanford Encyclopedia of Philosophy: Bell's Theorem <small>una exposición cuidadosa de la desigualdad CHSH y de sus supuestos, en inglés</small></a><a class="vid" href="https://www.nature.com/articles/299802a0" target="_blank" rel="noopener">Wootters y Zurek: A single quantum cannot be cloned (1982) <small>el artículo de la no clonación, de una página y media, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9607018" target="_blank" rel="noopener">Bužek y Hillery: Quantum copying, beyond the no-cloning theorem <small>la clonación aproximada y su fidelidad de 5/6, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="05-lab-1"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq5l1-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const sel = id => $("#cq5l1-" + id);
+let rnd = Q.azar(42), jugadas = 0, ganadas = 0, porCaso = [[0, 0], [0, 0], [0, 0], [0, 0]], ult = "";
+const ang = () => [0, 1, 2, 3].map(i => +sel("s" + i).value * Math.PI / 180);
+const dets = () => [0, 1, 2, 3].map(i => +sel("d" + i).value);
+function probsXY(x, y) {
+  const e = sel("est").value;
+  if (e === "q") {
+    const a = ang(), st = Q.estado(2);
+    Q.aplicar(st, Q.G.H, 0); Q.cnot(st, 0, 1);
+    Q.aplicar(st, Q.Ry(-2 * a[x]), 0); Q.aplicar(st, Q.Ry(-2 * a[2 + y]), 1);
+    return Q.probs(st);
+  }
+  if (e === "azar") return [.25, .25, .25, .25];
+  let A, B;
+  if (e === "ceros") { A = [0, 0]; B = [0, 0]; } else if (e === "x") { A = [0, 1]; B = [0, 0]; } else { const d = dets(); A = [d[0], d[1]]; B = [d[2], d[3]]; }
+  const p = [0, 0, 0, 0]; p[2 * A[x] + B[y]] = 1; return p;
+}
+function teoria() {
+  const caso = [], E = [];
+  for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) {
+    const p = probsXY(x, y), gana = p.reduce((s, v, i) => s + (((i >> 1) ^ (i & 1)) === (x & y) ? v : 0), 0);
+    caso.push(gana); E.push(p[0] + p[3] - p[1] - p[2]);
+  }
+  return { caso, S: E[0] + E[1] + E[2] - E[3], media: caso.reduce((s, v) => s + v, 0) / 4 };
+}
+function ronda() {
+  const x = rnd() < .5 ? 0 : 1, y = rnd() < .5 ? 0 : 1, p = probsXY(x, y);
+  let u = rnd(), i = 0;
+  while (i < 3 && u >= p[i]) { u -= p[i]; i++; }
+  const a = i >> 1, b = i & 1, gana = (a ^ b) === (x & y);
+  jugadas++; porCaso[2 * x + y][0]++; if (gana) { ganadas++; porCaso[2 * x + y][1]++; }
+  ult = `Última ronda: x = ${x}, y = ${y}; Alicia dice ${a}, Beto dice ${b}; a ⊕ b = ${a ^ b}, x ∧ y = ${x & y}: ${gana ? "ganan." : "pierden."}`;
+}
+function reinicia() { rnd = Q.azar(42); jugadas = 0; ganadas = 0; porCaso = [[0, 0], [0, 0], [0, 0], [0, 0]]; ult = ""; }
+function dibuja(msg) {
+  const e = sel("est").value, t = teoria();
+  sel("angs").hidden = e !== "q"; sel("cust").hidden = e !== "custom";
+  [0, 1, 2, 3].forEach(i => { sel("o" + i).textContent = fmt(+sel("s" + i).value, Math.abs(+sel("s" + i).value % 1) > 0 ? 1 : 0) + "°"; });
+  // direcciones
+  const a = ang(), R = 62, cx = 100, cy = 82;
+  let d = `<svg viewBox="0 0 200 164" role="img" aria-label="Cuatro direcciones de medición: A0 y A1 de Alicia, B0 y B1 de Beto, con sus ángulos"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:none;stroke:var(--line);stroke-width:1.2"/><line x1="${cx}" y1="${cy - R - 6}" x2="${cx}" y2="${cy + R + 6}" style="stroke:var(--line);stroke-dasharray:3 4"/><text x="${cx - 30}" y="${cy - R - 8}" font-size="11" style="fill:var(--muted)">|0⟩</text>`;
+  a.forEach((f, i) => {
+    const dx = Math.sin(f) * R, dy = -Math.cos(f) * R, col = i < 2 ? "var(--accent)" : "var(--warm)", rot = ["A0", "A1", "B0", "B1"][i];
+    d += `<line x1="${cx - dx}" y1="${cy - dy}" x2="${cx + dx}" y2="${cy + dy}" style="stroke:${col};stroke-width:2.2;${i < 2 ? "" : "stroke-dasharray:6 3"}"/><text x="${cx + dx * 1.2 - 8}" y="${cy + dy * 1.2 + 4}" font-size="12" font-weight="700" style="fill:${col}">${rot}</text>`;
+  });
+  sel("dir").innerHTML = d + "</svg>";
+  if (e !== "q") sel("dir").innerHTML = "<p class=\"hint\">Las estrategias clásicas no miden: responden con una regla fija o al azar.</p>";
+  // barra
+  const W = 300, X = v => 10 + v * (W - 20), obs = jugadas ? ganadas / jugadas : null;
+  let b = `<svg viewBox="0 0 ${W} 70" role="img" aria-label="Tasa de victoria teórica ${fmt(t.media)} frente al límite clásico 0,75 y al máximo cuántico 0,8536"><rect x="10" y="16" width="${W - 20}" height="14" rx="3" style="fill:var(--paper);stroke:var(--line)"/><rect x="10" y="16" width="${(X(t.media) - 10).toFixed(1)}" height="14" rx="3" style="fill:${t.media > 0.75 + 1e-9 ? "var(--good)" : "var(--accent)"}"/>`;
+  [[0.75, "límite clásico 0,75", "var(--warm)"], [Math.cos(Math.PI / 8) ** 2, "máximo cuántico 0,8536", "var(--good)"]].forEach(([v, r, c], i) => {
+    b += `<line x1="${X(v)}" y1="10" x2="${X(v)}" y2="36" style="stroke:${c};stroke-width:1.8"/><text x="${i ? W - 8 : X(v) - 4}" y="${i ? 50 : 62}" font-size="11" text-anchor="end" style="fill:${c}">${r}</text>`;
+  });
+  if (obs !== null) b += `<circle cx="${X(obs)}" cy="23" r="4.5" style="fill:var(--ink)"/>`;
+  sel("bar").innerHTML = b + `</svg><p class="hint" style="margin:2px 0 6px">Barra: tasa teórica. Punto negro: la simulada con ${fmtN(jugadas)} rondas.</p>`;
+  sel("tb").innerHTML = "<tr><th>x y</th><th>teórica</th><th>rondas</th><th>ganadas</th></tr>" + [0, 1, 2, 3].map(i => `<tr><td>${i >> 1} ${i & 1}</td><td>${fmt(t.caso[i], 4)}</td><td>${porCaso[i][0]}</td><td>${porCaso[i][1]}</td></tr>`).join("");
+  sel("reg").textContent = ult;
+  const nombre = { q: "Par entrelazado", ceros: "Las dos responden 0", x: "Alicia responde x, Beto 0", azar: "Respuestas al azar", custom: "Estrategia clásica a tu medida" }[e];
+  const gan = t.media > 0.75 + 1e-9;
+  sel("out").innerHTML = "<span>" + (msg ? msg + " " : "") + nombre + ": tasa teórica <b>" + fmt(t.media) + "</b>, S = " + fmt(t.S, 3) + (gan ? " (pasa el límite clásico de 2)" : " (no pasa el límite clásico de 2)") + ". " +
+    (jugadas ? "Simuladas " + fmtN(jugadas) + " rondas: ganaron " + fmtN(ganadas) + " (" + fmt(ganadas / jugadas) + ")." : "Pulsa «1000 rondas» para simular.") + "</span>";
+}
+sel("est").addEventListener("change", () => { reinicia(); dibuja(); });
+[0, 1, 2, 3].forEach(i => { sel("s" + i).addEventListener("input", () => { reinicia(); dibuja(); }); sel("d" + i).addEventListener("change", () => { reinicia(); dibuja(); }); });
+sel("paso").addEventListener("click", () => { ronda(); dibuja(); });
+sel("mil").addEventListener("click", () => { reinicia(); for (let i = 0; i < 1000; i++) ronda(); dibuja(); });
+sel("rs").addEventListener("click", () => { reinicia(); dibuja(); });
+sel("mejor").addEventListener("click", () => {
+  let mejor = 0;
+  for (let k = 0; k < 16; k++) {
+    const A = [k & 1, (k >> 1) & 1], B = [(k >> 2) & 1, (k >> 3) & 1];
+    let g = 0; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) if ((A[x] ^ B[y]) === (x & y)) g++;
+    mejor = Math.max(mejor, g / 4);
+  }
+  dibuja("De las 16 estrategias clásicas deterministas, la mejor gana " + fmt(mejor, 2) + " (las dos son 0, por ejemplo): ninguna pasa de 3 de cada 4.");
+});
+dibuja();
+})();
+</script>
+<script>
+(function () {
+const Q = (function () {
+  const S2 = Math.SQRT1_2;
+  // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+  const G = {
+    I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+    X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+    Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+    Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+    H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+    S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+    Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+    T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+    Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+  };
+  const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+  const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+  const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+  const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+  function estado(n) { // |00…0⟩
+    const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+    re[0] = 1;
+    return { n, re, im };
+  }
+  const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+  // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+  function aplicar(s, m, q, controles) {
+    const k = bit(s.n, q), N = 1 << s.n;
+    let cm = 0;
+    (controles || []).forEach(c => { cm |= bit(s.n, c); });
+    const [a, b, c, d] = m;
+    for (let i = 0; i < N; i++) {
+      if (i & k || (i & cm) !== cm) continue;
+      const j = i | k;
+      const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+      s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+      s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+      s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+      s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+    }
+    return s;
+  }
+  const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+  const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+  const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+  function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+  const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+  const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+  const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+  // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+  function azar(semilla) {
+    let a = semilla >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+  function muestrear(s, veces, rnd) {
+    const p = probs(s), cuenta = new Array(p.length).fill(0);
+    for (let v = 0; v < veces; v++) {
+      let u = rnd(), i = 0;
+      while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+      cuenta[i]++;
+    }
+    return cuenta;
+  }
+  // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+  function medir(s, q, rnd) {
+    const k = bit(s.n, q), p = probs(s);
+    let p1 = 0;
+    p.forEach((x, i) => { if (i & k) p1 += x; });
+    const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+    for (let i = 0; i < p.length; i++) {
+      if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+    }
+    return r;
+  }
+  // Vector de Bloch de un estado de UN qubit: (x, y, z).
+  function bloch(s) {
+    const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+    const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+    const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+    return [x, y, z];
+  }
+  // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+  const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+  return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+})();
+const raiz = document.querySelector('[id="05-lab-2"]');
+const $ = s => raiz.querySelector(s);
+const PF = "cq5l2-";
+const fmt = (x, d) => x.toLocaleString("de-DE", { minimumFractionDigits: d === undefined ? 4 : d, maximumFractionDigits: d === undefined ? 4 : d });
+const fmtN = x => x.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const ket = (n, i) => "|" + Q.etiqueta(n, i) + "⟩";
+const grados = f => { const g = Math.round(f * 180 / Math.PI); return g === 0 ? 0 : g; };
+const pct = x => fmt(x * 100, 1) + " %";
+function lee(s) { return s.re.map((r, i) => [r, s.im[i]]); }
+// Barras de amplitud: largo = |α|, color = fase.
+function filasAmp(s, sinCeros) {
+  const n = s.n, p = Q.probs(s);
+  return p.map((pi, i) => {
+    const m = Math.sqrt(pi), cero = pi < 1e-12;
+    if (cero && sinCeros) return "";
+    const col = cero ? "transparent" : Q.colorFase(Q.fase(s, i));
+    const txt = cero ? "0" : fmt(m, 3) + " ∠ " + grados(Q.fase(s, i)) + "°";
+    return `<div class="${PF}fila${cero ? " cero" : ""}" title="p = ${fmt(pi, 4)}"><span>${ket(n, i)}</span><span class="b"><i style="width:${(m * 100).toFixed(1)}%;background:${col}"></i></span><span class="n">${txt}</span></div>`;
+  }).join("");
+}
+function rueda() {
+  let sl = "";
+  const R = 24, r = 13, k = 24;
+  for (let a = 0; a < k; a++) {
+    const a0 = a / k * 2 * Math.PI, a1 = (a + 1) / k * 2 * Math.PI;
+    const P = (rad, ang) => [(28 + rad * Math.cos(-ang)).toFixed(2), (28 + rad * Math.sin(-ang)).toFixed(2)];
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0);
+    sl += `<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 1 ${x3} ${y3}Z" fill="${Q.colorFase((a + .5) / k * 2 * Math.PI)}"/>`;
+  }
+  return `<div class="${PF}rueda"><svg viewBox="0 0 56 56" width="46" height="46" role="img" aria-label="Rueda de colores de la fase: 0° rojo, 90° amarillo verdoso, 180° cian, 270° violeta">${sl}</svg><span>Largo de la barra = |α|. Color = fase (0° rojo, 90° verde amarillento, 180° cian, 270° azul violeta).</span></div>`;
+}
+// Histograma de conteos (solo los estados que aparecen).
+function histo(cuenta, n, tiros, rot) {
+  const filas = [];
+  cuenta.forEach((c, i) => { if (c > 0) filas.push(`<div class="${PF}fila"><span>${rot ? rot(i) : ket(n, i)}</span><span class="b"><i style="width:${(c / tiros * 100).toFixed(1)}%"></i></span><span class="n">${fmtN(c)}</span></div>`); });
+  return `<div class="${PF}amps ${PF}hh">${filas.join("") || "—"}</div>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Circuito: cols = lista de columnas; cada columna, lista de compuertas {g, q, c:[controles], qs:[…], txt}.
+// g: "H","X","Z"… (cuadrado), "X" con c → CNOT/Toffoli, "M" medidor, "B" caja de varias líneas con txt.
+function circ(n, cols, act, aria, rotulos) {
+  const CW = 42, RH = 34, L = 34, T = 8, w = L + cols.length * CW + 10, h = T * 2 + n * RH;
+  const yq = q => T + q * RH + RH / 2, xc = c => L + c * CW + CW / 2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 520)}px;width:${w}px;max-width:none" role="img" aria-label="${esc(aria)}">`;
+  for (let q = 0; q < n; q++) {
+    s += `<text x="4" y="${yq(q) + 4}" font-size="12" style="fill:var(--ink)" font-family="var(--f-mono)">${rotulos ? rotulos[q] : "q" + q}</text>`;
+    s += `<line x1="${L - 4}" y1="${yq(q)}" x2="${w - 6}" y2="${yq(q)}" style="stroke:var(--muted);stroke-width:1.2"/>`;
+  }
+  cols.forEach((col, c) => {
+    const x = xc(c), sty = act === undefined || c <= act ? "" : "opacity:.4";
+    s += `<g style="${sty}">`;
+    col.forEach(g => {
+      const ctl = g.c || [], todos = [g.q === undefined ? [] : [g.q]].flat().concat(ctl).concat(g.qs || []);
+      if (ctl.length) {
+        const a = Math.min(...todos), b = Math.max(...todos);
+        s += `<line x1="${x}" y1="${yq(a)}" x2="${x}" y2="${yq(b)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+        ctl.forEach(k => { s += `<circle cx="${x}" cy="${yq(k)}" r="4.5" style="fill:var(--ink)"/>`; });
+      }
+      const y = yq(g.q === undefined ? 0 : g.q);
+      const resalta = act === c ? "var(--accent-soft)" : "var(--card)";
+      if (g.g === "M") {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--muted);stroke-width:1.3"/><path d="M${x - 7} ${y + 5}A7 7 0 0 1 ${x + 7} ${y + 5}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/><line x1="${x}" y1="${y + 5}" x2="${x + 6}" y2="${y - 6}" style="stroke:var(--ink);stroke-width:1.2"/>`;
+      } else if (g.g === "B") {
+        const a = Math.min(...g.qs), b = Math.max(...g.qs);
+        s += `<rect x="${x - 15}" y="${yq(a) - 14}" width="30" height="${yq(b) - yq(a) + 28}" rx="4" style="fill:${resalta};stroke:var(--accent);stroke-width:1.5"/><text x="${x}" y="${(yq(a) + yq(b)) / 2 + 4}" font-size="12" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.txt)}</text>`;
+      } else if (g.g === "X" && ctl.length) {
+        s += `<circle cx="${x}" cy="${y}" r="10" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><line x1="${x - 10}" y1="${y}" x2="${x + 10}" y2="${y}" style="stroke:var(--accent);stroke-width:1.6"/><line x1="${x}" y1="${y - 10}" x2="${x}" y2="${y + 10}" style="stroke:var(--accent);stroke-width:1.6"/>`;
+      } else {
+        s += `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3" style="fill:${resalta};stroke:var(--accent);stroke-width:1.6"/><text x="${x}" y="${y + 4.5}" font-size="13" text-anchor="middle" style="fill:var(--ink)" font-weight="700" font-family="var(--f-display)">${esc(g.g)}</text>`;
+      }
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+}
+// Vector de Bloch (x, y, z) del qubit q dentro de un estado de varios qubits (su estado reducido; (0,0,0) si es máximamente mixto).
+function blochQubit(s, q) {
+  const k = 1 << (s.n - 1 - q);
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < s.re.length; i++) {
+    if (i & k) continue;
+    const j = i | k, r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+    x += 2 * (r0 * r1 + i0 * i1); y += 2 * (r0 * i1 - i0 * r1); z += r0 * r0 + i0 * i0 - r1 * r1 - i1 * i1;
+  }
+  return [x, y, z];
+}
+// Esfera de Bloch en SVG (proyección oblicua: z arriba, y a la derecha, x hacia el lector). pts: [{v:[x,y,z], c, t}]
+function esfera(pts, aria) {
+  const R = 70, cx = 100, cy = 84, P = v => [cx + R * (v[1] - 0.35 * v[0]), cy - R * (v[2] - 0.35 * v[0])];
+  let s = `<svg viewBox="0 0 200 170" style="max-width:260px" role="img" aria-label="${esc(aria || "Esfera de Bloch")}"><circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>`;
+  let eq = "";
+  for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI, [px, py] = P([Math.cos(t), Math.sin(t), 0]); eq += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="${eq}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`;
+  [["x", [1.2, 0, 0]], ["y", [0, 1.2, 0]], ["z", [0, 0, 1.2]]].forEach(([n, v]) => {
+    const [px, py] = P(v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:var(--muted);stroke-width:1"/><text x="${(px + 3).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)" font-style="italic">${n}</text>`;
+  });
+  s += `<text x="${cx + 6}" y="${cy - R - 3}" font-size="11" style="fill:var(--ink)">|0⟩</text><text x="${cx + 6}" y="${cy + R + 12}" font-size="11" style="fill:var(--ink)">|1⟩</text>`;
+  pts.forEach(p => {
+    const [px, py] = P(p.v);
+    s += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" style="stroke:${p.c};stroke-width:1.8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${p.c}"/><text x="${(px + (p.izq ? -7 : 7)).toFixed(1)}" y="${(py - 5).toFixed(1)}" font-size="12" font-weight="700" text-anchor="${p.izq ? "end" : "start"}" style="fill:${p.c}">${esc(p.t)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+const sel = id => $("#cq5l2-" + id);
+let rnd = Q.azar(42), etapa = 0, s, m0 = 0, m1 = 0, psi;
+const NOMBRES = ["Estado inicial |000⟩", "Alicia prepara el estado ψ en q0", "H en q1: empieza el par entrelazado", "CNOT q1 → q2: Alicia y Beto comparten |Φ⁺⟩", "Alicia: CNOT q0 → q1", "Alicia: H en q0", "Alicia mide q0 y q1", "Beto aplica X si m1 = 1", "Beto aplica Z si m0 = 1: el estado llegó"];
+const COLS = [[{ g: "ψ", q: 0 }], [{ g: "H", q: 1 }], [{ g: "X", q: 2, c: [1] }], [{ g: "X", q: 1, c: [0] }], [{ g: "H", q: 0 }], [{ g: "M", q: 0 }, { g: "M", q: 1 }], [{ g: "X", q: 2 }], [{ g: "Z", q: 2 }]];
+const par = () => { const t = +sel("th").value * Math.PI / 180, f = +sel("ph").value * Math.PI / 180; return { t, f, c: Math.cos(t / 2), sn: Math.sin(t / 2) }; };
+function prepara() { const p = par(); s = Q.estado(3); s.re[0] = p.c; s.re[4] = p.sn * Math.cos(p.f); s.im[4] = p.sn * Math.sin(p.f); }
+const corrige = () => sel("cor").value === "1";
+function aplica(k) {
+  if (k === 1) prepara();
+  else if (k === 2) Q.aplicar(s, Q.G.H, 1);
+  else if (k === 3) Q.cnot(s, 1, 2);
+  else if (k === 4) Q.cnot(s, 0, 1);
+  else if (k === 5) Q.aplicar(s, Q.G.H, 0);
+  else if (k === 6) { m0 = Q.medir(s, 0, rnd); m1 = Q.medir(s, 1, rnd); }
+  else if (k === 7) { if (corrige() && m1) Q.aplicar(s, Q.G.X, 2); }
+  else if (k === 8) { if (corrige() && m0) Q.aplicar(s, Q.G.Z, 2); }
+}
+function fidelidad(st, p) {
+  // q2 puro tras la medición: sus dos amplitudes están en los índices m0*4 + m1*2 + {0,1}
+  const b = (m0 << 2) | (m1 << 1);
+  const ar = st.re[b], ai = st.im[b], br = st.re[b + 1], bi = st.im[b + 1];
+  const cr = p.c, dr = p.sn * Math.cos(p.f), di = p.sn * Math.sin(p.f);
+  const re = cr * ar + dr * br + di * bi, im = cr * ai + dr * bi - di * br; // ⟨ψ|φ⟩ = conj(ψ0)φ0 + conj(ψ1)φ1
+  return re * re + im * im;
+}
+function avanza() { if (etapa >= 8) { etapa = 0; } etapa++; aplica(etapa); }
+function reinicia(total) { etapa = 0; s = Q.estado(3); if (total) rnd = Q.azar(42); }
+function dibuja(msg) {
+  sel("ot").textContent = sel("th").value + "°"; sel("of").textContent = sel("ph").value + "°";
+  const p = par();
+  sel("c").innerHTML = circ(3, COLS, etapa >= 1 ? etapa - 1 : -1, "Circuito de teleportación: preparar el estado, el par de Bell, CNOT, H, medir y corregir", ["q0", "q1", "q2"]);
+  sel("a").innerHTML = filasAmp(s); sel("w").innerHTML = rueda();
+  const tg = [Math.sin(p.t) * Math.cos(p.f), Math.sin(p.t) * Math.sin(p.f), Math.cos(p.t)];
+  const pts = [{ v: tg, c: "var(--accent)", t: "ψ", izq: true }];
+  if (etapa >= 1) pts.push({ v: blochQubit(s, 2), c: "var(--warm)", t: "q2" });
+  sel("e").innerHTML = esfera(pts, "Esfera de Bloch: el estado ψ de Alicia y el estado del qubit de Beto");
+  const filas = [["00", "α|0⟩ + β|1⟩ = ψ", "nada"], ["01", "α|1⟩ + β|0⟩ = Xψ", "X"], ["10", "α|0⟩ − β|1⟩ = Zψ", "Z"], ["11", "α|1⟩ − β|0⟩ = XZψ", "ZX (X primero)"]];
+  const sel6 = etapa >= 6 ? "" + m0 + m1 : "";
+  sel("tb").innerHTML = "<tr><th>m0 m1</th><th>q2 antes de corregir</th><th>Beto aplica</th></tr>" + filas.map(f => `<tr${f[0] === sel6 ? ' class="act"' : ""}><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join("");
+  let t = "<span>" + (msg ? msg + " " : "") + "Paso " + etapa + " de 8: " + NOMBRES[etapa] + ". ";
+  if (etapa === 0) t += "Pulsa «Paso» para empezar.";
+  else if (etapa <= 5) t += etapa >= 3 ? "El qubit de Beto, por sí solo, es una mezcla máxima: su punto está en el centro de la esfera." : "";
+  else {
+    t += "Alicia obtuvo m0 m1 = " + m0 + m1 + " (los cuatro resultados son equiprobables). ";
+    const f = fidelidad(s, p);
+    t += etapa >= 8 ? "Fidelidad de Beto con ψ: " + fmt(f) + (f > 0.9999 ? ": la copia es exacta." : ": no coincide; faltó la corrección.") : (etapa === 6 ? "Fidelidad actual: " + fmt(f) + "." : "Fidelidad actual: " + fmt(f) + ".");
+  }
+  sel("out").innerHTML = t + "</span>";
+}
+function mil() {
+  const p = par(), r = Q.azar(42), cuenta = [0, 0, 0, 0];
+  let fmin = 1, fsin = 0;
+  for (let k = 0; k < 1000; k++) {
+    const st = Q.estado(3); st.re[0] = p.c; st.re[4] = p.sn * Math.cos(p.f); st.im[4] = p.sn * Math.sin(p.f);
+    Q.aplicar(st, Q.G.H, 1); Q.cnot(st, 1, 2); Q.cnot(st, 0, 1); Q.aplicar(st, Q.G.H, 0);
+    const a = Q.medir(st, 0, r), b = Q.medir(st, 1, r);
+    const sm0 = m0, sm1 = m1; m0 = a; m1 = b;
+    fsin += fidelidad(st, p);
+    if (b) Q.aplicar(st, Q.G.X, 2);
+    if (a) Q.aplicar(st, Q.G.Z, 2);
+    fmin = Math.min(fmin, fidelidad(st, p));
+    m0 = sm0; m1 = sm1; cuenta[2 * a + b]++;
+  }
+  sel("h").innerHTML = histo(cuenta, 2, 1000, i => (i >> 1) + "" + (i & 1)) + `<p class="hint" style="margin:6px 0 0">Fidelidad mínima con la corrección: ${fmt(fmin)}. Fidelidad promedio sin corregir: ${fmt(fsin / 1000)}.</p>`;
+  dibuja("Mil teleportaciones: cada resultado de Alicia salió unas 250 veces y, corregido, el estado de Beto coincidió siempre con ψ (fidelidad mínima " + fmt(fmin) + ").");
+}
+sel("paso").addEventListener("click", () => { avanza(); dibuja(); });
+sel("todo").addEventListener("click", () => { etapa = 0; for (let k = 1; k <= 8; k++) { etapa = k; aplica(k); } dibuja(); });
+sel("mil").addEventListener("click", mil);
+sel("rs").addEventListener("click", () => { reinicia(true); sel("h").innerHTML = "<p class=\"hint\">Pulsa «Repetir 1000 veces».</p>"; dibuja(); });
+["th", "ph", "cor"].forEach(id => sel(id).addEventListener("input", () => { reinicia(false); dibuja(); }));
+reinicia(true); dibuja();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shor · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="shor">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 12</span><h1>El algoritmo de Shor</h1><p class="lede">Factorizar un número grande es difícil para un computador clásico y es lo que protege a RSA, el cifrado de clave pública más extendido. En 1994 Peter Shor mostró que un computador cuántico lo hace en tiempo polinomial. El truco tiene dos mitades: una reducción clásica, que convierte factorizar en encontrar el período de aˣ mod N, y una mitad cuántica, que encuentra ese período con la estimación de fase y la QFT del capítulo anterior. En este capítulo demuestras la reducción, armas el circuito para factorizar 15 y 21, lees el resultado con fracciones continuas (un método para hallar la fracción de denominador pequeño más cercana a un número) y calculas cuántos qubits harían falta para romper RSA-2048.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p>Hilo del curso: con la <a href="08-fourier-y-estimacion-de-fase.html">transformada de Fourier cuántica (QFT) y la estimación de fase</a> el simulador ya sabe leer una fase escondida. Este capítulo las conecta con aritmética modular y obtiene el algoritmo que dio origen al campo. Los dos laboratorios factorizan 15 y 21 simulando de verdad los qubits del circuito.</p></div></section>
+<section><h2>De factorizar a encontrar el orden: la reducción clásica</h2><div class="prose"><p>Factorizar <span class="math">N = p\,q</span> (dos primos grandes) es lo que protege a RSA (Rivest, Shamir y Adleman, el cifrado de clave pública más extendido), como se vio en <a href="https://aaramirez.github.io/criptografia/07-rsa.html" target="_blank" rel="noopener">Criptografía</a>. Hasta hoy no se conoce un algoritmo clásico eficiente. Shor (1994, <a href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">artículo</a>) mostró que no hace falta factorizar directamente: basta resolver otro problema, que un computador cuántico sí resuelve bien.</p><p>Elige un número <span class="math">a</span> entre 2 y <span class="math">N-1</span> con <span class="math">\gcd(a, N) = 1</span>: el <b>máximo común divisor</b> (mcd, <i>greatest common divisor</i>, que en las fórmulas se escribe <span class="math">\gcd</span>) de <span class="math">a</span> y <span class="math">N</span> es 1. Las potencias <span class="math">a^0, a^1, a^2, \ldots \bmod N</span> terminan por repetirse, y la sucesión es <b>periódica</b>. El <b>orden</b> (<i>order</i>) de <span class="math">a</span> módulo <span class="math">N</span> es el menor <span class="math">r &gt; 0</span> con <span class="math">a^r \equiv 1 \pmod N</span>. (Repaso de congruencias en <a href="https://aaramirez.github.io/matematicas-discretas/13-congruencias.html" target="_blank" rel="noopener">Matemáticas discretas</a> y <a href="https://aaramirez.github.io/matematicas-discretas/12-teoria-de-numeros.html" target="_blank" rel="noopener">teoría de números</a>.)</p><p>Con <span class="math">N = 15</span> y <span class="math">a = 7</span>: <span class="math">7^0, 7^1, 7^2, 7^3, 7^4 = 1, 7, 4, 13, 1</span> módulo 15. La sucesión se repite cada <span class="math">r = 4</span>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un reloj de <span class="math">N</span> horas: multiplicas una y otra vez por <span class="math">a</span> y miras dónde cae la manecilla. Tarde o temprano vuelve a la hora 1, y la cantidad de pasos que tarda es el orden. Averiguarlo a mano exige recorrer el ciclo, que puede tener unos <span class="math">N</span> pasos (exponencial en los dígitos de <span class="math">N</span>); la parte cuántica lo mide de una vez, como se mide la frecuencia de una nota sin recorrer cada vibración.</p></div><div class="prose"><p>El orden da los factores con este argumento. Si <span class="math">r</span> es par, <span class="math">a^r - 1 = (a^{r/2} - 1)(a^{r/2} + 1)</span> es múltiplo de <span class="math">N</span>. Si además <span class="math">a^{r/2} \not\equiv \pm 1</span>, entonces <span class="math">N</span> divide al producto pero no a ningún factor, así que cada primo de <span class="math">N</span> queda repartido y <span class="math">\gcd(a^{r/2} \pm 1, N)</span> son factores propios.</p></div><div class="enunciado enunciado-teorema" id="c9-reduccion"><p class="enunciado-t"><b>Teorema 9.1</b> <span class="nombre">(Reducción de factorizar a encontrar el orden)</span></p><p>Sea <span class="math">N</span> impar compuesto y <span class="math">a</span> con <span class="math">\gcd(a, N) = 1</span> y orden <span class="math">r</span>.</p><ol class="steps"><li><span>Si <span class="math">r</span> es par y <span class="math">a^{r/2} \not\equiv -1 \pmod N</span>, entonces <span class="math">\gcd(a^{r/2} - 1, N)</span> y <span class="math">\gcd(a^{r/2} + 1, N)</span> son factores no triviales de <span class="math">N</span>.</span></li><li><span>Si <span class="math">N</span> no es potencia de un primo y <span class="math">a</span> se elige al azar entre los coprimos con <span class="math">N</span>, esa condición se cumple con probabilidad de al menos <span class="math">1/2</span>.</span></li></ol></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-reduccion">Teorema 9.1</a></summary><p><i>Parte 1.</i> Sea <span class="math">x = a^{r/2}</span>. Por definición de orden, <span class="math">x^2 = a^r \equiv 1</span>, luego <span class="math">N \mid (x-1)(x+1)</span>. Como <span class="math">r/2 &lt; r</span> y <span class="math">r</span> es el menor exponente positivo con <span class="math">a^r \equiv 1</span>, se tiene <span class="math">x \not\equiv 1</span>, y por hipótesis <span class="math">x \not\equiv -1</span>. Entonces <span class="math">N \nmid (x-1)</span> y <span class="math">N \nmid (x+1)</span>. Sea <span class="math">g = \gcd(x-1, N)</span>. Si <span class="math">g = 1</span>, de <span class="math">N \mid (x-1)(x+1)</span> saldría <span class="math">N \mid (x+1)</span> (lema de Euclides generalizado), contradicción; si <span class="math">g = N</span>, entonces <span class="math">N \mid x-1</span>, también contradicción. Luego <span class="math">1 &lt; g &lt; N</span>. Lo mismo para <span class="math">\gcd(x+1, N)</span>.</p><p><i>Parte 2.</i> Escribe <span class="math">N = p_1^{e_1}\cdots p_k^{e_k}</span> con <span class="math">k \ge 2</span> primos impares distintos. Por el teorema chino del resto, elegir <span class="math">a</span> al azar módulo <span class="math">N</span> equivale a elegir <span class="math">a_i</span> al azar e independientes módulo cada <span class="math">p_i^{e_i}</span>. Sea <span class="math">r_i</span> el orden de <span class="math">a_i</span>, así que <span class="math">r = \mathrm{mcm}(r_i)</span>, y sea <span class="math">d_i</span> el exponente de 2 en <span class="math">r_i</span>.</p><p><i>Afirmación:</i> si <span class="math">r</span> es impar o <span class="math">a^{r/2} \equiv -1 \pmod N</span>, entonces todos los <span class="math">d_i</span> son iguales. Si <span class="math">r</span> es impar, cada <span class="math">r_i \mid r</span> es impar y todos <span class="math">d_i = 0</span>. Si <span class="math">a^{r/2} \equiv -1</span>, entonces <span class="math">a_i^{r/2} \equiv -1 \not\equiv 1 \pmod{p_i^{e_i}}</span> (porque <span class="math">p_i</span> es impar), de modo que <span class="math">r_i \nmid r/2</span> pero <span class="math">r_i \mid r</span>: <span class="math">r_i</span> contiene todas las potencias de 2 de <span class="math">r</span>, y <span class="math">d_i</span> es el exponente de 2 en <span class="math">r</span> para todo <span class="math">i</span>.</p><p>Falta acotar la probabilidad de que todos los <span class="math">d_i</span> coincidan. El grupo de unidades módulo <span class="math">p_1^{e_1}</span> es cíclico de orden par <span class="math">\varphi_1</span>, con <span class="math">2^{s}</span> la mayor potencia de 2 que lo divide (<span class="math">s \ge 1</span>). En un grupo cíclico, exactamente la mitad de los elementos (los que no son cuadrados) tienen <span class="math">d_1 = s</span>, y los demás tienen <span class="math">d_1 &lt; s</span>. Fija <span class="math">a_2, \ldots, a_k</span>: eso fija un valor <span class="math">D = d_2</span>. La probabilidad de que <span class="math">d_1 = D</span> es <span class="math">\tfrac12</span> si <span class="math">D = s</span>, es <span class="math">\le \tfrac12</span> si <span class="math">D &lt; s</span> (ese valor comparte con otros la mitad restante) y <span class="math">0</span> si <span class="math">D &gt; s</span>. Luego la probabilidad de la afirmación es <span class="math">\le \tfrac12</span>, y la de que sirva el <span class="math">a</span> elegido es <span class="math">\ge \tfrac12</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Lo que sigue es un algoritmo con cuatro pasos y solo uno cuántico:</p><ol class="steps"><li><span>Elegir <span class="math">a</span> al azar. Si <span class="math">\gcd(a, N) &gt; 1</span>, ya hay un factor y se termina (con <span class="math">N</span> de 2048 bits es casi imposible que ocurra).</span></li><li><span><b>Encontrar el orden <span class="math">r</span> de <span class="math">a</span> módulo <span class="math">N</span></b> (el paso cuántico).</span></li><li><span>Si <span class="math">r</span> es impar o <span class="math">a^{r/2} \equiv -1</span>, volver al paso 1: la probabilidad de fallar es <span class="math">\le 1/2</span>, así que bastan unos pocos intentos.</span></li><li><span>Calcular <span class="math">\gcd(a^{r/2} \pm 1, N)</span>: son los factores.</span></li></ol></div><figure class="fig fig-flujo" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 496" style="min-width:760px" role="img" aria-label="El algoritmo de Shor de punta a punta. Parte clásica: elegir un N compuesto impar que no sea potencia de un primo, elegir una base a al azar, calcular el máximo común divisor de a y N; si es mayor que 1, ya hay un factor. Parte cuántica: encontrar el orden r de a módulo N con estimación de fase: H en los qubits de lectura, exponenciación modular controlada, QFT inversa y medición. Parte clásica de nuevo: fracciones continuas para pasar de la medición al candidato r; si r es par y a elevado a r medios no es menos 1 módulo N, los máximos comunes divisores de a elevado a r medios más y menos 1 con N dan los factores; si no, se repite con otra medición o con otra base." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f91-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f91-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f91-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f91-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">SHOR DE PUNTA A PUNTA: LO CLÁSICO, LO CUÁNTICO Y LO CLÁSICO DE NUEVO</text>
+<rect x="30.0" y="56.0" width="250.0" height="98.0" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="155.0" y="78.0" class="t t-s t-b" text-anchor="middle">1. Preparar (clásico)</text>
+<text x="155.0" y="98.0" class="t t-xs" text-anchor="middle">N impar, compuesto, no potencia de primo</text>
+<text x="155.0" y="114.0" class="t t-xs" text-anchor="middle">a al azar con 1 &lt; a &lt; N</text>
+<text x="155.0" y="130.0" class="t t-xs" text-anchor="middle">g = mcd(a, N): si g &gt; 1, ¡ya hay factor!</text>
+<rect x="335.0" y="56.0" width="250.0" height="98.0" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="460.0" y="78.0" class="t t-s t-b" text-anchor="middle">2. Encontrar el orden (CUÁNTICO)</text>
+<text x="460.0" y="98.0" class="t t-xs" text-anchor="middle">H en t qubits de lectura (2ᵗ &gt; N²)</text>
+<text x="460.0" y="114.0" class="t t-xs" text-anchor="middle">U_a controlada: |x⟩ → |a·x mod N⟩</text>
+<text x="460.0" y="130.0" class="t t-xs" text-anchor="middle">QFT⁻¹ y medir: sale y ≈ s·2ᵗ/r</text>
+<rect x="640.0" y="56.0" width="250.0" height="98.0" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="765.0" y="78.0" class="t t-s t-b" text-anchor="middle">3. De y a r (clásico)</text>
+<text x="765.0" y="98.0" class="t t-xs" text-anchor="middle">fracciones continuas de y/2ᵗ</text>
+<text x="765.0" y="114.0" class="t t-xs" text-anchor="middle">candidato r = denominador &lt; N</text>
+<text x="765.0" y="130.0" class="t t-xs" text-anchor="middle">comprobar aʳ ≡ 1 (mod N)</text>
+<line x1="282.0" y1="105.0" x2="333.0" y2="105.0" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f91-m)"/>
+<line x1="587.0" y1="105.0" x2="638.0" y2="105.0" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f91-m)"/>
+<rect x="640.0" y="224.0" width="250.0" height="98.0" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="765.0" y="246.0" class="t t-s t-b" text-anchor="middle">4. Factores (clásico)</text>
+<text x="765.0" y="266.0" class="t t-xs" text-anchor="middle">r par y a^(r/2) ≢ −1 (mod N)</text>
+<text x="765.0" y="282.0" class="t t-xs" text-anchor="middle">p = mcd(a^(r/2) − 1, N)</text>
+<text x="765.0" y="298.0" class="t t-xs" text-anchor="middle">q = mcd(a^(r/2) + 1, N): N = p·q</text>
+<line x1="765.0" y1="156.0" x2="765.0" y2="222.0" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f91-m)"/>
+<rect x="335.0" y="224.0" width="250.0" height="98.0" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="460.0" y="246.0" class="t t-s t-b" text-anchor="middle">Si falla: repetir</text>
+<text x="460.0" y="266.0" class="t t-xs" text-anchor="middle">r impar, o a^(r/2) ≡ −1, o aʳ ≢ 1:</text>
+<text x="460.0" y="282.0" class="t t-xs" text-anchor="middle">otra medición (o otra base a).</text>
+<text x="460.0" y="298.0" class="t t-xs" text-anchor="middle">Cada intento sirve con prob. ≥ 1/2</text>
+<line x1="638.0" y1="273.0" x2="587.0" y2="273.0" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f91-w)"/>
+<line x1="460.0" y1="222.0" x2="460.0" y2="156.0" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f91-w)"/>
+<rect x="30.0" y="224.0" width="250.0" height="98.0" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="155.0" y="246.0" class="t t-s t-b" text-anchor="middle">Resultado: N = p · q</text>
+<text x="155.0" y="266.0" class="t t-xs" text-anchor="middle">N = 15, a = 7: r = 4, 15 = 3 × 5</text>
+<text x="155.0" y="282.0" class="t t-xs" text-anchor="middle">N = 21, a = 2: r = 6, 21 = 3 × 7</text>
+<path d="M765 324 V340 H155 V324" style="fill:none;stroke:var(--good);stroke-width:1.8" marker-end="url(#f91-g)"/>
+<rect x="30.0" y="358.0" width="860.0" height="120.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="50.0" y="382.0" class="t t-s t-b" text-anchor="start">Dónde está el costo:</text>
+<text x="50.0" y="402.0" class="t t-xs" text-anchor="start">· Lo cuántico es solo el paso 2: encontrar el período de aˣ mod N. La exponenciación modular controlada son del orden de n³ compuertas (n = bits de N).</text>
+<text x="50.0" y="420.0" class="t t-xs" text-anchor="start">· Todo lo demás es aritmética clásica barata (Euclides, fracciones continuas, comprobar con potencias modulares).</text>
+<text x="50.0" y="438.0" class="t t-xs" text-anchor="start">· El algoritmo no «prueba todos los factores»: la superposición pone aˣ mod N en todos los x a la vez, pero solo la interferencia de la QFT deja</text>
+<text x="50.0" y="454.0" class="t t-xs" text-anchor="start">  una respuesta útil, el período. Por eso necesita que la función sea periódica.</text>
+</svg></div><figcaption><b>El algoritmo de Shor de punta a punta.</b> A la izquierda, la parte clásica: elegir <span class="math">a</span> y comprobar <span class="math">\gcd(a, N) = 1</span>. En el centro, el único paso cuántico, con la estimación de fase aplicada a la multiplicación por <span class="math">a</span> módulo <span class="math">N</span> y la medición de un <span class="math">y</span>. A la derecha, de nuevo clásica: las fracciones continuas convierten <span class="math">y/2^t</span> en un candidato a <span class="math">r</span> y los <span class="math">\gcd</span> dan los factores. Si el candidato falla, la flecha verde vuelve a empezar.</figcaption></figure><figure class="fig fig-esquema" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 920 390" style="min-width:760px" role="img" aria-label="La secuencia de 7 elevado a x módulo 15: 1, 7, 4, 13, 1, 7, 4, 13, y así sucesivamente, con período 4, que es el orden r de 7 módulo 15. A la derecha, el ciclo de cuatro valores en un círculo y la factorización: 7 al cuadrado es 49; el máximo común divisor de 48 y 15 es 3 y el de 50 y 15 es 5, así que 15 es 3 por 5." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f92-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f92-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f92-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f92-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">EL ORDEN DE 7 MÓDULO 15: LA SECUENCIA 7ˣ mod 15 SE REPITE CADA 4</text>
+<line x1="60.0" y1="260.0" x2="580.0" y2="260.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="54.0" y="264.0" class="t t-xs t-m" text-anchor="end">0</text>
+<line x1="60.0" y1="196.7" x2="580.0" y2="196.7" style="stroke:var(--line);stroke-width:1"/>
+<text x="54.0" y="200.7" class="t t-xs t-m" text-anchor="end">5</text>
+<line x1="60.0" y1="133.3" x2="580.0" y2="133.3" style="stroke:var(--line);stroke-width:1"/>
+<text x="54.0" y="137.3" class="t t-xs t-m" text-anchor="end">10</text>
+<line x1="60.0" y1="70.0" x2="580.0" y2="70.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="54.0" y="74.0" class="t t-xs t-m" text-anchor="end">15</text>
+<line x1="81.7" y1="260.0" x2="81.7" y2="60.0" style="stroke:var(--good);stroke-width:1.3" stroke-dasharray="4 3"/>
+<line x1="255.0" y1="260.0" x2="255.0" y2="60.0" style="stroke:var(--good);stroke-width:1.3" stroke-dasharray="4 3"/>
+<line x1="428.3" y1="260.0" x2="428.3" y2="60.0" style="stroke:var(--good);stroke-width:1.3" stroke-dasharray="4 3"/>
+<path d="M81.7 247.3 L125.0 171.3 L168.3 209.3 L211.7 95.3 L255.0 247.3 L298.3 171.3 L341.7 209.3 L385.0 95.3 L428.3 247.3 L471.7 171.3 L515.0 209.3 L558.3 95.3" style="fill:none;stroke:var(--line);stroke-width:1.4"/>
+<circle cx="81.7" cy="247.3" r="6" style="fill:var(--good);stroke:none;stroke-width:1.2"/>
+<text x="81.7" y="236.3" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="81.7" y="276.0" class="t t-xs t-m" text-anchor="middle">0</text>
+<circle cx="125.0" cy="171.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="125.0" y="160.3" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="125.0" y="276.0" class="t t-xs t-m" text-anchor="middle">1</text>
+<circle cx="168.3" cy="209.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="168.3" y="198.3" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="168.3" y="276.0" class="t t-xs t-m" text-anchor="middle">2</text>
+<circle cx="211.7" cy="95.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="211.7" y="84.3" class="t t-s t-b" text-anchor="middle">13</text>
+<text x="211.7" y="276.0" class="t t-xs t-m" text-anchor="middle">3</text>
+<circle cx="255.0" cy="247.3" r="6" style="fill:var(--good);stroke:none;stroke-width:1.2"/>
+<text x="255.0" y="236.3" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="255.0" y="276.0" class="t t-xs t-m" text-anchor="middle">4</text>
+<circle cx="298.3" cy="171.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="298.3" y="160.3" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="298.3" y="276.0" class="t t-xs t-m" text-anchor="middle">5</text>
+<circle cx="341.7" cy="209.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="341.7" y="198.3" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="341.7" y="276.0" class="t t-xs t-m" text-anchor="middle">6</text>
+<circle cx="385.0" cy="95.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="385.0" y="84.3" class="t t-s t-b" text-anchor="middle">13</text>
+<text x="385.0" y="276.0" class="t t-xs t-m" text-anchor="middle">7</text>
+<circle cx="428.3" cy="247.3" r="6" style="fill:var(--good);stroke:none;stroke-width:1.2"/>
+<text x="428.3" y="236.3" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="428.3" y="276.0" class="t t-xs t-m" text-anchor="middle">8</text>
+<circle cx="471.7" cy="171.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="471.7" y="160.3" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="471.7" y="276.0" class="t t-xs t-m" text-anchor="middle">9</text>
+<circle cx="515.0" cy="209.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="515.0" y="198.3" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="515.0" y="276.0" class="t t-xs t-m" text-anchor="middle">10</text>
+<circle cx="558.3" cy="95.3" r="4.5" style="fill:var(--accent);stroke:none;stroke-width:1.2"/>
+<text x="558.3" y="84.3" class="t t-s t-b" text-anchor="middle">13</text>
+<text x="558.3" y="276.0" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="320.0" y="296.0" class="t t-s t-m" text-anchor="middle">x</text>
+<path d="M81.7 72 H255.0" style="fill:none;stroke:var(--good);stroke-width:1.6" marker-end="url(#f92-g)"/>
+<text x="168.3" y="66.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">período r = 4</text>
+<text x="320.0" y="46.0" class="t t-xs t-m" text-anchor="middle">7ˣ mod 15 vuelve a 1 cuando x es múltiplo de 4</text>
+<circle cx="730.0" cy="150.0" r="62" style="fill:none;stroke:var(--line);stroke-width:1.4"/>
+<circle cx="730.0" cy="88.0" r="17" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="730.0" y="92.0" class="t t-s t-b" text-anchor="middle">1</text>
+<circle cx="792.0" cy="150.0" r="17" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="792.0" y="154.0" class="t t-s t-b" text-anchor="middle">7</text>
+<circle cx="730.0" cy="212.0" r="17" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="730.0" y="216.0" class="t t-s t-b" text-anchor="middle">4</text>
+<circle cx="668.0" cy="150.0" r="17" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="668.0" y="154.0" class="t t-s t-b" text-anchor="middle">13</text>
+<text x="730.0" y="148.0" class="t t-s t-b" text-anchor="middle">×7</text>
+<text x="730.0" y="164.0" class="t t-xs t-m" text-anchor="middle">mod 15</text>
+<text x="730.0" y="246.0" class="t t-xs t-m" text-anchor="middle">multiplicar por 7 recorre 1 → 7 → 4 → 13 → 1</text>
+<rect x="610.0" y="262.0" width="290.0" height="108.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="755.0" y="284.0" class="t t-s t-b" text-anchor="middle">De r = 4 a los factores</text>
+<text x="755.0" y="304.0" class="t t-xs" text-anchor="middle">a^(r/2) = 7² = 49 ≡ 4 (mod 15), y 4 ≢ −1</text>
+<text x="755.0" y="322.0" class="t t-xs t-b" text-anchor="middle">mcd(49 − 1, 15) = mcd(48, 15) = 3</text>
+<text x="755.0" y="338.0" class="t t-xs t-b" text-anchor="middle">mcd(49 + 1, 15) = mcd(50, 15) = 5</text>
+<text x="755.0" y="358.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">15 = 3 × 5</text>
+</svg></div><figcaption><b>El ciclo de <span class="math">7^x \bmod 15</span>.</b> Las potencias de 7 módulo 15 son <span class="math">1, 7, 4, 13</span> y luego repiten: el orden es <span class="math">r = 4</span>. Con <span class="math">x = r/2 = 2</span> se tiene <span class="math">7^2 = 49 \equiv 4</span>, que no es <span class="math">\pm1</span>, y <span class="math">\gcd(4-1, 15) = 3</span> y <span class="math">\gcd(4+1, 15) = 5</span> dan los factores.</figcaption></figure></section>
+<section><h2>Exponenciación modular como circuito</h2><div class="prose"><p>El paso cuántico necesita implementar la compuerta <span class="math">U_a</span> que multiplica por <span class="math">a</span> módulo <span class="math">N</span>:</p><div class="math-display">U_a\,|x\rangle = |a\,x \bmod N\rangle \qquad (0 \le x &lt; N).</div><p>Es una permutación de los estados <span class="math">|0\rangle, \ldots, |N-1\rangle</span> (invertible porque <span class="math">\gcd(a, N) = 1</span>), y por tanto unitaria. Se escribe <span class="math">x</span> con <span class="math">n = \lceil \log_2 N \rceil</span> qubits (para <span class="math">N = 15</span>, 4 qubits, el <b>registro de trabajo</b>, <i>work register</i>: los qubits donde vive <span class="math">x</span>).</p><p>Lo que se necesita para la estimación de fase es <span class="math">U_a^{2^j}</span> controlada, para <span class="math">j = 0, \ldots, t-1</span>. Y aquí el truco: <span class="math">U_a^{2^j} = U_{a^{2^j} \bmod N}</span>, y el número <span class="math">a^{2^j} \bmod N</span> se calcula <b>clásicamente</b>, elevando al cuadrado <span class="math">j</span> veces módulo <span class="math">N</span>, antes de armar el circuito. Para <span class="math">a = 7</span> y <span class="math">N = 15</span>: <span class="math">7, 4, 1, 1, \ldots</span> (<span class="math">7^2 = 49 \equiv 4</span>, <span class="math">4^2 = 16 \equiv 1</span>, y después sigue 1). Con ese valor cada compuerta es una multiplicación modular controlada por un número conocido.</p><p>Cada una se arma con sumas modulares controladas, y estas con sumadores reversibles: un circuito de unas <span class="math">O(n^2)</span> compuertas por multiplicación con las técnicas escolares, o <span class="math">O(n \log n)</span> con las rápidas. Se necesitan <span class="math">t \approx 2n</span> multiplicaciones controladas, así que el circuito entero tiene del orden de <span class="math">n^3</span> compuertas con las técnicas más simples (Shor demostró polinomial; hoy hay circuitos con <span class="math">O(n^2 \log n)</span>). Para <span class="math">n = 2048</span>, el orden de <span class="math">10^{10}</span> compuertas, no <span class="math">2^{2048}</span>: ahí está la ventaja exponencial.</p><p>Para 15, en la práctica, las compuertas controladas son pequeñas: <span class="math">U_7</span> y <span class="math">U_4</span> (de 4 qubits) y las demás, la identidad. Los laboratorios y la práctica de este capítulo las construyen como permutaciones.</p></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 920 500" style="min-width:760px" role="img" aria-label="Circuito de Shor para N igual a 15 y a igual a 7 con 8 qubits de lectura y un registro de trabajo de 4 qubits que empieza en el valor 1. Con el orden del curso, q0 es el bit más significativo: el qubit de lectura q k controla la potencia 2 a la 7 menos k de la multiplicación por 7. Así, q7 multiplica por 7, q6 por 4 y los demás, q0 a q5, por 1: solo esas dos multiplicaciones cambian algo; las demás son la identidad. Después, la QFT inversa en los 8 qubits de lectura y la medición dan y igual a 0, 64, 128 o 192 con probabilidad un cuarto cada uno." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f93-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f93-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f93-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f93-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">EL CIRCUITO DE SHOR PARA N = 15 Y a = 7: 8 QUBITS DE LECTURA Y 4 DE TRABAJO</text>
+<line x1="70.0" y1="80.0" x2="760.0" y2="80.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="84.0" class="t t-s t-m" text-anchor="start">q0</text>
+<text x="46.0" y="84.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="65.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="84.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="70.0" y1="118.0" x2="760.0" y2="118.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="122.0" class="t t-s t-m" text-anchor="start">q1</text>
+<text x="46.0" y="122.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="103.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="122.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="70.0" y1="156.0" x2="760.0" y2="156.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="160.0" class="t t-s t-m" text-anchor="start">q2</text>
+<text x="46.0" y="160.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="141.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="160.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="70.0" y1="218.0" x2="760.0" y2="218.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="222.0" class="t t-s t-m" text-anchor="start">q5</text>
+<text x="46.0" y="222.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="203.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="222.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="70.0" y1="256.0" x2="760.0" y2="256.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="260.0" class="t t-s t-m" text-anchor="start">q6</text>
+<text x="46.0" y="260.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="241.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="260.0" class="t t-s t-b" text-anchor="middle">H</text>
+<line x1="70.0" y1="294.0" x2="760.0" y2="294.0" style="stroke:var(--muted);stroke-width:1.3"/>
+<text x="24.0" y="298.0" class="t t-s t-m" text-anchor="start">q7</text>
+<text x="46.0" y="298.0" class="t t-xs t-m" text-anchor="start">|0⟩</text>
+<rect x="93.0" y="279.0" width="34.0" height="30.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="110.0" y="298.0" class="t t-s t-b" text-anchor="middle">H</text>
+<text x="450.0" y="190.0" class="t t-b" text-anchor="middle">⋮</text>
+<rect x="70.0" y="338.0" width="470.0" height="52.0" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="20.0" y="368.0" class="t t-xs t-m" text-anchor="start">trabajo</text>
+<text x="500.0" y="330.0" class="t t-xs" text-anchor="middle"></text>
+<circle cx="180.0" cy="294.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="180.0" y1="294.0" x2="180.0" y2="346.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="156.0" y="346.0" width="48.0" height="36.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="180.0" y="369.0" class="t t-s t-b" text-anchor="middle">×7</text>
+<circle cx="290.0" cy="256.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="290.0" y1="256.0" x2="290.0" y2="346.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="266.0" y="346.0" width="48.0" height="36.0" rx="5" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="290.0" y="369.0" class="t t-s t-b" text-anchor="middle">×4</text>
+<circle cx="400.0" cy="218.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="400.0" y1="218.0" x2="400.0" y2="346.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="376.0" y="346.0" width="48.0" height="36.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="400.0" y="369.0" class="t t-s t-b" text-anchor="middle">×1</text>
+<text x="180.0" y="404.0" class="t t-xs t-b" text-anchor="middle">q7: U^(2⁰)</text>
+<text x="180.0" y="421.0" class="t t-xs t-m" text-anchor="middle">7¹ mod 15 = 7</text>
+<text x="290.0" y="404.0" class="t t-xs t-b" text-anchor="middle">q6: U^(2¹)</text>
+<text x="290.0" y="421.0" class="t t-xs t-m" text-anchor="middle">7² = 49 ≡ 4</text>
+<text x="400.0" y="404.0" class="t t-xs t-b" text-anchor="middle">q5: U^(2²)</text>
+<text x="400.0" y="421.0" class="t t-xs t-m" text-anchor="middle">7⁴ = 2401 ≡ 1</text>
+<circle cx="490.0" cy="80.0" r="5" style="fill:var(--ink);stroke:none;stroke-width:1.2"/>
+<line x1="490.0" y1="80.0" x2="490.0" y2="346.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="466.0" y="346.0" width="48.0" height="36.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<text x="490.0" y="369.0" class="t t-s t-b" text-anchor="middle">×1</text>
+<text x="490.0" y="404.0" class="t t-xs t-b" text-anchor="middle">q0: U^(2⁷)</text>
+<text x="490.0" y="421.0" class="t t-xs t-m" text-anchor="middle">7¹²⁸ ≡ 1</text>
+<text x="560.0" y="368.0" class="t t-xs t-b" text-anchor="start">registro de 4 qubits, empieza en |0001⟩ = |1⟩</text>
+<rect x="600.0" y="58.0" width="100.0" height="258.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="650.0" y="192.0" class="t t-b" text-anchor="middle">QFT⁻¹</text>
+<rect x="724.0" y="66.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 86 A 10 10 0 0 1 749 86" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="86.0" x2="747.0" y2="73.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="724.0" y="104.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 124 A 10 10 0 0 1 749 124" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="124.0" x2="747.0" y2="111.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="724.0" y="142.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 162 A 10 10 0 0 1 749 162" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="162.0" x2="747.0" y2="149.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="724.0" y="204.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 224 A 10 10 0 0 1 749 224" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="224.0" x2="747.0" y2="211.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="724.0" y="242.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 262 A 10 10 0 0 1 749 262" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="262.0" x2="747.0" y2="249.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="724.0" y="280.0" width="32.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.4"/>
+<path d="M731 300 A 10 10 0 0 1 749 300" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<line x1="740.0" y1="300.0" x2="747.0" y2="287.0" style="stroke:var(--ink);stroke-width:1.5"/>
+<text x="780.0" y="170.0" class="t t-s t-b" text-anchor="start">y ∈ {0, 64, 128, 192}</text>
+<text x="780.0" y="190.0" class="t t-s" text-anchor="start">1/4 cada uno</text>
+<text x="780.0" y="212.0" class="t t-xs t-m" text-anchor="start">y/256 = 0, 1/4, 1/2, 3/4</text>
+<rect x="40.0" y="446.0" width="840.0" height="36.0" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="60.0" y="468.0" class="t t-xs" text-anchor="start">a^(2ʲ) mod 15 = 7, 4, 1, 1, 1…: con N = 15 casi todas las multiplicaciones son la identidad, pero para un N grande ninguna se simplifica así.</text>
+</svg></div><figcaption><b>El circuito de Shor para <span class="math">N = 15</span> y <span class="math">a = 7</span>.</b> Ocho qubits de lectura (<span class="math">t = 8</span>, porque <span class="math">2^8 = 256 &gt; 15^2</span>) y cuatro de trabajo, en <span class="math">|0001\rangle = |1\rangle</span>. Con el orden del curso, <span class="math">q_0</span> (arriba) es el bit más significativo: tras una Hadamard, el qubit de lectura <span class="math">q_k</span> controla <span class="math">U^{2^{7-k}}</span>, es decir, <span class="math">q_0</span> controla <span class="math">U^{2^7}</span> y <span class="math">q_7</span> (abajo) controla <span class="math">U^{2^0}</span>. Como <span class="math">7^{2^j} \bmod 15 = 7, 4, 1, 1, \ldots</span> para <span class="math">j = 0, 1, 2, \ldots</span>, <span class="math">q_7</span> multiplica por 7, <span class="math">q_6</span> por 4 y <span class="math">q_0</span> a <span class="math">q_5</span> por 1 (la identidad). Después, la QFT inversa sobre la lectura y la medición de los ocho qubits da un <span class="math">y</span>. (El script de Qiskit de la práctica usa el orden contrario, el de Qiskit, con <span class="math">q_0</span> como bit menos significativo.)</figcaption></figure></section>
+<section><h2>Encontrar el orden con estimación de fase</h2><div class="prose"><p>Aquí se aplica el <a href="08-fourier-y-estimacion-de-fase.html">capítulo 8</a>. La compuerta <span class="math">U_a</span> es unitaria y tiene autovectores explícitos. Para cada <span class="math">s = 0, \ldots, r-1</span> define</p><div class="math-display">|u_s\rangle = \frac{1}{\sqrt{r}} \sum_{k=0}^{r-1} e^{-2\pi i\,sk/r}\,|a^k \bmod N\rangle .</div><p>Al aplicar <span class="math">U_a</span>, el estado <span class="math">|a^k\rangle</span> pasa a <span class="math">|a^{k+1}\rangle</span> y, como <span class="math">a^r \equiv 1</span>, el último vuelve al primero. Reindexando la suma,</p><div class="math-display">U_a|u_s\rangle = \frac{1}{\sqrt r}\sum_{k} e^{-2\pi i\,sk/r}\,|a^{k+1}\rangle = e^{2\pi i\,s/r}\,|u_s\rangle,</div><p>un autovector de fase <span class="math">\varphi = s/r</span>. Una QPE (<i>quantum phase estimation</i>, estimación de fase) sobre <span class="math">U_a</span> y <span class="math">|u_s\rangle</span> daría una estimación de <span class="math">s/r</span> y de ella se leería <span class="math">r</span>. El problema: <b>no se sabe preparar <span class="math">|u_s\rangle</span></b>, pues requiere conocer <span class="math">r</span>. La salida elegante es que no hace falta:</p><div class="math-display">\frac{1}{\sqrt r}\sum_{s=0}^{r-1}|u_s\rangle = |1\rangle .</div><p>(Las fases de la suma cancelan salvo para <span class="math">k = 0</span>.) Entonces, el estado trivial <span class="math">|1\rangle = |0\ldots01\rangle</span> del registro de trabajo es una superposición uniforme de los <span class="math">|u_s\rangle</span>, y la QPE medirá <span class="math">s/r</span> para un <span class="math">s</span> <b>al azar</b> entre <span class="math">0</span> y <span class="math">r-1</span>, cada uno con probabilidad <span class="math">1/r</span>. Basta con ese <span class="math">s/r</span> para recuperar <span class="math">r</span>, como se ve en la sección siguiente.</p><p>Con <span class="math">t</span> qubits de lectura, el resultado de la medición <span class="math">y</span> está cerca de <span class="math">2^t\,s/r</span>: la distribución de probabilidades es la de la estimación de fase, con picos cerca de los múltiplos de <span class="math">2^t/r</span>. Con <span class="math">N = 15</span>, <span class="math">a = 7</span> (<span class="math">r = 4</span>) y <span class="math">t = 8</span>: <span class="math">2^8/4 = 64</span> y los picos son <b>exactos</b> en <span class="math">y = 0, 64, 128, 192</span>, cada uno con probabilidad <span class="math">1/4</span> (corresponden a <span class="math">s = 0, 1, 2, 3</span>). Con <span class="math">N = 21</span>, <span class="math">a = 2</span> (<span class="math">r = 6</span>) y <span class="math">t = 9</span>, 6 no divide a 512 y los picos son aproximados, como en la fase <span class="math">1/3</span> del capítulo 8.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Shor para N = 15: mide el circuito completo, mira los picos y factoriza con lo que sale</h3></div><p class="hint">El laboratorio simula de verdad los 12 qubits del circuito de Shor para N = 15 y a = 7 (8 de lectura y 4 de trabajo). Pulsa «Medir una vez» para obtener un y como en un computador cuántico, o «1000 mediciones» para ver el histograma: cuatro picos en 0, 64, 128 y 192, de probabilidad 1/4. Mira la tabla de fracciones continuas y los máximos comunes divisores: con y = 64 o 192 sale r = 4 y los factores 3 y 5; con y = 128 sale r = 2, que falla, y con y = 0 sale r = 1. Cambia la base a o pasa a N = 21 (14 qubits).</p><style>
+[id="09-lab-1"] .cq9l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-top:12px;align-items:start}
+[id="09-lab-1"] .cq9l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="09-lab-1"] .cq9l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="09-lab-1"] svg{display:block;width:100%;height:auto}
+[id="09-lab-1"] svg text{font:500 11px var(--f-mono);fill:var(--ink)}
+[id="09-lab-1"] svg text.cq9l1-m{fill:var(--muted)}
+[id="09-lab-1"] svg text.cq9l1-b{font-weight:700}
+[id="09-lab-1"] svg text.cq9l1-acc{fill:var(--accent)}
+[id="09-lab-1"] svg text.cq9l1-warm{fill:var(--warm)}
+[id="09-lab-1"] svg text.cq9l1-good{fill:var(--good)}
+[id="09-lab-1"] svg text.cq9l1-blanco{fill:var(--card)}
+[id="09-lab-1"] svg .cq9l1-ln{stroke:var(--muted);stroke-width:1.2;fill:none}
+[id="09-lab-1"] svg .cq9l1-rej{stroke:var(--line);stroke-width:1;fill:none}
+[id="09-lab-1"] svg .cq9l1-gate{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+[id="09-lab-1"] svg .cq9l1-act{fill:var(--accent);stroke:var(--accent)}
+[id="09-lab-1"] svg .cq9l1-hecho{fill:var(--accent-soft);stroke:var(--accent)}
+[id="09-lab-1"] svg .cq9l1-media{stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+[id="09-lab-1"] svg .cq9l1-vec{stroke:var(--accent);stroke-width:2.5;fill:none}
+[id="09-lab-1"] svg .cq9l1-curva{stroke:var(--accent);stroke-width:2;fill:none}
+[id="09-lab-1"] svg .cq9l1-bien{stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+[id="09-lab-1"] .cq9l1-tbl{width:100%;font:500 .78rem var(--f-mono);border-collapse:collapse}
+[id="09-lab-1"] .cq9l1-tbl th,[id="09-lab-1"] .cq9l1-tbl td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="09-lab-1"] .cq9l1-tbl th{font:700 .66rem var(--f-display);color:var(--muted)}
+[id="09-lab-1"] .cq9l1-tbl td.ok{color:var(--good);font-weight:700}
+[id="09-lab-1"] .cq9l1-tbl td.mal{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Número a factorizar N
+    <select id="cq9l1-N"><option value="15" selected>N = 15 (8 qubits de lectura + 4 de trabajo)</option><option value="21">N = 21 (9 qubits de lectura + 5 de trabajo)</option></select>
+  </label>
+  <label>Base a
+    <select id="cq9l1-a"></select>
+  </label>
+  <label>Probar también múltiplos del candidato (2r, 3r, 4r)
+    <select id="cq9l1-mul"><option value="0" selected>No (como en el texto)</option><option value="1">Sí</option></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq9l1-uno">Medir una vez</button>
+  <button type="button" id="cq9l1-mil">1000 mediciones</button>
+  <button type="button" id="cq9l1-rs">Reiniciar</button>
+</div>
+<div class="cq9l1-pan">
+  <div class="cq9l1-caja"><span class="cq9l1-rot">Lo que salió en el registro de lectura (barras) y lo que predice el circuito (gris)</span><svg id="cq9l1-his" viewBox="0 0 520 250" role="img" aria-label="Histograma de las mediciones del registro de lectura del circuito de Shor; las barras grises marcan la probabilidad exacta de cada resultado."></svg></div>
+  <div class="cq9l1-caja"><span class="cq9l1-rot">De la medición a los factores (última medición)</span><div style="overflow-x:auto"><table class="cq9l1-tbl" id="cq9l1-tbl"></table></div></div>
+</div>
+<div class="readout texto" id="cq9l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">El circuito está simulado entero con el núcleo del curso: H en los qubits de lectura, la multiplicación modular controlada por a^(2^j) (la parte que en un computador real cuesta casi todas las compuertas), la QFT inversa y la medición del registro de lectura. Con N = 15 y a = 7 salen 0, 64, 128 y 192, cada uno con probabilidad 1/4. Las fracciones continuas convierten y/2ᵗ en un candidato a orden r; solo sirve si aʳ ≡ 1, r es par y a^(r/2) ≢ −1 (mod N). «Medir una vez» usa un generador con semilla fija: el orden de los resultados es siempre el mismo. Con a = 14 (o cualquier a con mcd(a, N) &gt; 1) no hace falta el computador cuántico.</p></div></section>
+<section><h2>Fracciones continuas: del resultado medido al período</h2><div class="prose"><p>La medición da <span class="math">y</span>, y se sabe que <span class="math">y/2^t \approx s/r</span> para algún <span class="math">s</span>. Hay que <b>recuperar <span class="math">r</span></b>, que es el denominador de <span class="math">s/r</span> (en su forma irreducible; ver el aviso al final). Lo clave es que <span class="math">s/r</span> <b>no</b> es una fracción cualquiera: tiene denominador <span class="math">r &lt; N</span>, y las fracciones con denominador pequeño son muy separadas. Entre dos fracciones distintas <span class="math">s/r</span> y <span class="math">s'/r'</span> con <span class="math">r, r' &lt; N</span>:</p><div class="math-display">\left|\frac{s}{r} - \frac{s'}{r'}\right| = \frac{|s r' - s' r|}{r r'} \ge \frac{1}{r r'} &gt; \frac{1}{N^2}.</div><p>Si <span class="math">t</span> se elige con <span class="math">2^t \ge N^2</span>, la distancia <span class="math">|y/2^t - s/r| \le 1/2^{t+1} &lt; 1/(2N^2)</span> garantiza que <span class="math">s/r</span> es la <b>única</b> fracción con denominador menor que <span class="math">N</span> en ese entorno. Y por el teorema de Legendre, toda fracción <span class="math">s/r</span> con <span class="math">|y/2^t - s/r| &lt; 1/(2r^2)</span> es una <b>convergente</b> del desarrollo en fracción continua de <span class="math">y/2^t</span> (se calculan con el algoritmo de Euclides). En Python se obtiene con <code>Fraction(y, 2**t).limit_denominator(N - 1)</code>.</p><p>Ejemplo con <span class="math">N = 15</span>, <span class="math">t = 8</span>: <span class="math">y = 64 \to 64/256 = 1/4 \to r = 4</span>. <span class="math">y = 192 \to 3/4 \to r = 4</span>. <span class="math">y = 128 \to 1/2 \to</span> candidato <span class="math">r = 2</span>, pero <span class="math">7^2 = 49 \equiv 4 \ne 1</span>: <b>falla</b>. Y <span class="math">y = 0 \to 0/1 \to r = 1</span>, que tampoco sirve.</p><p>El aviso: si <span class="math">\gcd(s, r) &gt; 1</span>, la fracción <span class="math">s/r</span> reducida tiene un denominador menor que <span class="math">r</span> (con <span class="math">y = 128</span>, <span class="math">s = 2</span> y <span class="math">r = 4</span>, el denominador es 2). Entonces, el candidato <span class="math">r'</span> divide a <span class="math">r</span> y se prueba con <b>múltiplos</b> <span class="math">2r', 3r', \ldots</span> (el candidato <span class="math">r'</span> es correcto si <span class="math">a^{r'} \equiv 1</span>). En promedio, bastan unas pocas mediciones: la probabilidad de que <span class="math">s</span> sea coprimo con <span class="math">r</span> es del orden de <span class="math">1/\ln\ln r</span> (porque <span class="math">\varphi(r)/r \ge c/\ln\ln r</span> para una constante <span class="math">c</span>, con <span class="math">\varphi</span> la función de Euler).</p></div><figure class="fig fig-comparacion" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 920 440" style="min-width:760px" role="img" aria-label="Resultados del circuito de Shor para N igual a 15 y a igual a 7 con 8 qubits de lectura. Hay cuatro picos, en 0, 64, 128 y 192, cada uno con probabilidad un cuarto, que corresponden a las fracciones 0, un cuarto, un medio y tres cuartos. Con fracciones continuas: 0 da 0 sobre 1 y no sirve; 64 da un cuarto y r igual a 4, y funciona; 128 da un medio y r igual a 2, que no es el orden porque 7 al cuadrado es 4 y no 1, así que se repite; 192 da tres cuartos y r igual a 4 y funciona. Con probabilidad un medio la medición da el orden." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f94-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f94-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f94-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f94-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">QUÉ SALE DE LA MEDICIÓN: CUATRO PICOS Y SUS FRACCIONES CONTINUAS</text>
+<text x="460.0" y="50.0" class="t t-xs t-m" text-anchor="middle">t = 8 qubits de lectura: 256 valores posibles de y, pero solo cuatro tienen probabilidad (el eje no está a escala)</text>
+<line x1="30.0" y1="200.0" x2="890.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line x1="30.0" y1="145.0" x2="890.0" y2="145.0" style="stroke:var(--line);stroke-width:1"/>
+<text x="26.0" y="149.0" class="t t-xs t-m" text-anchor="end">1/4</text>
+<rect x="122.0" y="145.0" width="16.0" height="55.0" rx="2" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="130.0" y="137.0" class="t t-xs t-b" text-anchor="middle">1/4</text>
+<text x="130.0" y="218.0" class="t t-s t-b" text-anchor="middle">y = 0</text>
+<text x="130.0" y="234.0" class="t t-xs t-m" text-anchor="middle">y/256 = 0/1</text>
+<rect x="25.0" y="262.0" width="210.0" height="120.0" rx="8" style="fill:var(--card);stroke:var(--muted);stroke-width:1.6"/>
+<text x="130.0" y="286.0" class="t t-s t-b" text-anchor="middle">fracción continua: 0/1</text>
+<text x="130.0" y="308.0" class="t t-xs" text-anchor="middle">r = 1: 7¹ ≢ 1</text>
+<text x="130.0" y="328.0" class="t t-xs" text-anchor="middle">r = 1 no es par</text>
+<text x="130.0" y="352.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--muted)">no sirve</text>
+<rect x="342.0" y="145.0" width="16.0" height="55.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="350.0" y="137.0" class="t t-xs t-b" text-anchor="middle">1/4</text>
+<text x="350.0" y="218.0" class="t t-s t-b" text-anchor="middle">y = 64</text>
+<text x="350.0" y="234.0" class="t t-xs t-m" text-anchor="middle">y/256 = 1/4</text>
+<rect x="245.0" y="262.0" width="210.0" height="120.0" rx="8" style="fill:var(--card);stroke:var(--good);stroke-width:1.6"/>
+<text x="350.0" y="286.0" class="t t-s t-b" text-anchor="middle">fracción continua: 1/4</text>
+<text x="350.0" y="308.0" class="t t-xs" text-anchor="middle">r = 4: 7⁴ ≡ 1</text>
+<text x="350.0" y="328.0" class="t t-xs" text-anchor="middle">r par y 7² ≡ 4 ≢ −1</text>
+<text x="350.0" y="352.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">mcd(48, 15) = 3</text>
+<text x="350.0" y="368.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">mcd(50, 15) = 5</text>
+<rect x="562.0" y="145.0" width="16.0" height="55.0" rx="2" style="fill:var(--warm);stroke:none;stroke-width:0"/>
+<text x="570.0" y="137.0" class="t t-xs t-b" text-anchor="middle">1/4</text>
+<text x="570.0" y="218.0" class="t t-s t-b" text-anchor="middle">y = 128</text>
+<text x="570.0" y="234.0" class="t t-xs t-m" text-anchor="middle">y/256 = 1/2</text>
+<rect x="465.0" y="262.0" width="210.0" height="120.0" rx="8" style="fill:var(--card);stroke:var(--warm);stroke-width:1.6"/>
+<text x="570.0" y="286.0" class="t t-s t-b" text-anchor="middle">fracción continua: 1/2</text>
+<text x="570.0" y="308.0" class="t t-xs" text-anchor="middle">r = 2: 7² = 49 ≡ 4 ≠ 1</text>
+<text x="570.0" y="328.0" class="t t-xs" text-anchor="middle">no es el orden</text>
+<text x="570.0" y="352.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">falla: otra medición</text>
+<rect x="782.0" y="145.0" width="16.0" height="55.0" rx="2" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="790.0" y="137.0" class="t t-xs t-b" text-anchor="middle">1/4</text>
+<text x="790.0" y="218.0" class="t t-s t-b" text-anchor="middle">y = 192</text>
+<text x="790.0" y="234.0" class="t t-xs t-m" text-anchor="middle">y/256 = 3/4</text>
+<rect x="685.0" y="262.0" width="210.0" height="120.0" rx="8" style="fill:var(--card);stroke:var(--good);stroke-width:1.6"/>
+<text x="790.0" y="286.0" class="t t-s t-b" text-anchor="middle">fracción continua: 3/4</text>
+<text x="790.0" y="308.0" class="t t-xs" text-anchor="middle">r = 4: 7⁴ ≡ 1</text>
+<text x="790.0" y="328.0" class="t t-xs" text-anchor="middle">r par y 7² ≡ 4 ≢ −1</text>
+<text x="790.0" y="352.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">mcd(48, 15) = 3</text>
+<text x="790.0" y="368.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">mcd(50, 15) = 5</text>
+<text x="460.0" y="412.0" class="t t-s t-b" text-anchor="middle">Cada intento da un orden útil con probabilidad 1/2 (con 64 o con 192); falla con 0 o con 128. Se repite.</text>
+<text x="460.0" y="430.0" class="t t-xs t-m" text-anchor="middle">Aquí r = 4 divide a 256 y los picos son exactos. En general r no divide a 2ᵗ y los picos son «borrosos».</text>
+</svg></div><figcaption><b>Cuatro picos y sus fracciones continuas (<span class="math">N = 15</span>, <span class="math">a = 7</span>).</b> Los valores posibles de <span class="math">y</span> son <span class="math">0, 64, 128</span> y <span class="math">192</span>, cada uno con probabilidad <span class="math">1/4</span>; sus fracciones <span class="math">y/256</span> son <span class="math">0</span>, <span class="math">1/4</span>, <span class="math">1/2</span> y <span class="math">3/4</span>, con candidatos a orden <span class="math">r = 1, 4, 2, 4</span>. Solo <span class="math">64</span> y <span class="math">192</span> dan <span class="math">r = 4</span> y los factores <span class="math">3 \times 5</span>; con <span class="math">128</span> y <span class="math">0</span> hay que repetir. En promedio, dos de cada cuatro mediciones sirven. (El eje no está a escala.)</figcaption></figure></section>
+<section><h2>Factorizar 15 y 21 a mano</h2><div class="prose"><p><b><span class="math">N = 15</span>, <span class="math">a = 7</span>.</b> Gracias al ciclo <span class="math">1, 7, 4, 13</span>: <span class="math">r = 4</span>, par. <span class="math">7^{2} = 49 \equiv 4</span>, no es <span class="math">-1 \equiv 14</span>. <span class="math">\gcd(4-1, 15) = \gcd(3, 15) = 3</span> y <span class="math">\gcd(4+1, 15) = \gcd(5, 15) = 5</span>. Así, <span class="math">15 = 3 \times 5</span>. Las bases coprimas con 15 son <span class="math">2, 4, 7, 8, 11, 13, 14</span>: de ellas, <span class="math">2, 7, 8, 13</span> tienen orden 4 y <span class="math">4, 11, 14</span> orden 2; <span class="math">a = 14 \equiv -1</span> da <span class="math">a^{r/2} = 14 \equiv -1</span>, que <b>falla</b>. Las demás dan <span class="math">3 \times 5</span>. (Bases como 3, 5, 6 o 9 comparten un factor con 15 y el <span class="math">\gcd</span> ya basta.)</p><p><b><span class="math">N = 21</span>, <span class="math">a = 2</span>.</b> Las potencias de 2 módulo 21: <span class="math">2, 4, 8, 16, 11, 1</span>: el orden es <span class="math">r = 6</span>, par. <span class="math">2^3 = 8</span>, no es <span class="math">-1 \equiv 20</span>. <span class="math">\gcd(8-1, 21) = \gcd(7, 21) = 7</span> y <span class="math">\gcd(8+1, 21) = \gcd(9, 21) = 3</span>. Así, <span class="math">21 = 3 \times 7</span>. Con <span class="math">t = 9</span> (<span class="math">2^9 = 512 &gt; 21^2 = 441</span>) los picos de <span class="math">y</span> están cerca de <span class="math">512\,s/6</span>, es decir <span class="math">0, 85, 171, 256, 341</span> y <span class="math">427</span> (probabilidades <span class="math">0{,}1667</span> para <span class="math">0</span> y <span class="math">256</span>, <span class="math">0{,}114</span> para los otros cuatro). Las fracciones continuas dan <span class="math">y = 85 \to 1/6</span> ✓ y <span class="math">427 \to 5/6</span> ✓: <span class="math">r = 6</span>. Pero <span class="math">171 \to 1/3</span> ✗ y <span class="math">341 \to 2/3</span> ✗ dan <span class="math">r = 3</span>, que falla (<span class="math">2^3 = 8 \ne 1</span>); con el múltiplo <span class="math">2 \cdot 3 = 6</span> sí funciona. <span class="math">y = 256 \to 1/2</span> ✗ y <span class="math">y = 0</span> ✗ dan 2 y 1.</p></div><figure class="fig fig-comparacion" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 920 420" style="min-width:760px" role="img" aria-label="Factorizar 21 con la base 2. La secuencia 2 elevado a x módulo 21 es 1, 2, 4, 8, 16, 11 y vuelve a 1: el orden es 6. 2 al cubo es 8, el máximo común divisor de 7 y 21 es 7 y el de 9 y 21 es 3, así que 21 es 3 por 7. Con 9 qubits de lectura la medición da picos cerca de los múltiplos de 512 sobre 6, es decir, 0, 85, 171, 256, 341 y 427, con fracciones 0, 1/6, 1/3, 1/2, 2/3 y 5/6; solo 85 y 427 dan el orden 6, porque 1 y 5 son los únicos numeradores primos relativos con 6." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f95-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f95-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f95-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f95-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">FACTORIZAR 21 CON a = 2: EL ORDEN ES 6, Y LOS PICOS YA NO CAEN EN ENTEROS</text>
+<rect x="40.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="66.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2⁰</text>
+<text x="66.0" y="92.0" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="93.0" y1="76.0" x2="101.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="102.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="128.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2¹</text>
+<text x="128.0" y="92.0" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="155.0" y1="76.0" x2="163.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="164.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="190.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2²</text>
+<text x="190.0" y="92.0" class="t t-s t-b" text-anchor="middle">4</text>
+<line x1="217.0" y1="76.0" x2="225.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="226.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="252.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2³</text>
+<text x="252.0" y="92.0" class="t t-s t-b" text-anchor="middle">8</text>
+<line x1="279.0" y1="76.0" x2="287.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="288.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="314.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2⁴</text>
+<text x="314.0" y="92.0" class="t t-s t-b" text-anchor="middle">16</text>
+<line x1="341.0" y1="76.0" x2="349.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="350.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4"/>
+<text x="376.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2⁵</text>
+<text x="376.0" y="92.0" class="t t-s t-b" text-anchor="middle">11</text>
+<line x1="403.0" y1="76.0" x2="411.0" y2="76.0" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f95-m)"/>
+<rect x="412.0" y="54.0" width="52.0" height="44.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="438.0" y="74.0" class="t t-xs t-m" text-anchor="middle">2⁶</text>
+<text x="438.0" y="92.0" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="252.0" y="120.0" class="t t-s t-b" text-anchor="middle">r = 6: 2⁶ = 64 = 3·21 + 1</text>
+<rect x="490.0" y="54.0" width="400.0" height="78.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="690.0" y="76.0" class="t t-xs" text-anchor="middle">r = 6 es par y 2³ = 8 ≢ −1 (mod 21)</text>
+<text x="690.0" y="96.0" class="t t-s t-b" text-anchor="middle">mcd(8 − 1, 21) = mcd(7, 21) = 7</text>
+<text x="690.0" y="114.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">mcd(8 + 1, 21) = mcd(9, 21) = 3  →  21 = 3 × 7</text>
+<line x1="70.0" y1="330.0" x2="870.0" y2="330.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<text x="70.0" y="170.0" class="t t-xs t-m" text-anchor="start">Probabilidad de cada y con t = 9 qubits de lectura (512 valores)</text>
+<rect x="87.0" y="210.0" width="6.0" height="120.0" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="90.0" y="204.0" class="t t-xs" text-anchor="middle">0,167</text>
+<text x="90.0" y="346.0" class="t t-s t-b" text-anchor="middle">y = 0</text>
+<text x="90.0" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 0</text>
+<text x="90.0" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--muted)">no sirve</text>
+<rect x="213.2" y="247.9" width="6.0" height="82.1" rx="1" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="216.2" y="241.9" class="t t-xs" text-anchor="middle">0,114</text>
+<text x="216.2" y="346.0" class="t t-s t-b" text-anchor="middle">y = 85</text>
+<text x="216.2" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 1/6</text>
+<text x="216.2" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">r = 6 ✓</text>
+<rect x="340.8" y="247.9" width="6.0" height="82.1" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="343.8" y="241.9" class="t t-xs" text-anchor="middle">0,114</text>
+<text x="343.8" y="346.0" class="t t-s t-b" text-anchor="middle">y = 171</text>
+<text x="343.8" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 1/3</text>
+<text x="343.8" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--muted)">r = 3 ✗</text>
+<rect x="467.0" y="210.0" width="6.0" height="120.0" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="470.0" y="204.0" class="t t-xs" text-anchor="middle">0,167</text>
+<text x="470.0" y="346.0" class="t t-s t-b" text-anchor="middle">y = 256</text>
+<text x="470.0" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 1/2</text>
+<text x="470.0" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--muted)">r = 2 ✗</text>
+<rect x="593.2" y="247.9" width="6.0" height="82.1" rx="1" style="fill:var(--muted);stroke:none;stroke-width:0"/>
+<text x="596.2" y="241.9" class="t t-xs" text-anchor="middle">0,114</text>
+<text x="596.2" y="346.0" class="t t-s t-b" text-anchor="middle">y = 341</text>
+<text x="596.2" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 2/3</text>
+<text x="596.2" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--muted)">r = 3 ✗</text>
+<rect x="720.8" y="247.9" width="6.0" height="82.1" rx="1" style="fill:var(--good);stroke:none;stroke-width:0"/>
+<text x="723.8" y="241.9" class="t t-xs" text-anchor="middle">0,114</text>
+<text x="723.8" y="346.0" class="t t-s t-b" text-anchor="middle">y = 427</text>
+<text x="723.8" y="362.0" class="t t-xs t-m" text-anchor="middle">y/512 ≈ 5/6</text>
+<text x="723.8" y="378.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">r = 6 ✓</text>
+<text x="450.0" y="396.0" class="t t-xs t-m" text-anchor="middle">Las seis barras suman 0,789 de la probabilidad; el resto está en los vecinos (84, 86, 170, 172…).</text>
+<text x="450.0" y="414.0" class="t t-s t-b" text-anchor="middle">Solo sirven los picos s/6 con mcd(s, 6) = 1, o sea s = 1 y s = 5. Los demás dan un divisor de 6 y se repite.</text>
+</svg></div><figcaption><b>Shor con <span class="math">N = 21</span> y <span class="math">a = 2</span> (<span class="math">r = 6</span>, <span class="math">t = 9</span>).</b> Los seis picos de la distribución de <span class="math">y</span> están en <span class="math">0, 85, 171, 256, 341</span> y <span class="math">427</span>. Los de <span class="math">85</span> y <span class="math">427</span> dan <span class="math">r = 6</span> directamente; los de <span class="math">171</span> y <span class="math">341</span> dan <span class="math">r = 3</span>, que se corrige con el múltiplo <span class="math">2 \cdot 3</span>; el de <span class="math">256</span> da <span class="math">r = 2</span> y el de <span class="math">0</span> da <span class="math">r = 1</span>. En total, los seis picos reúnen <span class="math">0{,}7893</span> de la probabilidad y el resto se reparte entre sus vecinos.</figcaption></figure><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El período de aˣ mod N: mira la sucesión repetirse y su espectro tener picos</h3></div><p class="hint">Elige N, la base a y los qubits de lectura t. Arriba ves la sucesión aˣ mod N, que se repite cada r pasos; abajo, la distribución de probabilidad de la lectura, con picos cerca de los múltiplos de 2ᵗ/r. Con N = 15 y a = 7: r = 4 y picos exactos en 0, 64, 128 y 192. Con N = 21 y a = 2: r = 6 y seis picos aproximados. Prueba bases con orden impar o con aᵏ ≡ −1 para ver cuándo falla la reducción, y t pequeño para ver cuándo no alcanza la resolución.</p><style>
+[id="09-lab-2"] .cq9l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-top:12px;align-items:start}
+[id="09-lab-2"] .cq9l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="09-lab-2"] .cq9l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="09-lab-2"] svg{display:block;width:100%;height:auto}
+[id="09-lab-2"] svg text{font:500 11px var(--f-mono);fill:var(--ink)}
+[id="09-lab-2"] svg text.cq9l2-m{fill:var(--muted)}
+[id="09-lab-2"] svg text.cq9l2-b{font-weight:700}
+[id="09-lab-2"] svg text.cq9l2-acc{fill:var(--accent)}
+[id="09-lab-2"] svg text.cq9l2-warm{fill:var(--warm)}
+[id="09-lab-2"] svg text.cq9l2-good{fill:var(--good)}
+[id="09-lab-2"] svg text.cq9l2-blanco{fill:var(--card)}
+[id="09-lab-2"] svg .cq9l2-ln{stroke:var(--muted);stroke-width:1.2;fill:none}
+[id="09-lab-2"] svg .cq9l2-rej{stroke:var(--line);stroke-width:1;fill:none}
+[id="09-lab-2"] svg .cq9l2-gate{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+[id="09-lab-2"] svg .cq9l2-act{fill:var(--accent);stroke:var(--accent)}
+[id="09-lab-2"] svg .cq9l2-hecho{fill:var(--accent-soft);stroke:var(--accent)}
+[id="09-lab-2"] svg .cq9l2-media{stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+[id="09-lab-2"] svg .cq9l2-vec{stroke:var(--accent);stroke-width:2.5;fill:none}
+[id="09-lab-2"] svg .cq9l2-curva{stroke:var(--accent);stroke-width:2;fill:none}
+[id="09-lab-2"] svg .cq9l2-bien{stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+[id="09-lab-2"] .cq9l2-tbl{width:100%;font:500 .78rem var(--f-mono);border-collapse:collapse}
+[id="09-lab-2"] .cq9l2-tbl th,[id="09-lab-2"] .cq9l2-tbl td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="09-lab-2"] .cq9l2-tbl th{font:700 .66rem var(--f-display);color:var(--muted)}
+[id="09-lab-2"] .cq9l2-tbl td.ok{color:var(--good);font-weight:700}
+[id="09-lab-2"] .cq9l2-tbl td.mal{color:var(--warm);font-weight:700}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="cq9l2-N">Número N</label><output id="cq9l2-Nv">15</output><input type="range" id="cq9l2-N" min="5" max="99" step="1" value="15"></div>
+  <div class="ctl"><label for="cq9l2-a">Base a</label><output id="cq9l2-av">7</output><input type="range" id="cq9l2-a" min="2" max="14" step="1" value="7"></div>
+  <div class="ctl"><label for="cq9l2-t">Qubits de lectura t</label><output id="cq9l2-tv">8</output><input type="range" id="cq9l2-t" min="4" max="10" step="1" value="8"></div>
+</div>
+<div class="opciones">
+  <label>Valor que midió el registro de trabajo (decide el desplazamiento)
+    <select id="cq9l2-v"></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq9l2-rs">Valores del curso (N = 15, a = 7, t = 8)</button>
+  <button type="button" id="cq9l2-n21">N = 21, a = 2, t = 9</button>
+</div>
+<div class="cq9l2-pan">
+  <div class="cq9l2-caja"><span class="cq9l2-rot">La secuencia aˣ mod N: se repite con período r</span><svg id="cq9l2-seq" viewBox="0 0 520 250" role="img" aria-label="Puntos de la secuencia a elevado a x módulo N para x desde 0; se repite con período r, marcado con líneas verticales."></svg></div>
+  <div class="cq9l2-caja"><span class="cq9l2-rot">Después de la QFT: probabilidad de cada resultado y</span><svg id="cq9l2-esp" viewBox="0 0 520 256" role="img" aria-label="Espectro de la QFT de un estado periódico: picos cerca de los múltiplos de 2 elevado a t entre r."></svg></div>
+</div>
+<div class="readout texto" id="cq9l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Medir el registro de trabajo deja el registro de lectura en la superposición uniforme de los x en los que aˣ mod N valió ese valor, que son x₀, x₀ + r, x₀ + 2r…: un peine de período r. La QFT inversa (el circuito del capítulo 8, sobre t qubits) lo convierte en picos cerca de los múltiplos de 2ᵗ/r. Con N = 15 y a = 7 el período es 4 y los picos son exactos (0, 64, 128, 192); con N = 21 y a = 2 el período es 6, no divide a 512 y los picos quedan «borrosos» pero a la vista. Cambiar el valor medido solo desplaza el peine: no cambia el espectro. Más qubits de lectura afinan los picos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Encuentra órdenes, fracciones continuas y factores con Python puro, y comprueba las tablas del capítulo</h3></div><p>Sin Qiskit: en la carpeta <code>cuantica</code> (como en el <a href="07-grover.html">capítulo 7</a>), crea <code>orden.py</code>. Hace clásicamente lo que la mitad clásica del algoritmo hace con el <span class="math">y</span> medido.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from fractions import Fraction</span>
+<span class="ln">from math import gcd</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def orden(a, N):</span>
+<span class="ln">    """Menor r &gt; 0 con a^r = 1 (mod N), probando uno por uno (solo para N chicos)."""</span>
+<span class="ln">    x, r = a % N, 1</span>
+<span class="ln">    while x != 1:</span>
+<span class="ln">        x = x * a % N</span>
+<span class="ln">        r += 1</span>
+<span class="ln">    return r</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def candidato(y, t, N):</span>
+<span class="ln">    """Fracciones continuas: el denominador (menor que N) de la fracción más cercana a y/2^t."""</span>
+<span class="ln">    return Fraction(y, 2 ** t).limit_denominator(N - 1).denominator</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def factores(a, N, r):</span>
+<span class="ln">    """Devuelve (p, q) si r sirve, o None si hay que volver a medir."""</span>
+<span class="ln">    if pow(a, r, N) != 1 or r % 2:</span>
+<span class="ln">        return None</span>
+<span class="ln">    x = pow(a, r // 2, N)</span>
+<span class="ln">    if x == N - 1:</span>
+<span class="ln">        return None</span>
+<span class="ln">    p = gcd(x - 1, N)</span>
+<span class="ln">    return (p, N // p) if 1 &lt; p &lt; N else None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("Órdenes módulo 15:", {a: orden(a, 15) for a in range(2, 15) if gcd(a, 15) == 1})</span>
+<span class="ln">print("Órdenes módulo 21:", {a: orden(a, 21) for a in range(2, 21) if gcd(a, 21) == 1})</span>
+<span class="ln">print()</span>
+<span class="ln">print("N = 15, a = 7, t = 8 (las mediciones del laboratorio):")</span>
+<span class="ln">for y in (0, 64, 128, 192):</span>
+<span class="ln">    r = candidato(y, 8, 15)</span>
+<span class="ln">    print(f"  y = {y:3d}  y/256 = {y / 256:.4f}  r = {r}  factores: {factores(7, 15, r)}")</span>
+<span class="ln">print("N = 21, a = 2, t = 9:")</span>
+<span class="ln">for y in (85, 171, 256, 341, 427):</span>
+<span class="ln">    r = candidato(y, 9, 21)</span>
+<span class="ln">    print(f"  y = {y:3d}  y/512 = {y / 512:.4f}  r = {r}  factores: {factores(2, 21, r)}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 40 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python orden.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> módulo 15, las bases <span class="math">2, 7, 8, 13</span> tienen orden 4 y <span class="math">4, 11, 14</span> orden 2; módulo 21, las bases <span class="math">2, 5, 10, 11, 17, 19</span> tienen orden 6. Con <span class="math">N = 15</span> solo <span class="math">y = 64</span> y <span class="math">192</span> dan factores (3, 5). Con <span class="math">N = 21</span> solo <span class="math">y = 85</span> y <span class="math">427</span> (orden 6, factores 7 y 3); en <span class="math">y = 171</span> el candidato es 3, que falla, pero su múltiplo <span class="math">2 \cdot 3 = 6</span> sirve: prueba <code>factores(2, 21, 6)</code>. Cambia la base a <span class="math">14</span> con <span class="math">N = 15</span>: el orden es 2 y <span class="math">14 \equiv -1</span>, así que falla.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el algoritmo de Shor completo para 15 en el simulador de Qiskit</h3></div><p>Esta práctica usa Qiskit, que instaló el <a href="04-varios-qubits.html">capítulo 4</a>, en la carpeta <code>cuantica</code>. Primero entra a la carpeta y activa el entorno virtual (si no lo tienes, créalo con <code>python -m venv .venv</code> y ejecuta <code>pip install qiskit qiskit-aer</code>):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location "$HOME\cuantica"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>shor.py</code>: el circuito del capítulo (8 qubits de lectura y 4 de trabajo, con cada <span class="math">U_{a^{2^j}}</span> como una compuerta unitaria controlada) y la lectura con fracciones continuas. Ojo con el orden: en este script el qubit de lectura <span class="math">j</span> controla <span class="math">U^{2^j}</span> (el orden de Qiskit, con <span class="math">q_0</span> como bit menos significativo), al revés que la figura del circuito; y las cadenas de resultados de Qiskit ponen <span class="math">q_0</span> a la <b>derecha</b>. El valor <span class="math">y</span> que sale es el mismo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import math</span>
+<span class="ln">from fractions import Fraction</span>
+<span class="ln"></span>
+<span class="ln">import numpy as np</span>
+<span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit.circuit.library import QFTGate</span>
+<span class="ln">from qiskit.circuit.library import UnitaryGate</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln">N, A, T = 15, 7, 8   # número a factorizar, base y qubits de lectura (2^8 = 256 &gt; N^2)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mult_mod(m, n_qubits=4):</span>
+<span class="ln">    """Matriz de la permutación |x&gt; -&gt; |m*x mod N&gt; (con x &lt; N; los demás estados quedan fijos)."""</span>
+<span class="ln">    dim = 2 ** n_qubits</span>
+<span class="ln">    u = np.zeros((dim, dim))</span>
+<span class="ln">    for x in range(dim):</span>
+<span class="ln">        u[(m * x) % N if x &lt; N else x, x] = 1</span>
+<span class="ln">    return u</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def controlada(u):</span>
+<span class="ln">    """U controlada por un qubit. Convención de Qiskit: el control es el qubit menos significativo."""</span>
+<span class="ln">    dim = u.shape[0]</span>
+<span class="ln">    c = np.zeros((2 * dim, 2 * dim))</span>
+<span class="ln">    for x in range(dim):</span>
+<span class="ln">        c[2 * x, 2 * x] = 1                 # control en 0: no pasa nada</span>
+<span class="ln">        for y in range(dim):</span>
+<span class="ln">            c[2 * y + 1, 2 * x + 1] = u[y, x]   # control en 1: se aplica U</span>
+<span class="ln">    return c</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def circuito():</span>
+<span class="ln">    qc = QuantumCircuit(T + 4, T)</span>
+<span class="ln">    qc.x(T)                          # el registro de trabajo empieza en |0001&gt; = 1 (qubit T es el menos significativo)</span>
+<span class="ln">    qc.h(range(T))</span>
+<span class="ln">    for j in range(T):</span>
+<span class="ln">        u = mult_mod(pow(A, 2 ** j, N))</span>
+<span class="ln">        qc.append(UnitaryGate(controlada(u)), [j] + list(range(T, T + 4)))</span>
+<span class="ln">    qc.append(QFTGate(T).inverse(), range(T))</span>
+<span class="ln">    qc.measure(range(T), range(T))</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def orden_desde_medicion(y):</span>
+<span class="ln">    """Fracciones continuas: el denominador (menor que N) de la fracción más cercana a y/2^T."""</span>
+<span class="ln">    return Fraction(y, 2 ** T).limit_denominator(N - 1).denominator</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    sim = AerSimulator(seed_simulator=42)</span>
+<span class="ln">    conteos = sim.run(transpile(circuito(), sim), shots=1000).result().get_counts()</span>
+<span class="ln">    print("mediciones (y) y sus conteos:")</span>
+<span class="ln">    for bits, c in sorted(conteos.items(), key=lambda kv: int(kv[0], 2)):</span>
+<span class="ln">        y = int(bits, 2)</span>
+<span class="ln">        r = orden_desde_medicion(y)</span>
+<span class="ln">        factores = ""</span>
+<span class="ln">        if r % 2 == 0 and pow(A, r, N) == 1 and pow(A, r // 2, N) != N - 1:</span>
+<span class="ln">            factores = f"-&gt; mcd({A**(r//2)-1}, {N}) = {math.gcd(A**(r//2)-1, N)}, mcd({A**(r//2)+1}, {N}) = {math.gcd(A**(r//2)+1, N)}"</span>
+<span class="ln">        print(f"  y = {y:3d}  y/256 = {y/256:.4f}  r candidato = {r}  {factores}  ({c} veces)")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 60 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python shor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> solo aparecen cuatro valores de <span class="math">y</span>: <span class="math">0, 64, 128</span> y <span class="math">192</span>, cada uno cerca de 250 de 1000 (con la semilla 42: 220, 270, 259 y 251). Con <span class="math">y = 64</span> y <span class="math">y = 192</span> el candidato es <span class="math">r = 4</span> y las líneas muestran <code>mcd(48, 15) = 3</code> y <code>mcd(50, 15) = 5</code>; con <span class="math">y = 128</span> sale <span class="math">r = 2</span> y con <span class="math">y = 0</span> sale <span class="math">r = 1</span>, sin factores. Cambia <code>A</code> a 2 u 8 (orden 4 también) o a 4 (orden 2, picos en 0 y 128). El simulador guarda <span class="math">2^{12}</span> amplitudes: por eso con <span class="math">N = 2048</span> bits no se puede simular, y por eso importa la máquina cuántica real.</p></div></section>
+<section><h2>Logaritmo discreto y curvas elípticas</h2><div class="prose"><p>La misma idea resuelve otros problemas con estructura periódica oculta. El <b>logaritmo discreto</b> (<i>discrete logarithm</i>): dados <span class="math">g</span> y <span class="math">h = g^x \bmod p</span>, hallar <span class="math">x</span>. Es lo que protege a Diffie-Hellman (el intercambio de claves) y a DSA (<i>Digital Signature Algorithm</i>, una firma digital) (<a href="https://aaramirez.github.io/criptografia/06-diffie-hellman.html" target="_blank" rel="noopener">Criptografía</a>). Shor lo resuelve con <b>dos</b> registros de lectura, evaluando <span class="math">f(u, v) = g^u h^{-v} \bmod p</span>: esa función es periódica en la dirección <span class="math">(u, v) \to (u + x, v + 1)</span>, y una QFT de dos variables y un poco de álgebra dan <span class="math">x</span>. Lo mismo, de manera idéntica en estructura, con la suma de puntos de una <b>curva elíptica</b> (ECDLP, <i>elliptic curve discrete logarithm problem</i>, la base de ECDSA, la firma digital con curvas elípticas, y de ECDH, el intercambio de claves con curvas elípticas; capítulo de <a href="https://aaramirez.github.io/criptografia/08-curvas-elipticas.html" target="_blank" rel="noopener">curvas elípticas</a>). Roetteler, Naehrig, Svore y Lauter (<a href="https://arxiv.org/abs/1706.06752" target="_blank" rel="noopener">artículo</a>) estiman que una curva sobre un campo de <span class="math">n</span> bits se rompe con no más de <span class="math">9n + 2\lceil \log_2 n \rceil + 10</span> qubits lógicos: para <span class="math">n = 256</span> son unos 2330.</p><p>El patrón general es el <b>problema del subgrupo oculto</b> (<i>hidden subgroup problem</i>) abeliano: una función que es constante en las clases de un subgrupo y distinta fuera; la QFT sobre el grupo lo revela. Factorizar, logaritmo discreto en cualquier grupo, Simon, y en cierto modo Deutsch-Jozsa, son casos del mismo problema. Lo que <b>no</b> se sabe es hacerlo para grupos no abelianos (donde estaría el isomorfismo de grafos y algunos problemas de retículos): por eso los retículos son la base de la criptografía poscuántica.</p></div></section>
+<section><h2>Cuántos qubits harían falta para RSA-2048, y la criptografía poscuántica (en Criptografía)</h2><div class="prose"><p>Todo lo anterior es matemática exacta. Lo que falta es la ingeniería: los qubits <b>lógicos</b> (los del algoritmo) se construyen con muchos qubits <b>físicos</b> con corrección de errores, que el <a href="11-correccion-de-errores.html">capítulo 11</a> explica. Dos estimaciones públicas, ambas de Craig Gidney:</p><ul><li><b>Gidney y Ekerå (2019)</b> (<a href="https://arxiv.org/abs/1905.09749" target="_blank" rel="noopener">artículo</a>): RSA-2048 en unas 8 horas con unos <b>20 millones</b> de qubits físicos ruidosos, con error de <span class="math">10^{-3}</span> por compuerta.</li><li><b>Gidney (2025)</b> (<a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">artículo</a>): con mejores circuitos y códigos, <b>menos de un millón</b> de qubits físicos y <b>menos de una semana</b>.</li></ul><p>Ambas dicen lo mismo en otras palabras: hay una distancia grande entre las máquinas de hoy, con cientos o pocos miles de qubits físicos y errores aún altos, y los millones que haría falta. Una factorización como <span class="math">15 = 3 \times 5</span> en una máquina real es una demostración, no un ataque, y varios resultados históricos «factorizaron» 15 usando conocimiento previo de la respuesta para simplificar el circuito (Smolin, Smith y Vargo, <a href="https://arxiv.org/abs/1301.7007" target="_blank" rel="noopener">«Pretending to factor large numbers on a quantum computer»</a>); por eso el circuito de este capítulo es completo, sin atajos. Sobre cuánto falta para una máquina así, este curso no cita máquinas concretas de 2025 o 2026, porque cambian rápido: consulta la fuente primaria del fabricante.</p><p>Que haya una distancia no hace que sea cosa para después. Quien guarda hoy tráfico cifrado con RSA o con Diffie-Hellman puede descifrarlo cuando exista la máquina («<b>cosechar ahora, descifrar después</b>», <i>harvest now, decrypt later</i>). La respuesta es migrar a la <b>criptografía poscuántica</b> (<i>post-quantum cryptography</i>): algoritmos de clave pública basados en retículos y en hash, que no tienen un período que Shor pueda leer, estandarizados por el NIST (<i>National Institute of Standards and Technology</i>, de Estados Unidos). Los plazos y el estado de la migración están en <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, capítulo 12</a> (y en NIST IR 8547); no se repiten aquí. Dos recordatorios del <a href="07-grover.html">capítulo 7</a>: la parte simétrica (AES, <i>Advanced Encryption Standard</i>, el cifrado estándar de clave compartida, y las funciones hash) solo pierde la mitad de sus bits por Grover; y el <a href="10-ruido-y-decoherencia.html">capítulo 10</a> muestra, con ruido, por qué un circuito tan profundo como el de Shor no corre en las máquinas actuales.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región quiere saber qué en su red depende de RSA, Diffie-Hellman o curvas elípticas: los certificados de sus portales, las VPN (<i>virtual private network</i>, redes privadas virtuales) entre sedes, la firma del firmware de los equipos de abonado, el acceso de administración a los equipos de red. Hace un <b>inventario criptográfico</b>: lista qué algoritmo y qué tamaño de clave usa cada servicio y cuánto tiempo debe seguir siendo secreto lo que protege. Lo que dura 20 años (contratos, datos de abonados) ya está en riesgo de «cosechar ahora, descifrar después»; lo que dura una sesión, no. Con esa lista se decide qué migrar primero y qué pedirle a cada proveedor.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Factorizar <span class="math">N</span> se reduce a encontrar el orden <span class="math">r</span> de un <span class="math">a</span> al azar: si <span class="math">r</span> es par y <span class="math">a^{r/2} \not\equiv -1</span>, los <span class="math">\gcd(a^{r/2} \pm 1, N)</span> son factores, y eso ocurre con probabilidad de al menos <span class="math">1/2</span>. El orden se mide con la estimación de fase sobre «multiplicar por <span class="math">a</span> módulo <span class="math">N</span>», partiendo del estado <span class="math">|1\rangle</span>, que es una mezcla uniforme de autovectores de fase <span class="math">s/r</span>; la lectura <span class="math">y/2^t</span> está cerca de algún <span class="math">s/r</span>, y las fracciones continuas recuperan <span class="math">r</span>. Con <span class="math">N = 15</span> y <span class="math">a = 7</span> los picos están en <span class="math">0, 64, 128, 192</span> y <span class="math">r = 4</span>; con <span class="math">N = 21</span> y <span class="math">a = 2</span>, <span class="math">r = 6</span>. <b>Reducir un problema difícil a encontrar un período, y encontrar períodos es lo que la QFT hace bien</b>: ese es el algoritmo de Shor, y por eso RSA y las curvas elípticas, pero no AES, están en riesgo cuántico.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <span class="math">a = 14</span> no sirve para factorizar 15?</summary><p>Su orden es 2 y <span class="math">a^{r/2} = 14 \equiv -1 \pmod{15}</span>: el máximo común divisor con <span class="math">a^{r/2} + 1 = 15</span> es 15 y con <span class="math">a^{r/2} - 1 = 13</span> es 1, ninguno es un factor propio.</p></details><details><summary>¿Qué orden tiene 2 módulo 21 y qué factores da?</summary><p><span class="math">r = 6</span>; <span class="math">2^3 = 8</span> y <span class="math">\gcd(7, 21) = 7</span>, <span class="math">\gcd(9, 21) = 3</span>.</p></details><details><summary>¿Por qué se toma <span class="math">2^t \ge N^2</span>?</summary><p>Para que <span class="math">y/2^t</span> se acerque a <span class="math">s/r</span> a menos de <span class="math">1/(2N^2)</span>, y como dos fracciones distintas con denominador menor que <span class="math">N</span> distan más que <span class="math">1/N^2</span>, la fracción <span class="math">s/r</span> queda determinada de manera única.</p></details><details><summary>Con <span class="math">N = 15</span>, <span class="math">a = 7</span> y <span class="math">y = 128</span>, ¿qué sale y qué haces?</summary><p><span class="math">128/256 = 1/2</span>, candidato <span class="math">r = 2</span>; como <span class="math">7^2 = 49 \equiv 4 \ne 1</span>, no sirve: se repite la medición (o se prueban múltiplos de 2).</p></details><details><summary>¿Por qué no hace falta preparar un autovector de <span class="math">U_a</span>?</summary><p>Porque <span class="math">|1\rangle</span> es la suma uniforme de los <span class="math">r</span> autovectores, y la estimación de fase colapsa a uno de ellos al azar, con probabilidad <span class="math">1/r</span> cada uno.</p></details><details><summary>¿Por qué se calcula <span class="math">a^{2^j} \bmod N</span> de forma clásica?</summary><p>Porque es un número conocido de antemano: la compuerta <span class="math">U_a^{2^j}</span> es simplemente <span class="math">U_{a^{2^j} \bmod N}</span>, una multiplicación por una constante, y así el circuito no repite <span class="math">2^j</span> veces la compuerta.</p></details><details><summary>¿Qué parte de la criptografía queda a salvo de Shor y por qué?</summary><p>La simétrica y los hashes (con claves más largas, por Grover) y la poscuántica basada en retículos o hash: no tienen un período oculto de tipo grupo abeliano que la QFT pueda leer.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo funciona el circuito de Beauregard para Shor con <span class="math">2n + 3</span> qubits y qué costo en compuertas tiene?<small>Pista: busca «Beauregard circuit for Shor's algorithm using 2n+3 qubits».</small></li><li>¿Qué hace Ekerå con el logaritmo discreto de exponente corto y por qué baja el costo de Shor?<small>Pista: busca «Ekerå Håstad short discrete logarithm quantum».</small></li><li>¿Cómo se prueba que la probabilidad de que <span class="math">\gcd(s, r) = 1</span> es del orden de <span class="math">1/\ln\ln r</span>?<small>Pista: busca «Euler totient lower bound r over log log r».</small></li><li>¿Qué factorizaciones experimentales se han hecho de 15 y 21 y cuáles usaron atajos?<small>Pista: busca «Shor 15 experiment compiled version Smolin Smith Vargo».</small></li><li>¿Qué es el problema del subgrupo oculto no abeliano y por qué hay esperanza de resolverlo para retículos?<small>Pista: busca «non-abelian hidden subgroup problem lattice cryptography».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer <small>Shor, 1994, el artículo original, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/1905.09749" target="_blank" rel="noopener">How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits <small>Gidney y Ekerå, 2019</small></a><a class="vid" href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">How to factor 2048 bit RSA integers with less than a million noisy qubits <small>Gidney, 2025</small></a><a class="vid" href="https://arxiv.org/abs/1706.06752" target="_blank" rel="noopener">Quantum resource estimates for computing elliptic curve discrete logarithms <small>Roetteler, Naehrig, Svore y Lauter, 2017</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/0205095" target="_blank" rel="noopener">Circuit for Shor's algorithm using 2n+3 qubits <small>Beauregard, el circuito con pocos qubits</small></a><a class="vid" href="https://arxiv.org/abs/1301.7007" target="_blank" rel="noopener">Pretending to factor large numbers on a quantum computer <small>Smolin, Smith y Vargo, por qué «factorizar 15» en el laboratorio no prueba mucho</small></a><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms" target="_blank" rel="noopener">Fundamentals of quantum algorithms <small>curso de IBM Quantum Learning, con Shor en Qiskit</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="09-lab-1"]');
+  const $ = s => raiz.querySelector(s);
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+  // QFT sobre los qubits 0..m-1 de s (q0 = bit más significativo): H, rotaciones controladas e intercambios (Nielsen y Chuang, fig. 5.1).
+  // Con inv = true es la inversa: las mismas compuertas en orden contrario y con el signo de los ángulos cambiado.
+  function qft(s, m, inv) {
+    const ops = [];
+    for (let j = 0; j < m; j++) {
+      ops.push(["H", j]);
+      for (let k = j + 1; k < m; k++) ops.push(["R", k, j, k - j + 1]);
+    }
+    for (let i = 0; i < Math.floor(m / 2); i++) ops.push(["S", i, m - 1 - i]);
+    if (inv) ops.reverse();
+    ops.forEach(o => {
+      if (o[0] === "H") Q.aplicar(s, Q.G.H, o[1]);
+      else if (o[0] === "R") Q.aplicar(s, Q.P((inv ? -1 : 1) * 2 * Math.PI / Math.pow(2, o[3])), o[2], [o[1]]);
+      else Q.swap(s, o[1], o[2]);
+    });
+    return s;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function E(tag, attrs, padre, texto) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  const f = (x, d) => x.toFixed(d === undefined ? 4 : d).replace(".", ",");
+  const limpia = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  function salida(el, t) { el.textContent = ""; const s = document.createElement("span"); s.textContent = t; el.appendChild(s); }
+  // Leyenda de la fase: doce muestras del círculo cromático (fase 0 en rojo).
+  function leyendaFase(svg, x, y) {
+    E("text", { x: x, y: y - 6, class: "cq9l1-t cq9l1-m" }, svg, "fase");
+    for (let i = 0; i < 12; i++) E("rect", { x: x + 34 + i * 9, y: y - 14, width: 9, height: 10, style: "fill:" + Q.colorFase(i * Math.PI / 6) }, svg);
+    E("text", { x: x + 34, y: y + 8, class: "cq9l1-t cq9l1-m" }, svg, "0");
+    E("text", { x: x + 34 + 54, y: y + 8, class: "cq9l1-t cq9l1-m", "text-anchor": "middle" }, svg, "π");
+    E("text", { x: x + 34 + 108, y: y + 8, class: "cq9l1-t cq9l1-m", "text-anchor": "end" }, svg, "2π");
+  }
+
+  const CFG = { 15: { t: 8, m: 4 }, 21: { t: 9, m: 5 } };
+  const NEl = $("#cq9l1-N"), aEl = $("#cq9l1-a"), mulEl = $("#cq9l1-mul");
+  const mcd = (x, y) => (y ? mcd(y, x % y) : x);
+  function potmod(b, e, N) { let r = 1; b %= N; while (e > 0) { if (e & 1) r = (r * b) % N; b = (b * b) % N; e = Math.floor(e / 2); } return r; }
+  let probs = null, cuentas = null, total = 0, rng = null, ultima = null, N = 15, a = 7, t = 8, m = 4;
+
+  function llenaA(valor) {
+    const Nn = +NEl.value;
+    aEl.textContent = "";
+    for (let x = 2; x < Nn; x++) {
+      const o = document.createElement("option");
+      o.value = x; o.textContent = x + (mcd(x, Nn) > 1 ? " (mcd > 1)" : "");
+      if (x === valor) o.selected = true;
+      aEl.appendChild(o);
+    }
+  }
+  function simula() { // el circuito completo: t qubits de lectura (q0..q_{t-1}) y m de trabajo (q_t..q_{t+m-1}), trabajo en |1⟩
+    const n = t + m, s = Q.estado(n), mask = (1 << m) - 1;
+    s.re[0] = 0; s.re[1] = 1; // y = 0 en la lectura, w = 1 en el trabajo
+    for (let j = 0; j < t; j++) Q.aplicar(s, Q.G.H, j);
+    for (let j = 0; j < t; j++) { // el qubit j controla la multiplicación por a^(2^(t-1-j)) mod N
+      const c = potmod(a, Math.pow(2, t - 1 - j), N), bj = 1 << (n - 1 - j);
+      const nr = new Float64Array(s.re.length), ni = new Float64Array(s.re.length);
+      for (let i = 0; i < s.re.length; i++) {
+        let d = i;
+        if ((i & bj) && (i & mask) < N) d = (i & ~mask) | (((i & mask) * c) % N);
+        nr[d] = s.re[i]; ni[d] = s.im[i];
+      }
+      s.re.set(nr); s.im.set(ni);
+    }
+    qft(s, t, true);
+    const p = Q.probs(s), py = new Array(1 << t).fill(0);
+    p.forEach((v, i) => { py[i >> m] += v; });
+    return py;
+  }
+  function reinicia() {
+    N = +NEl.value; a = +aEl.value; t = CFG[N].t; m = CFG[N].m;
+    rng = Q.azar(42); total = 0; ultima = null;
+    cuentas = new Array(1 << t).fill(0);
+    probs = mcd(a, N) > 1 ? null : simula();
+    pinta();
+  }
+  function muestra() {
+    let u = rng(), i = 0;
+    while (i < probs.length - 1 && u >= probs[i]) { u -= probs[i]; i++; }
+    cuentas[i]++; total++; ultima = i;
+  }
+  function convergentes(y, Qn) { // desarrollo en fracción continua de y/Qn y sus convergentes
+    const cf = []; let x = y, d = Qn;
+    while (d) { cf.push(Math.floor(x / d)); const r = x % d; x = d; d = r; }
+    const conv = []; let h1 = 1, h0 = 0, k1 = 0, k0 = 1;
+    cf.forEach(q => { const h = q * h1 + h0, k = q * k1 + k0; conv.push([h, k]); h0 = h1; h1 = h; k0 = k1; k1 = k; });
+    return { cf: cf, conv: conv };
+  }
+  function analiza(y) {
+    const Qn = 1 << t, c = convergentes(y, Qn);
+    let cand = c.conv.filter(v => v[1] < N).pop();
+    const out = { y: y, cf: c.cf, conv: c.conv, frac: cand };
+    let r = cand[1], usado = r;
+    if (potmod(a, r, N) !== 1 && mulEl.value === "1") {
+      for (let k = 2; k <= 4; k++) if (r * k < N * 3 && potmod(a, r * k, N) === 1) { usado = r * k; break; }
+    }
+    out.r = usado; out.mult = usado !== r ? usado / r : 1;
+    out.valido = potmod(a, usado, N) === 1;
+    if (!out.valido) { out.veredicto = "a^" + usado + " mod " + N + " = " + potmod(a, usado, N) + " ≠ 1: no es el orden. Vuelve a medir."; out.ok = false; return out; }
+    if (usado % 2) { out.veredicto = "r = " + usado + " es impar: no sirve. Vuelve a medir."; out.ok = false; return out; }
+    const h = potmod(a, usado / 2, N); out.h = h;
+    if (h === N - 1) { out.veredicto = "a^(r/2) mod N = " + h + " ≡ −1: no sirve. Vuelve a medir."; out.ok = false; return out; }
+    out.g1 = mcd(h - 1, N); out.g2 = mcd(h + 1, N);
+    out.ok = out.g1 > 1 && out.g1 < N;
+    out.veredicto = out.ok ? "¡Factores! " + N + " = " + out.g1 + " × " + (N / out.g1) + " (mcd(" + (h - 1) + ", " + N + ") = " + out.g1 + ", mcd(" + (h + 1) + ", " + N + ") = " + out.g2 + ")." : "mcd trivial: no sirve. Vuelve a medir.";
+    return out;
+  }
+  function tabla(an) {
+    const tb = $("#cq9l1-tbl"); tb.textContent = "";
+    const fila = (a1, b1, cl) => { const tr = document.createElement("tr"); const th = document.createElement("th"); th.textContent = a1; const td = document.createElement("td"); td.textContent = b1; if (cl) td.className = cl; tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr); };
+    if (!an) { fila("Medición", "todavía ninguna: pulsa «Medir una vez»"); return; }
+    const Qn = 1 << t;
+    fila("Medición y", an.y + " (de 0 a " + (Qn - 1) + ")");
+    fila("y / 2ᵗ", an.y + "/" + Qn + " = " + f(an.y / Qn, 5));
+    fila("Fracción continua", "[" + an.cf.join("; ") + "]");
+    fila("Convergentes", an.conv.map(v => v[0] + "/" + v[1]).join(", "));
+    fila("Candidato (denominador < N)", an.frac[0] + "/" + an.frac[1] + " → r = " + an.frac[1] + (an.mult > 1 ? ", probando el múltiplo " + an.mult + "·r = " + an.r : ""));
+    fila("a^r mod N", a + "^" + an.r + " mod " + N + " = " + potmod(a, an.r, N), an.valido ? "ok" : "mal");
+    if (an.valido && an.r % 2 === 0) fila("a^(r/2) mod N", a + "^" + (an.r / 2) + " mod " + N + " = " + an.h + (an.h === N - 1 ? " (≡ −1)" : ""));
+    fila("Resultado", an.veredicto, an.ok ? "ok" : "mal");
+  }
+  function histograma() {
+    const svg = $("#cq9l1-his"); limpia(svg);
+    const Qn = 1 << t, x0 = 32, ancho = 478, base = 200, alto = 160, bw = ancho / Qn;
+    if (!probs) {
+      E("line", { x1: x0, y1: base, x2: x0 + ancho, y2: base, class: "cq9l1-ln" }, svg);
+      E("text", { x: 260, y: 100, "text-anchor": "middle", class: "cq9l1-t cq9l1-warm cq9l1-b" }, svg, "mcd(a, N) > 1: no hay circuito que correr");
+      return;
+    }
+    const pmax = Math.max(...probs);
+    // altura máxima del eje: en conteos si ya hay mediciones; en probabilidad si no
+    const tope = total > 0 ? Math.max(Math.max(...cuentas), pmax * total) * 1.15 : pmax * 1.15;
+    const unidad = alto / tope;
+    [0, 0.5, 1].forEach(v => {
+      E("line", { x1: x0, y1: base - v * alto, x2: x0 + ancho, y2: base - v * alto, class: v === 0 ? "cq9l1-ln" : "cq9l1-rej" }, svg);
+      E("text", { x: x0 - 4, y: base - v * alto + 4, "text-anchor": "end", class: "cq9l1-t cq9l1-m" }, svg, total > 0 ? String(Math.round(v * tope)) : f(v * tope, 2));
+    });
+    for (let y = 0; y < Qn; y++) { // gris: lo que predice el circuito
+      if (probs[y] < 1e-4) continue;
+      const h = probs[y] * (total > 0 ? total : 1) * unidad;
+      E("rect", { x: x0 + y * bw - 0.5, y: base - h, width: Math.max(bw, 2.5), height: h, style: "fill:var(--muted)", opacity: 0.3 }, svg);
+    }
+    for (let y = 0; y < Qn; y++) { // verde: lo que salió
+      if (!cuentas[y]) continue;
+      const h = cuentas[y] * unidad;
+      E("rect", { x: x0 + y * bw, y: base - h, width: Math.max(bw, 1.5), height: h, style: "fill:var(--good)" }, svg);
+    }
+    const orden = Array.from({ length: Qn }, (_, i) => i).sort((p, q) => probs[q] - probs[p]).slice(0, 6).filter(i => probs[i] > 0.04).sort((p, q) => p - q);
+    orden.forEach(y => {
+      const xx = Math.min(Math.max(x0 + y * bw, x0 + 8), x0 + ancho - 8);
+      E("text", { x: xx, y: base + 13, "text-anchor": "middle", class: "cq9l1-t cq9l1-b" + (ultima === y ? " cq9l1-acc" : "") }, svg, String(y));
+      if (cuentas[y]) E("text", { x: xx, y: base - cuentas[y] * unidad - 4, "text-anchor": "middle", class: "cq9l1-t" }, svg, String(cuentas[y]));
+    });
+    E("text", { x: x0, y: 12, class: "cq9l1-t cq9l1-m" }, svg, total + " mediciones" + (total ? "" : " (gris: la probabilidad exacta del circuito)") + " · " + Qn + " valores posibles de y");
+  }
+  function pinta() {
+    histograma();
+    if (!probs) {
+      tabla(null);
+      const g = mcd(a, N);
+      salida($("#cq9l1-out"), "mcd(" + a + ", " + N + ") = " + g + ": a comparte un factor con N, así que " + N + " = " + g + " × " + (N / g) + " sale con Euclides, sin ningún computador cuántico. Elige una base a coprima con " + N + ".");
+      return;
+    }
+    const an = ultima === null ? null : analiza(ultima);
+    tabla(an);
+    const picos = [];
+    probs.forEach((v, i) => { if (v > 0.03) picos.push(i); });
+    let t1 = "Orden de " + a + " módulo " + N + ": r = " + (function () { let x = a % N, r = 1; while (x !== 1) { x = (x * a) % N; r++; } return r; })() + ". El circuito deja casi toda la probabilidad en " + (picos.length > 12 ? "unos picos cerca de los múltiplos de 2ᵗ/r" : picos.join(", ")) + ".";
+    if (an) t1 += " Última medición: y = " + an.y + " → " + an.veredicto;
+    else t1 += " Pulsa «Medir una vez» para sacar un resultado y seguirlo hasta los factores.";
+    salida($("#cq9l1-out"), t1);
+  }
+  NEl.addEventListener("change", () => { llenaA(+NEl.value === 15 ? 7 : 2); reinicia(); });
+  aEl.addEventListener("change", reinicia);
+  mulEl.addEventListener("change", () => { pinta(); });
+  $("#cq9l1-uno").addEventListener("click", () => { if (probs) { muestra(); pinta(); } });
+  $("#cq9l1-mil").addEventListener("click", () => { if (probs) { for (let i = 0; i < 1000; i++) muestra(); pinta(); } });
+  $("#cq9l1-rs").addEventListener("click", reinicia);
+  llenaA(7);
+  reinicia();
+})();
+</script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="09-lab-2"]');
+  const $ = s => raiz.querySelector(s);
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+  // QFT sobre los qubits 0..m-1 de s (q0 = bit más significativo): H, rotaciones controladas e intercambios (Nielsen y Chuang, fig. 5.1).
+  // Con inv = true es la inversa: las mismas compuertas en orden contrario y con el signo de los ángulos cambiado.
+  function qft(s, m, inv) {
+    const ops = [];
+    for (let j = 0; j < m; j++) {
+      ops.push(["H", j]);
+      for (let k = j + 1; k < m; k++) ops.push(["R", k, j, k - j + 1]);
+    }
+    for (let i = 0; i < Math.floor(m / 2); i++) ops.push(["S", i, m - 1 - i]);
+    if (inv) ops.reverse();
+    ops.forEach(o => {
+      if (o[0] === "H") Q.aplicar(s, Q.G.H, o[1]);
+      else if (o[0] === "R") Q.aplicar(s, Q.P((inv ? -1 : 1) * 2 * Math.PI / Math.pow(2, o[3])), o[2], [o[1]]);
+      else Q.swap(s, o[1], o[2]);
+    });
+    return s;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function E(tag, attrs, padre, texto) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (texto !== undefined) e.textContent = texto;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  const f = (x, d) => x.toFixed(d === undefined ? 4 : d).replace(".", ",");
+  const limpia = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  function salida(el, t) { el.textContent = ""; const s = document.createElement("span"); s.textContent = t; el.appendChild(s); }
+  // Leyenda de la fase: doce muestras del círculo cromático (fase 0 en rojo).
+  function leyendaFase(svg, x, y) {
+    E("text", { x: x, y: y - 6, class: "cq9l2-t cq9l2-m" }, svg, "fase");
+    for (let i = 0; i < 12; i++) E("rect", { x: x + 34 + i * 9, y: y - 14, width: 9, height: 10, style: "fill:" + Q.colorFase(i * Math.PI / 6) }, svg);
+    E("text", { x: x + 34, y: y + 8, class: "cq9l2-t cq9l2-m" }, svg, "0");
+    E("text", { x: x + 34 + 54, y: y + 8, class: "cq9l2-t cq9l2-m", "text-anchor": "middle" }, svg, "π");
+    E("text", { x: x + 34 + 108, y: y + 8, class: "cq9l2-t cq9l2-m", "text-anchor": "end" }, svg, "2π");
+  }
+
+  const NEl = $("#cq9l2-N"), aEl = $("#cq9l2-a"), tEl = $("#cq9l2-t"), vEl = $("#cq9l2-v");
+  const mcd = (x, y) => (y ? mcd(y, x % y) : x);
+  function potmod(b, e, N) { let r = 1; b %= N; while (e > 0) { if (e & 1) r = (r * b) % N; b = (b * b) % N; e = Math.floor(e / 2); } return r; }
+  let ultimoV = null;
+  function pinta() {
+    const N = +NEl.value, t = +tEl.value;
+    aEl.max = N - 1;
+    if (+aEl.value > N - 1) aEl.value = N - 1;
+    const a = +aEl.value;
+    $("#cq9l2-Nv").textContent = N; $("#cq9l2-av").textContent = a; $("#cq9l2-tv").textContent = t;
+    const sq = $("#cq9l2-seq"), sp = $("#cq9l2-esp"); limpia(sq); limpia(sp);
+    const g = mcd(a, N);
+    if (g > 1) {
+      vEl.textContent = "";
+      E("text", { x: 260, y: 120, "text-anchor": "middle", class: "cq9l2-t cq9l2-warm cq9l2-b" }, sq, "mcd(" + a + ", " + N + ") = " + g + ": aˣ mod N no vuelve a 1");
+      salida($("#cq9l2-out"), "a = " + a + " y N = " + N + " comparten el factor " + g + ": no existe el orden, y no hace falta: " + N + " = " + g + " × " + (N / g) + " con Euclides. Elige una base coprima con N.");
+      return;
+    }
+    let r = 1, x = a % N; while (x !== 1) { x = (x * a) % N; r++; }
+    // valores posibles del registro de trabajo
+    const vals = []; for (let i = 0; i < r; i++) vals.push(potmod(a, i, N));
+    const previo = vEl.value;
+    vEl.textContent = "";
+    vals.forEach((v, i) => { const o = document.createElement("option"); o.value = i; o.textContent = a + "^" + i + " mod " + N + " = " + v; vEl.appendChild(o); });
+    if (previo !== "" && +previo < r) vEl.value = previo;
+    const x0 = +vEl.value || 0;
+    // gráfica de la secuencia
+    const X = Math.min(Math.max(3 * r + 1, 16), 40), xl = 34, w = 470, yb = 214, h = 170;
+    const px = k => xl + (k + 0.5) / X * w, py = v => yb - v / (N - 1) * h;
+    [0, 0.5, 1].forEach(v => {
+      E("line", { x1: xl, y1: yb - v * h, x2: xl + w, y2: yb - v * h, class: v === 0 ? "cq9l2-ln" : "cq9l2-rej" }, sq);
+      E("text", { x: xl - 4, y: yb - v * h + 4, "text-anchor": "end", class: "cq9l2-t cq9l2-m" }, sq, String(Math.round(v * (N - 1))));
+    });
+    for (let k = 0; k * r + x0 < X; k++) { const xx = px(k * r + x0); E("line", { x1: xx, y1: yb, x2: xx, y2: 26, class: "cq9l2-bien", opacity: 0.6 }, sq); }
+    let d = "";
+    for (let k = 0; k < X; k++) d += (k ? "L" : "M") + px(k).toFixed(1) + " " + py(potmod(a, k, N)).toFixed(1);
+    E("path", { d: d, class: "cq9l2-rej", style: "stroke:var(--muted);opacity:.4" }, sq);
+    const vm = potmod(a, x0, N);
+    for (let k = 0; k < X; k++) {
+      const v = potmod(a, k, N), es = v === vm;
+      E("circle", { cx: px(k), cy: py(v), r: es ? 5 : 3, style: "fill:" + (es ? "var(--good)" : "var(--muted)") }, sq);
+      if (X <= 26 || k % 2 === 0) E("text", { x: px(k), y: yb + 13, "text-anchor": "middle", class: "cq9l2-t cq9l2-m" }, sq, String(k));
+      if (X <= 26) E("text", { x: px(k), y: py(v) - 8, "text-anchor": "middle", class: "cq9l2-t" + (es ? " cq9l2-b cq9l2-good" : "") }, sq, String(v));
+    }
+    E("text", { x: xl, y: 14, class: "cq9l2-t cq9l2-m" }, sq, "aˣ mod N con a = " + a + " y N = " + N + " · verde: los x con el valor medido (" + vm + ")");
+    E("text", { x: xl + w, y: yb + 28, "text-anchor": "end", class: "cq9l2-t cq9l2-m" }, sq, "x");
+    // el estado periódico y su QFT
+    const Qn = 1 << t, s = Q.estado(t); s.re[0] = 0;
+    let cuantos = 0; for (let i = x0; i < Qn; i += r) cuantos++;
+    for (let i = x0; i < Qn; i += r) s.re[i] = 1 / Math.sqrt(cuantos);
+    qft(s, t, true);
+    const p = Q.probs(s), pmax = Math.max(...p);
+    const xe = 34, we = 470, be = 208, he = 160, bw = we / Qn;
+    const tope = Math.ceil(pmax * 20) / 20 + 0.05;
+    [0, 0.5, 1].forEach(v => {
+      E("line", { x1: xe, y1: be - v * he, x2: xe + we, y2: be - v * he, class: v === 0 ? "cq9l2-ln" : "cq9l2-rej" }, sp);
+      E("text", { x: xe - 4, y: be - v * he + 4, "text-anchor": "end", class: "cq9l2-t cq9l2-m" }, sp, f(v * tope, 2));
+    });
+    for (let y = 0; y < Qn; y++) {
+      const hh = p[y] / tope * he;
+      E("rect", { x: xe + y * bw, y: be - hh, width: Math.max(bw, 1), height: Math.max(hh, 0.4), style: "fill:var(--accent)" }, sp);
+    }
+    const esperados = []; for (let k = 0; k < r; k++) esperados.push(k * Qn / r);
+    esperados.forEach((e, k) => {
+      const xx = xe + e * bw + bw / 2;
+      E("path", { d: "M" + xx + " " + (be + 3) + " l-4 7 h8 z", style: "fill:var(--good)" }, sp);
+      if (r <= 8) E("text", { x: Math.min(xx, xe + we - 8), y: be + 24, "text-anchor": "middle", class: "cq9l2-t cq9l2-good" }, sp, f(e, Qn % r === 0 ? 0 : 1));
+    });
+    E("text", { x: xe, y: 14, class: "cq9l2-t cq9l2-m" }, sp, "|QFT⁻¹|² sobre " + Qn + " valores de y · triángulos verdes: k·2ᵗ/r");
+    E("text", { x: xe + we, y: 250, "text-anchor": "end", class: "cq9l2-t cq9l2-m" }, sp, "y (0 a " + (Qn - 1) + ")");
+    let cerca = 0;
+    esperados.forEach(e => { const a0 = Math.floor(e), a1 = Math.ceil(e); cerca += p[a0 % Qn] + (a1 !== a0 ? p[a1 % Qn] : 0); });
+    const exacto = Qn % r === 0;
+    salida($("#cq9l2-out"), "Orden de " + a + " módulo " + N + ": r = " + r + " (la secuencia repite " + vals.join(", ") + "). " + (exacto ? "r divide a 2ᵗ = " + Qn + ": los " + r + " picos están en los múltiplos de " + (Qn / r) + " (" + esperados.slice(0, 8).join(", ") + (r > 8 ? ", …" : "") + ") y cada uno vale " + f(1 / r, 4) + "." : "r = " + r + " no divide a 2ᵗ = " + Qn + ": los picos caen alrededor de los múltiplos de 2ᵗ/r = " + f(Qn / r, 2) + ", y los dos enteros vecinos de cada uno suman " + f(cerca, 4) + " de la probabilidad total.") + " Cada pico dice y/2ᵗ ≈ s/r con s entero, y de ahí salen r y los factores.");
+  }
+  [NEl, aEl, tEl].forEach(e => e.addEventListener("input", () => { vEl.value = 0; pinta(); }));
+  vEl.addEventListener("change", pinta);
+  $("#cq9l2-rs").addEventListener("click", () => { NEl.value = 15; aEl.value = 7; tEl.value = 8; vEl.value = 0; pinta(); });
+  $("#cq9l2-n21").addEventListener("click", () => { NEl.value = 21; aEl.value = 2; tEl.value = 9; vEl.value = 0; pinta(); });
+  pinta();
+})();
+</script>
+</body>
+</html>

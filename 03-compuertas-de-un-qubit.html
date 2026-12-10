@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compuertas de un qubit · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="compuertas-de-un-qubit">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 12</span><h1>Compuertas de un qubit</h1><p class="lede">Antes de medir, un qubit se puede transformar, y todo lo que se le puede hacer es una matriz unitaria de 2 por 2. Este capítulo presenta las compuertas de un qubit (Pauli, Hadamard, S, T y las rotaciones), muestra que cada una es un giro de la esfera de Bloch del capítulo 2, enseña a leer y a multiplicar circuitos, y termina con la descomposición ZYZ, que prueba que esas pocas piezas bastan para llegar a cualquier punto de la esfera.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p><i>Hilo del curso: este capítulo agrega al simulador las compuertas de un qubit con su matriz y su trayectoria sobre la esfera, y un reto de llegar a un estado objetivo con el menor número de compuertas.</i></p></div></section>
+<section><h2>Matrices unitarias: conservan la norma y se pueden deshacer</h2><div class="prose"><p>Una <b>compuerta cuántica</b> (<i>quantum gate</i>) de un qubit es una matriz <span class="math">U</span> de <span class="math">2 \times 2</span> con entradas complejas que lleva el estado <span class="math">|\psi\rangle</span> al estado <span class="math">U|\psi\rangle</span>. No toda matriz sirve: tiene que ser <b>unitaria</b> (<i>unitary</i>), es decir,</p><div class="math-display">U^\dagger U = I,</div><p>donde <span class="math">U^\dagger</span> es la traspuesta conjugada. Esto equivale a dos cosas que ya conoces del capítulo 1. Conserva la norma: si <span class="math">|\alpha|^2 + |\beta|^2 = 1</span> antes, sigue valiendo 1 después, así que un estado válido siempre da otro estado válido. Y es reversible: la inversa es <span class="math">U^{-1} = U^\dagger</span>, así que toda compuerta se puede deshacer aplicando su conjugada traspuesta.</p><p>Un ejemplo de comprobación: la matriz <span class="math">\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}/2</span> (la moneda justa) no es unitaria; su determinante es 0 y manda <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span> al mismo estado, así que no hay manera de saber de cuál venía. La compuerta <span class="math">H</span> del capítulo 1 sí lo es.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en girar un objeto rígido en el espacio, como un dado. Después del giro el dado tiene el mismo tamaño y la misma forma (conserva la norma), y siempre puedes devolverlo a su posición con el giro inverso (reversible). Las compuertas de un qubit son exactamente eso: giros rígidos de la esfera de Bloch. Lo que no hay son giros que aplasten el dado, y por eso la moneda justa no es una compuerta.</p></div><div class="prose"><p>Una matriz unitaria de <span class="math">2\times2</span> tiene cuatro números complejos, pero la unitariedad impone condiciones: quedan <b>cuatro parámetros reales</b>, uno de los cuales es una fase global que nadie observa. Los tres restantes son los tres ángulos de un giro en el espacio, y de ahí viene la correspondencia con la esfera que sigue.</p></div></section>
+<section><h2>Las compuertas de Pauli X, Y y Z</h2><div class="prose"><p>Las tres <b>matrices de Pauli</b> (<i>Pauli matrices</i>) son las compuertas más básicas:</p><div class="math-display">X = \begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}, \qquad Y = \begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}, \qquad Z = \begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}.</div><ul><li><b><span class="math">X</span></b> intercambia las dos amplitudes: <span class="math">X|0\rangle = |1\rangle</span> y <span class="math">X|1\rangle = |0\rangle</span>. Es el <b>NOT</b> cuántico (<i>bit flip</i>, «inversión de bit»).</li><li><b><span class="math">Z</span></b> deja <span class="math">|0\rangle</span> igual y cambia el signo de <span class="math">|1\rangle</span>: <span class="math">Z|1\rangle = -|1\rangle</span>. Es la «inversión de fase» (<i>phase flip</i>). Sobre <span class="math">|0\rangle</span> no se nota nada; sobre <span class="math">|+\rangle</span> lo convierte en <span class="math">|-\rangle</span>.</li><li><b><span class="math">Y</span></b> hace las dos cosas: <span class="math">Y = iXZ</span>. Sobre <span class="math">|0\rangle</span> da <span class="math">i|1\rangle</span>.</li></ul><p>Cada una tiene el mismo efecto en la esfera: es un <b>giro de <span class="math">180°</span> alrededor de su eje</b>. <span class="math">X</span> gira alrededor del eje <span class="math">x</span>, así que el polo norte pasa al sur; <span class="math">Z</span> gira alrededor del eje <span class="math">z</span>, así que <span class="math">|+\rangle</span> en <span class="math">+x</span> pasa a <span class="math">|-\rangle</span> en <span class="math">-x</span>; <span class="math">Y</span> gira alrededor del eje <span class="math">y</span>. Las tres son sus propias inversas (<span class="math">X^2 = Y^2 = Z^2 = I</span>): aplicarlas dos veces es dar una vuelta completa, que deja todo igual.</p><p>Propiedades que se usan siempre: <span class="math">XY = iZ</span>, <span class="math">YZ = iX</span>, <span class="math">ZX = iY</span>, y se <b>anticonmutan</b>: <span class="math">XZ = -ZX</span>. Que dos compuertas no conmuten quiere decir que el orden en que se aplican importa, y eso es lo que da riqueza a los circuitos.</p></div><figure class="fig fig-comparacion" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 940 540" style="min-width:820px" role="img" aria-label="Las seis compuertas básicas de un qubit con su matriz y su giro de la esfera de Bloch. X es la matriz con unos en la antidiagonal y gira 180 grados alrededor del eje x. Y gira 180 grados alrededor de y. Z es la diagonal 1, menos 1 y gira 180 grados alrededor de z. Hadamard es uno sobre raíz de 2 por la matriz 1, 1, 1, menos 1 y gira 180 grados alrededor del eje entre x y z. S es la diagonal 1, i y gira 90 grados alrededor de z. T es la diagonal 1, e a la i pi sobre 4 y gira 45 grados alrededor de z." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m03-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m03-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m03-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m03-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LAS COMPUERTAS BÁSICAS: MATRIZ Y GIRO DE LA ESFERA</text>
+<text x="70" y="50" class="t t-xs t-b t-m" text-anchor="middle">compuerta</text>
+<text x="240" y="50" class="t t-xs t-b t-m" text-anchor="middle">matriz</text>
+<text x="470" y="50" class="t t-xs t-b t-m" text-anchor="middle">qué hace con la base</text>
+<text x="770" y="50" class="t t-xs t-b t-m" text-anchor="middle">giro de la esfera de Bloch</text>
+<rect x="20" y="62" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="74" width="64" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="66" y="104" class="t t-b" text-anchor="middle" style="font-size:22px">X</text>
+<path d="M157 67L150 67L150 125L157 125" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 67L280 67L280 125L273 125" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="86.7" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="246.2" y="86.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="186.4" y="113.4" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="113.4" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="400" y="100" class="t t-s" text-anchor="start">|0⟩ ↔ |1⟩ (el NOT)</text>
+<text x="660" y="100" class="t t-s t-b" text-anchor="start">180° alrededor de x</text>
+<rect x="20" y="140" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="152" width="64" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="66" y="182" class="t t-b" text-anchor="middle" style="font-size:22px">Y</text>
+<path d="M157 145L150 145L150 203L157 203" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 145L280 145L280 203L273 203" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="164.7" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="246.2" y="164.7" class="t t-mono t-b" text-anchor="middle">−i</text>
+<text x="186.4" y="191.4" class="t t-mono t-b" text-anchor="middle">i</text>
+<text x="246.2" y="191.4" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="400" y="178" class="t t-s" text-anchor="start">|0⟩ → i|1⟩, |1⟩ → −i|0⟩</text>
+<text x="660" y="178" class="t t-s t-b" text-anchor="start">180° alrededor de y</text>
+<rect x="20" y="218" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="230" width="64" height="44" rx="6" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="66" y="260" class="t t-b" text-anchor="middle" style="font-size:22px">Z</text>
+<path d="M157 223L150 223L150 281L157 281" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 223L280 223L280 281L273 281" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="242.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="242.7" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="186.4" y="269.4" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="246.2" y="269.4" class="t t-mono t-b" text-anchor="middle">−1</text>
+<text x="400" y="256" class="t t-s" text-anchor="start">|1⟩ cambia de signo; |+⟩ ↔ |−⟩</text>
+<text x="660" y="256" class="t t-s t-b" text-anchor="start">180° alrededor de z</text>
+<rect x="20" y="296" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="308" width="64" height="44" rx="6" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="66" y="338" class="t t-b" text-anchor="middle" style="font-size:22px">H</text>
+<path d="M157 301L150 301L150 359L157 359" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 301L280 301L280 359L273 359" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="320.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="320.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="186.4" y="347.4" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="347.4" class="t t-mono t-b" text-anchor="middle">−1</text>
+<text x="300" y="334" class="t t-mono t-s t-b" text-anchor="start">× 1/√2</text>
+<text x="400" y="334" class="t t-s" text-anchor="start">|0⟩ → |+⟩, |1⟩ → |−⟩ (÷ √2)</text>
+<text x="660" y="334" class="t t-s t-b" text-anchor="start">180° alrededor de (x + z)/√2</text>
+<rect x="20" y="374" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="386" width="64" height="44" rx="6" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="66" y="416" class="t t-b" text-anchor="middle" style="font-size:22px">S</text>
+<path d="M157 379L150 379L150 437L157 437" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 379L280 379L280 437L273 437" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="398.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="398.7" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="186.4" y="425.4" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="246.2" y="425.4" class="t t-mono t-b" text-anchor="middle">i</text>
+<text x="400" y="412" class="t t-s" text-anchor="start">|+⟩ → |+i⟩; S² = Z</text>
+<text x="660" y="412" class="t t-s t-b" text-anchor="start">90° alrededor de z</text>
+<rect x="20" y="452" width="900" height="68" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<rect x="34" y="464" width="64" height="44" rx="6" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="66" y="494" class="t t-b" text-anchor="middle" style="font-size:22px">T</text>
+<path d="M157 457L150 457L150 515L157 515" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M273 457L280 457L280 515L273 515" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="186.4" y="476.7" class="t t-mono t-b" text-anchor="middle">1</text>
+<text x="246.2" y="476.7" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="186.4" y="503.4" class="t t-mono t-b" text-anchor="middle">0</text>
+<text x="246.2" y="503.4" class="t t-mono t-b" text-anchor="middle">e^(iπ/4)</text>
+<text x="400" y="490" class="t t-s" text-anchor="start">|+⟩ → (|0⟩ + e^(iπ/4)|1⟩)/√2; T² = S</text>
+<text x="660" y="490" class="t t-s t-b" text-anchor="start">45° alrededor de z</text>
+</svg></div><figcaption><b>Las compuertas de un qubit.</b> Una tarjeta por compuerta (<span class="math">X</span>, <span class="math">Y</span>, <span class="math">Z</span>, <span class="math">H</span>, <span class="math">S</span>, <span class="math">T</span>) con su símbolo del circuito, su matriz, el eje y el ángulo del giro y lo que hace con <span class="math">|0\rangle</span>.</figcaption></figure><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Aplica compuertas a un qubit y mira su trayectoria sobre la esfera de Bloch y su matriz</h3></div><p class="hint">Elige el estado inicial y pulsa compuertas: la esfera dibuja el arco que recorre el punto, a la derecha ves el circuito armado, la matriz del producto y el estado final. Prueba <span class="math">X</span> sobre <span class="math">|0\rangle</span>, <span class="math">Z</span> sobre <span class="math">|+\rangle</span> y <span class="math">H</span> dos veces; después las rotaciones con el control de ángulo. «Deshacer» quita la última compuerta.</p><style>
+[id="03-lab-1"] .cq3l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="03-lab-1"] .cq3l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="03-lab-1"] .cq3l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="03-lab-1"] .cq3l1-sv{overflow-x:auto;max-width:100%}
+[id="03-lab-1"] svg.cq3l1-svg{display:block;width:100%;height:auto;font-family:var(--f-display);min-width:290px;max-width:420px;margin:0 auto}
+[id="03-lab-1"] svg.cq3l1-svg.cq3l1-cir{max-width:none;margin:0;width:auto;min-width:0}
+[id="03-lab-1"] .cq3l1-mt{border-collapse:collapse;font:500 .86rem var(--f-mono);margin:4px 0}
+[id="03-lab-1"] .cq3l1-mt td{padding:5px 10px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);text-align:center;white-space:nowrap}
+[id="03-lab-1"] .cq3l1-mt td+td{border-left:0;border-right:2px solid var(--ink)}
+[id="03-lab-1"] .cq3l1-eq{font:500 .84rem var(--f-mono);overflow-wrap:anywhere;margin:2px 0 6px}
+</style>
+<div class="opciones"><label>Estado inicial
+  <select id="cq3l1-ini">
+    <option value="0">|0⟩</option><option value="1">|1⟩</option><option value="2">|+⟩</option><option value="3">|+i⟩</option><option value="4">El del capítulo 2 (θ = 60°, φ = 45°)</option>
+  </select></label></div>
+<div class="btns" role="group" aria-label="Compuertas">
+  <button type="button" data-g="X">X</button><button type="button" data-g="Y">Y</button><button type="button" data-g="Z">Z</button>
+  <button type="button" data-g="H">H</button><button type="button" data-g="S">S</button><button type="button" data-g="T">T</button>
+  <button type="button" data-g="Sdg">S†</button><button type="button" data-g="Tdg">T†</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Ángulo de la rotación <output id="cq3l1-av">90°</output>
+    <input type="range" id="cq3l1-a" min="15" max="360" step="15" value="90" aria-label="Ángulo de la rotación en grados">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Rotaciones y acciones">
+  <button type="button" data-g="Rx">Rx(ángulo)</button><button type="button" data-g="Ry">Ry(ángulo)</button><button type="button" data-g="Rz">Rz(ángulo)</button>
+  <button type="button" id="cq3l1-des">Deshacer</button><button type="button" class="primary" id="cq3l1-rs">Reiniciar</button>
+</div>
+<div class="cq3l1-caja"><span class="cq3l1-rot">El circuito: se lee de izquierda a derecha</span><div class="cq3l1-sv"><svg id="cq3l1-cir" class="cq3l1-svg cq3l1-cir" viewBox="0 0 320 80" role="img" aria-label="Circuito de un qubit"></svg></div></div>
+<div class="cq3l1-pan">
+  <div class="cq3l1-caja"><span class="cq3l1-rot">Trayectoria en la esfera (las diez últimas compuertas)</span><div class="cq3l1-sv"><svg id="cq3l1-bl" class="cq3l1-svg" viewBox="0 0 320 300" role="img" aria-label="Esfera de Bloch"></svg></div></div>
+  <div class="cq3l1-caja">
+    <span class="cq3l1-rot">La matriz U de todo el circuito</span>
+    <div class="cq3l1-eq" id="cq3l1-eq"></div>
+    <table class="cq3l1-mt" id="cq3l1-mt"></table>
+    <span class="cq3l1-rot" style="margin-top:8px">Amplitudes del estado</span><div class="cq3l1-sv"><svg id="cq3l1-am" class="cq3l1-svg" viewBox="0 0 320 140" role="img" aria-label="Amplitudes del estado"></svg></div>
+  </div>
+</div>
+<div class="readout texto" id="cq3l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada compuerta mueve el punto de la esfera con un giro; la línea roja es el camino exacto que recorre. Prueba H, S, H: no vuelve al mismo lugar. Prueba X y luego Y y luego Z, o H seguida de H: hay compuertas que se deshacen solas. La matriz U se arma multiplicando por la izquierda con cada compuerta nueva, y solo está definida salvo una fase global: cuando dos circuitos dan matrices que difieren en un factor de fase global, para la esfera son el mismo giro.</p></div></section>
+<section><h2>Hadamard: entrar y salir de la superposición</h2><div class="prose"><p>La compuerta de <b>Hadamard</b> ya apareció en el capítulo 1:</p><div class="math-display">H = \frac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}, \qquad H|0\rangle = |+\rangle, \quad H|1\rangle = |-\rangle, \quad H|+\rangle = |0\rangle, \quad H|-\rangle = |1\rangle.</div><p>Es la compuerta que <b>cambia entre la base <span class="math">\{|0\rangle, |1\rangle\}</span> y la base <span class="math">\{|+\rangle, |-\rangle\}</span></b>: lo que era certeza en una pasa a ser 50 % y 50 % en la otra y viceversa. En la esfera es un giro de <span class="math">180°</span> alrededor del eje que está a medio camino entre <span class="math">x</span> y <span class="math">z</span>, de modo que intercambia los ejes <span class="math">x</span> y <span class="math">z</span> y manda <span class="math">y</span> a <span class="math">-y</span>. Por eso, para medir en la base X, se aplica <span class="math">H</span> y se mide en Z, como se anticipó en el capítulo 2.</p><p><span class="math">H</span> también es su propia inversa: <span class="math">H^2 = I</span>. Y es la compuerta con la que se crean casi todas las superposiciones: se parte de <span class="math">|0\rangle</span>, se aplica <span class="math">H</span> a cada qubit y salen todas las cadenas con la misma amplitud (el <a href="04-varios-qubits.html">capítulo 4</a> lo hace con varios qubits).</p></div></section>
+<section><h2>Las compuertas de fase S y T</h2><div class="prose"><p>Las compuertas de fase dejan <span class="math">|0\rangle</span> quieto y giran la fase de <span class="math">|1\rangle</span>:</p><div class="math-display">S = \begin{pmatrix}1&amp;0\\0&amp;i\end{pmatrix}, \qquad T = \begin{pmatrix}1&amp;0\\0&amp;e^{i\pi/4}\end{pmatrix}.</div><p><span class="math">S</span> multiplica la amplitud de <span class="math">|1\rangle</span> por <span class="math">i = e^{i\pi/2}</span> (un cuarto de vuelta) y <span class="math">T</span>, por <span class="math">e^{i\pi/4}</span> (un octavo). En la esfera son giros alrededor del eje <span class="math">z</span>: <span class="math">S</span> de <span class="math">90°</span> y <span class="math">T</span> de <span class="math">45°</span>. Se encadenan: <span class="math">T^2 = S</span>, <span class="math">S^2 = Z</span> y <span class="math">T^4 = Z</span>. Por eso <span class="math">S</span> también se llama <span class="math">\sqrt Z</span> y <span class="math">T</span>, <span class="math">\sqrt[4]{Z}</span>. Sus inversas son <span class="math">S^\dagger</span> y <span class="math">T^\dagger</span>, giros en el sentido contrario.</p><p>Como son giros alrededor de <span class="math">z</span>, sobre <span class="math">|0\rangle</span> y <span class="math">|1\rangle</span> <b>no hacen nada observable</b>: los polos están sobre el eje. Sobre <span class="math">|+\rangle</span> sí: <span class="math">S|+\rangle = |{+i}\rangle</span>, el punto que estaba en <span class="math">+x</span> pasa a <span class="math">+y</span>. Es la regla del capítulo 2 en acción: la fase relativa no se ve al medir en Z, pero cambia el estado.</p></div><figure class="fig fig-esquema" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 940 470" style="min-width:840px" role="img" aria-label="Tres compuertas como giros de la esfera de Bloch, con la misma proyección del simulador. A la izquierda, X gira 180 grados alrededor del eje x y lleva el estado 0 al estado 1 pasando por el lado de menos y. En el centro, las compuertas de fase giran alrededor del eje z: T 45 grados, S 90 grados y Z 180 grados, partiendo de más. A la derecha, Hadamard gira 180 grados alrededor del eje diagonal entre x y z, que lleva 0 a más y 1 a menos." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m03-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m03-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m03-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m03-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CADA COMPUERTA ES UN GIRO: EL EJE Y EL ÁNGULO LA DEFINEN</text>
+<text x="160" y="52" class="t t-b" text-anchor="middle">X: 180° alrededor de x</text>
+<text x="470" y="52" class="t t-b" text-anchor="middle">T, S y Z: giros alrededor de z</text>
+<text x="780" y="52" class="t t-b" text-anchor="middle">H: 180° alrededor de (x + z)/√2</text>
+<circle cx="160" cy="245" r="108" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<path d="M106 277L114.4 278.5L123.1 279.7L132 280.7L141.2 281.4L150.6 281.8L160 281.9L169.4 281.8L178.8 281.4L188 280.7L196.9 279.7L205.6 278.5L214 277L221.9 275.3L229.4 273.3L236.4 271.1L242.7 268.7L248.5 266.2L253.5 263.5L257.9 260.6L261.5 257.6L264.3 254.6L266.4 251.4L267.6 248.2L268 245" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M268 245L267.6 241.8L266.4 238.6L264.3 235.4L261.5 232.4L257.9 229.4L253.5 226.5L248.5 223.8L242.7 221.3L236.4 218.9L229.4 216.7L221.9 214.7L214 213L205.6 211.5L196.9 210.3L188 209.3L178.8 208.6L169.4 208.2L160 208.1L150.6 208.2L141.2 208.6L132 209.3L123.1 210.3L114.4 211.5L106 213L98.1 214.7L90.6 216.7L83.6 218.9L77.3 221.3L71.5 223.8L66.5 226.5L62.1 229.4L58.5 232.4L55.7 235.4L53.6 238.6L52.4 241.8L52 245" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M52 245L52.4 248.2L53.6 251.4L55.7 254.6L58.5 257.6L62.1 260.6L66.5 263.5L71.5 266.2L77.3 268.7L83.6 271.1L90.6 273.3L98.1 275.3L106 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M106 277L106.2 268L106.8 258.9L107.8 249.6L109.3 240.3L111.1 231.1L113.2 222L115.8 213L118.6 204.3L121.8 195.9L125.3 187.8L129 180.2L133 173.1L137.2 166.5L141.5 160.6L146 155.3L150.6 150.6L155.3 146.7L160 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M160 143.5L164.7 141.1L169.4 139.5L174 138.7L178.5 138.7L182.8 139.5L187 141.1L191 143.5L194.7 146.7L198.2 150.6L201.4 155.3L204.2 160.6L206.8 166.6L208.9 173.1L210.7 180.2L212.2 187.8L213.2 195.9L213.8 204.3L214 213L213.8 222L213.2 231.1L212.2 240.4L210.7 249.7L208.9 258.9L206.8 268L204.2 277L201.4 285.7L198.2 294.1L194.7 302.2L191 309.8L187 316.9L182.8 323.5L178.5 329.4L174 334.7L169.4 339.4L164.7 343.3L160 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M160 346.5L155.3 348.9L150.6 350.5L146 351.3L141.5 351.3L137.2 350.5L133 348.9L129 346.5L125.3 343.3L121.8 339.4L118.6 334.7L115.8 329.4L113.2 323.4L111.1 316.9L109.3 309.8L107.8 302.2L106.8 294.1L106.2 285.7L106 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M253.5 263.5L253.2 254.6L252.1 245.6L250.3 236.6L247.9 227.6L244.8 218.8L241 210.3L236.6 201.9L231.6 193.9L226.1 186.3L220.1 179.1L213.6 172.5L206.8 166.3L199.5 160.8L192 156L184.2 151.8L176.2 148.3L168.2 145.5L160 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M160 143.5L151.8 142.3L143.8 141.8L135.8 142.2L128 143.3L120.5 145.2L113.2 147.9L106.4 151.3L99.9 155.4L93.9 160.2L88.4 165.6L83.4 171.7L79 178.3L75.2 185.4L72.1 192.9L69.7 200.9L67.9 209.2L66.8 217.8L66.5 226.5L66.8 235.4L67.9 244.4L69.7 253.4L72.1 262.4L75.2 271.2L79 279.7L83.4 288.1L88.4 296.1L93.9 303.7L99.9 310.9L106.4 317.5L113.2 323.7L120.5 329.2L128 334L135.8 338.2L143.8 341.7L151.8 344.5L160 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M160 346.5L168.2 347.7L176.2 348.2L184.2 347.8L192 346.7L199.5 344.8L206.8 342.1L213.6 338.7L220.1 334.6L226.1 329.8L231.6 324.4L236.6 318.3L241 311.7L244.8 304.6L247.9 297.1L250.3 289.1L252.1 280.8L253.2 272.2L253.5 263.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<line x1="219.4" y1="209.8" x2="160" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="160" y1="245" x2="100.6" y2="280.2" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="57.1" y1="224.7" x2="160" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="160" y1="245" x2="262.9" y2="265.3" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="160" y1="356.6" x2="160" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="160" y1="245" x2="160" y2="133.4" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<text x="160" y="121.1" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|0⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> z</tspan></text>
+<text x="160" y="376.9" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|1⟩</tspan></text>
+<text x="92" y="289.3" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> x</tspan></text>
+<text x="228" y="208.7" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−⟩</tspan></text>
+<text x="277.8" y="272.3" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+i⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> y</tspan></text>
+<text x="42.2" y="225.7" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−i⟩</tspan></text>
+<line x1="222.1" y1="208.2" x2="97.9" y2="281.8" style="stroke:var(--good);stroke-width:4;opacity:.55;stroke-linecap:round"/>
+<path d="M160 143.5L147.8 142L135.8 142.2L124.2 144.2L113.2 147.9L103.1 153.2L93.9 160.2L85.8 168.6L79 178.3L73.6 189.1L69.7 200.9L67.3 213.4L66.5 226.5L67.3 239.9L69.7 253.4L73.6 266.8L79 279.7L85.8 292.1L93.9 303.7L103.1 314.3L113.2 323.7L124.2 331.7L135.8 338.2L147.8 343.2L160 346.5" style="fill:none;stroke:var(--warm);stroke-width:3" marker-end="url(#m03-w)"/>
+<text x="160" y="395" class="t t-s" text-anchor="middle">|0⟩ → |1⟩ pasando por −y</text>
+<text x="160" y="413" class="t t-s t-m" text-anchor="middle">(y |1⟩ → |0⟩ por +y)</text>
+<circle cx="470" cy="245" r="108" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<path d="M416 277L424.4 278.5L433.1 279.7L442 280.7L451.2 281.4L460.6 281.8L470 281.9L479.4 281.8L488.8 281.4L498 280.7L506.9 279.7L515.6 278.5L524 277L531.9 275.3L539.4 273.3L546.4 271.1L552.7 268.7L558.5 266.2L563.5 263.5L567.9 260.6L571.5 257.6L574.3 254.6L576.4 251.4L577.6 248.2L578 245" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M578 245L577.6 241.8L576.4 238.6L574.3 235.4L571.5 232.4L567.9 229.4L563.5 226.5L558.5 223.8L552.7 221.3L546.4 218.9L539.4 216.7L531.9 214.7L524 213L515.6 211.5L506.9 210.3L498 209.3L488.8 208.6L479.4 208.2L470 208.1L460.6 208.2L451.2 208.6L442 209.3L433.1 210.3L424.4 211.5L416 213L408.1 214.7L400.6 216.7L393.6 218.9L387.3 221.3L381.5 223.8L376.5 226.5L372.1 229.4L368.5 232.4L365.7 235.4L363.6 238.6L362.4 241.8L362 245" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M362 245L362.4 248.2L363.6 251.4L365.7 254.6L368.5 257.6L372.1 260.6L376.5 263.5L381.5 266.2L387.3 268.7L393.6 271.1L400.6 273.3L408.1 275.3L416 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M416 277L416.2 268L416.8 258.9L417.8 249.6L419.3 240.3L421.1 231.1L423.2 222L425.8 213L428.6 204.3L431.8 195.9L435.3 187.8L439 180.2L443 173.1L447.2 166.5L451.5 160.6L456 155.3L460.6 150.6L465.3 146.7L470 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M470 143.5L474.7 141.1L479.4 139.5L484 138.7L488.5 138.7L492.8 139.5L497 141.1L501 143.5L504.7 146.7L508.2 150.6L511.4 155.3L514.2 160.6L516.8 166.6L518.9 173.1L520.7 180.2L522.2 187.8L523.2 195.9L523.8 204.3L524 213L523.8 222L523.2 231.1L522.2 240.4L520.7 249.7L518.9 258.9L516.8 268L514.2 277L511.4 285.7L508.2 294.1L504.7 302.2L501 309.8L497 316.9L492.8 323.5L488.5 329.4L484 334.7L479.4 339.4L474.7 343.3L470 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M470 346.5L465.3 348.9L460.6 350.5L456 351.3L451.5 351.3L447.2 350.5L443 348.9L439 346.5L435.3 343.3L431.8 339.4L428.6 334.7L425.8 329.4L423.2 323.4L421.1 316.9L419.3 309.8L417.8 302.2L416.8 294.1L416.2 285.7L416 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M563.5 263.5L563.2 254.6L562.1 245.6L560.3 236.6L557.9 227.6L554.8 218.8L551 210.3L546.6 201.9L541.6 193.9L536.1 186.3L530.1 179.1L523.6 172.5L516.8 166.3L509.5 160.8L502 156L494.2 151.8L486.2 148.3L478.2 145.5L470 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M470 143.5L461.8 142.3L453.8 141.8L445.8 142.2L438 143.3L430.5 145.2L423.2 147.9L416.4 151.3L409.9 155.4L403.9 160.2L398.4 165.6L393.4 171.7L389 178.3L385.2 185.4L382.1 192.9L379.7 200.9L377.9 209.2L376.8 217.8L376.5 226.5L376.8 235.4L377.9 244.4L379.7 253.4L382.1 262.4L385.2 271.2L389 279.7L393.4 288.1L398.4 296.1L403.9 303.7L409.9 310.9L416.4 317.5L423.2 323.7L430.5 329.2L438 334L445.8 338.2L453.8 341.7L461.8 344.5L470 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M470 346.5L478.2 347.7L486.2 348.2L494.2 347.8L502 346.7L509.5 344.8L516.8 342.1L523.6 338.7L530.1 334.6L536.1 329.8L541.6 324.4L546.6 318.3L551 311.7L554.8 304.6L557.9 297.1L560.3 289.1L562.1 280.8L563.2 272.2L563.5 263.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<line x1="529.4" y1="209.8" x2="470" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="470" y1="245" x2="410.6" y2="280.2" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="367.1" y1="224.7" x2="470" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="470" y1="245" x2="572.9" y2="265.3" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="470" y1="356.6" x2="470" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="470" y1="245" x2="470" y2="133.4" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<text x="470" y="121.1" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|0⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> z</tspan></text>
+<text x="470" y="376.9" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|1⟩</tspan></text>
+<text x="402" y="289.3" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> x</tspan></text>
+<text x="538" y="208.7" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−⟩</tspan></text>
+<text x="587.8" y="272.3" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+i⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> y</tspan></text>
+<text x="352.2" y="225.7" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−i⟩</tspan></text>
+<line x1="470" y1="361.7" x2="470" y2="128.3" style="stroke:var(--good);stroke-width:4;opacity:.55;stroke-linecap:round"/>
+<path d="M416 277L428.7 279.1L442 280.7L455.9 281.6L470 281.9L484.1 281.6L498 280.7L511.3 279.1L524 277L535.7 274.3L546.4 271.1L555.7 267.5L563.5 263.5L569.8 259.1L574.3 254.6L577.1 249.8L578 245L577.1 240.2L574.3 235.4L569.8 230.9L563.5 226.5L555.7 222.5L546.4 218.9L535.7 215.7L524 213" style="fill:none;stroke:var(--good);stroke-width:2.4;stroke-dasharray:5 4" marker-end="url(#m03-g)"/>
+<path d="M416 277L422.2 278.1L428.7 279.1L435.3 280L442 280.7L448.9 281.2L455.9 281.6L462.9 281.9L470 281.9L477.1 281.9L484.1 281.6L491.1 281.2L498 280.7L504.7 280L511.3 279.1L517.8 278.1L524 277L530 275.7L535.7 274.3L541.2 272.8L546.4 271.1L551.2 269.4L555.7 267.5L559.8 265.5L563.5 263.5" style="fill:none;stroke:var(--warm);stroke-width:3" marker-end="url(#m03-w)"/>
+<path d="M416 277L419.1 277.6L422.2 278.1L425.4 278.6L428.7 279.1L432 279.6L435.3 280L438.6 280.3L442 280.7L445.5 281L448.9 281.2L452.4 281.4L455.9 281.6L459.4 281.8L462.9 281.9L466.5 281.9L470 281.9L473.5 281.9L477.1 281.9L480.6 281.8L484.1 281.6L487.6 281.4L491.1 281.2L494.5 281L498 280.7" style="fill:none;stroke:var(--accent);stroke-width:3.4" marker-end="url(#m03-a)"/>
+<circle cx="498" cy="280.7" r="4.5" style="fill:var(--accent);stroke:var(--card);stroke-width:1.5"/>
+<circle cx="563.5" cy="263.5" r="4.5" style="fill:var(--warm);stroke:var(--card);stroke-width:1.5"/>
+<circle cx="524" cy="213" r="4.5" style="fill:var(--good);stroke:var(--card);stroke-width:1.5"/>
+<text x="514" y="290.7" class="t t-b" text-anchor="middle" style="fill:var(--accent)">T</text>
+<text x="579.5" y="249.5" class="t t-b" text-anchor="middle" style="fill:var(--warm)">S</text>
+<text x="470" y="395" class="t t-s" text-anchor="middle">desde |+⟩: T lo gira 45°, S 90°, Z 180°</text>
+<text x="470" y="413" class="t t-s t-m" text-anchor="middle">solo cambia φ; θ y las probabilidades en Z no</text>
+<circle cx="780" cy="245" r="108" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<path d="M726 277L734.4 278.5L743.1 279.7L752 280.7L761.2 281.4L770.6 281.8L780 281.9L789.4 281.8L798.8 281.4L808 280.7L816.9 279.7L825.6 278.5L834 277L841.9 275.3L849.4 273.3L856.4 271.1L862.7 268.7L868.5 266.2L873.5 263.5L877.9 260.6L881.5 257.6L884.3 254.6L886.4 251.4L887.6 248.2L888 245" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M888 245L887.6 241.8L886.4 238.6L884.3 235.4L881.5 232.4L877.9 229.4L873.5 226.5L868.5 223.8L862.7 221.3L856.4 218.9L849.4 216.7L841.9 214.7L834 213L825.6 211.5L816.9 210.3L808 209.3L798.8 208.6L789.4 208.2L780 208.1L770.6 208.2L761.2 208.6L752 209.3L743.1 210.3L734.4 211.5L726 213L718.1 214.7L710.6 216.7L703.6 218.9L697.3 221.3L691.5 223.8L686.5 226.5L682.1 229.4L678.5 232.4L675.7 235.4L673.6 238.6L672.4 241.8L672 245" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M672 245L672.4 248.2L673.6 251.4L675.7 254.6L678.5 257.6L682.1 260.6L686.5 263.5L691.5 266.2L697.3 268.7L703.6 271.1L710.6 273.3L718.1 275.3L726 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M726 277L726.2 268L726.8 258.9L727.8 249.6L729.3 240.3L731.1 231.1L733.2 222L735.8 213L738.6 204.3L741.8 195.9L745.3 187.8L749 180.2L753 173.1L757.2 166.5L761.5 160.6L766 155.3L770.6 150.6L775.3 146.7L780 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M780 143.5L784.7 141.1L789.4 139.5L794 138.7L798.5 138.7L802.8 139.5L807 141.1L811 143.5L814.7 146.7L818.2 150.6L821.4 155.3L824.2 160.6L826.8 166.6L828.9 173.1L830.7 180.2L832.2 187.8L833.2 195.9L833.8 204.3L834 213L833.8 222L833.2 231.1L832.2 240.4L830.7 249.7L828.9 258.9L826.8 268L824.2 277L821.4 285.7L818.2 294.1L814.7 302.2L811 309.8L807 316.9L802.8 323.5L798.5 329.4L794 334.7L789.4 339.4L784.7 343.3L780 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M780 346.5L775.3 348.9L770.6 350.5L766 351.3L761.5 351.3L757.2 350.5L753 348.9L749 346.5L745.3 343.3L741.8 339.4L738.6 334.7L735.8 329.4L733.2 323.4L731.1 316.9L729.3 309.8L727.8 302.2L726.8 294.1L726.2 285.7L726 277" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M873.5 263.5L873.2 254.6L872.1 245.6L870.3 236.6L867.9 227.6L864.8 218.8L861 210.3L856.6 201.9L851.6 193.9L846.1 186.3L840.1 179.1L833.6 172.5L826.8 166.3L819.5 160.8L812 156L804.2 151.8L796.2 148.3L788.2 145.5L780 143.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<path d="M780 143.5L771.8 142.3L763.8 141.8L755.8 142.2L748 143.3L740.5 145.2L733.2 147.9L726.4 151.3L719.9 155.4L713.9 160.2L708.4 165.6L703.4 171.7L699 178.3L695.2 185.4L692.1 192.9L689.7 200.9L687.9 209.2L686.8 217.8L686.5 226.5L686.8 235.4L687.9 244.4L689.7 253.4L692.1 262.4L695.2 271.2L699 279.7L703.4 288.1L708.4 296.1L713.9 303.7L719.9 310.9L726.4 317.5L733.2 323.7L740.5 329.2L748 334L755.8 338.2L763.8 341.7L771.8 344.5L780 346.5" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4"/>
+<path d="M780 346.5L788.2 347.7L796.2 348.2L804.2 347.8L812 346.7L819.5 344.8L826.8 342.1L833.6 338.7L840.1 334.6L846.1 329.8L851.6 324.4L856.6 318.3L861 311.7L864.8 304.6L867.9 297.1L870.3 289.1L872.1 280.8L873.2 272.2L873.5 263.5" style="fill:none;stroke:var(--line);stroke-width:1.3"/>
+<line x1="839.4" y1="209.8" x2="780" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="780" y1="245" x2="720.6" y2="280.2" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="677.1" y1="224.7" x2="780" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="780" y1="245" x2="882.9" y2="265.3" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<line x1="780" y1="356.6" x2="780" y2="245" style="stroke:var(--muted);stroke-width:1;opacity:.45"/>
+<line x1="780" y1="245" x2="780" y2="133.4" style="stroke:var(--muted);stroke-width:1.3" marker-end="url(#m03-m)"/>
+<text x="780" y="121.1" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|0⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> z</tspan></text>
+<text x="780" y="376.9" class="t" text-anchor="middle"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|1⟩</tspan></text>
+<text x="712" y="289.3" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> x</tspan></text>
+<text x="848" y="208.7" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−⟩</tspan></text>
+<text x="897.8" y="272.3" class="t" text-anchor="start"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|+i⟩</tspan><tspan style="font-style:italic;font-weight:600;font-size:11px;fill:var(--muted)"> y</tspan></text>
+<text x="662.2" y="225.7" class="t" text-anchor="end"><tspan style="font-family:var(--f-mono);font-weight:700;font-size:12px">|−i⟩</tspan></text>
+<line x1="823.9" y1="301.5" x2="736.1" y2="188.5" style="stroke:var(--good);stroke-width:4;opacity:.55;stroke-linecap:round"/>
+<path d="M780 143.5L771.1 142.4L762 142.4L752.6 143.6L743.3 145.9L734.2 149.4L725.3 153.8L717 159.3L709.2 165.6L702.2 172.6L696.1 180.4L691 188.6L686.9 197.2L683.9 206L682.1 214.9L681.6 223.7L682.2 232.3L684.1 240.5L687.1 248.2L691.3 255.2L696.5 261.5L702.7 266.9L709.8 271.3L717.6 274.7L726 277" style="fill:none;stroke:var(--warm);stroke-width:3" marker-end="url(#m03-w)"/>
+<path d="M780 346.5L788.9 347.6L798 347.6L807.4 346.4L816.7 344.1L825.8 340.6L834.7 336.2L843 330.7L850.8 324.4L857.8 317.4L863.9 309.6L869 301.4L873.1 292.8L876.1 284L877.9 275.1L878.4 266.3L877.8 257.7L875.9 249.5L872.9 241.8L868.7 234.8L863.5 228.5L857.3 223.1L850.2 218.7L842.4 215.3L834 213" style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:5 4" marker-end="url(#m03-a)"/>
+<text x="780" y="395" class="t t-s" text-anchor="middle">|0⟩ → |+⟩ y |1⟩ → |−⟩</text>
+<text x="780" y="413" class="t t-s t-m" text-anchor="middle">intercambia los ejes x y z</text>
+</svg></div><figcaption><b>Los giros de la esfera.</b> Tres esferas con la misma proyección del curso: <span class="math">X</span> (el polo norte baja al sur por un semicírculo), <span class="math">S</span> y <span class="math">T</span> y <span class="math">Z</span> (el punto del ecuador avanza <span class="math">90°</span>, <span class="math">45°</span> y <span class="math">180°</span> alrededor de <span class="math">z</span>) y <span class="math">H</span> (el eje de giro está entre <span class="math">x</span> y <span class="math">z</span>; <span class="math">|0\rangle</span> llega a <span class="math">|+\rangle</span>).</figcaption></figure><div class="prose"><p>La compuerta <span class="math">T</span> merece una nota: es la compuerta «cara» de los computadores con corrección de errores, y los costos de los algoritmos se cuentan en cantidad de compuertas <span class="math">T</span> (el <a href="11-correccion-de-errores.html">capítulo 11</a> explica por qué). Con <span class="math">H</span> y <span class="math">T</span> se puede aproximar cualquier compuerta de un qubit, tan cerca como se quiera: <a href="04-varios-qubits.html">el capítulo 4</a> lo desarrolla.</p></div></section>
+<section><h2>Rotaciones Rx, Ry y Rz, y la descomposición ZYZ</h2><div class="prose"><p>Las compuertas anteriores son casos particulares de las <b>rotaciones</b> (<i>rotations</i>), que giran la esfera un ángulo <span class="math">\theta</span> cualquiera alrededor de un eje:</p><div class="math-display">R_x(\theta) = \begin{pmatrix}\cos\frac\theta2 &amp; -i\sin\frac\theta2\\ -i\sin\frac\theta2 &amp; \cos\frac\theta2\end{pmatrix},\quad R_y(\theta) = \begin{pmatrix}\cos\frac\theta2 &amp; -\sin\frac\theta2\\ \sin\frac\theta2 &amp; \cos\frac\theta2\end{pmatrix},\quad R_z(\theta) = \begin{pmatrix}e^{-i\theta/2} &amp; 0\\ 0 &amp; e^{i\theta/2}\end{pmatrix}.</div><p>El ángulo <span class="math">\theta/2</span> aparece por la misma razón que en la esfera de Bloch: un giro de <span class="math">360°</span> de la esfera da <span class="math">-I</span>, que es una fase global. <span class="math">R_x(\pi)</span>, <span class="math">R_y(\pi)</span> y <span class="math">R_z(\pi)</span> son <span class="math">X</span>, <span class="math">Y</span> y <span class="math">Z</span> salvo fase global; <span class="math">R_z(\pi/2)</span> es <span class="math">S</span> y <span class="math">R_z(\pi/4)</span> es <span class="math">T</span>, también salvo fase global (<span class="math">R_z</span> pone <span class="math">e^{-i\theta/2}</span> en <span class="math">|0\rangle</span> en lugar de <span class="math">1</span>).</p><p>La pregunta importante: ¿qué giros hacen falta para llegar a <b>cualquier</b> compuerta? La respuesta es la <b>descomposición ZYZ</b> (<i>ZYZ decomposition</i>): toda matriz unitaria de <span class="math">2\times2</span> se escribe</p><div class="math-display">U = e^{i\alpha}\,R_z(\beta)\,R_y(\gamma)\,R_z(\delta),</div><p>con cuatro ángulos reales, y el primero es una fase global sin efecto observable. Dicho en la esfera: cualquier giro se logra con tres giros alrededor de <span class="math">z</span>, de <span class="math">y</span> y de <span class="math">z</span>. Para <span class="math">H</span> los ángulos son <span class="math">\alpha = \pi/2</span>, <span class="math">\beta = 0</span>, <span class="math">\gamma = \pi/2</span>, <span class="math">\delta = \pi</span>, es decir, <span class="math">H = i\,R_y(\pi/2)\,R_z(\pi)</span> (primero se aplica <span class="math">R_z(\pi)</span>). Se puede verificar en el programa de abajo.</p><p>Consecuencia práctica: un chip con solo <span class="math">R_z</span> y <span class="math">R_y</span> (o <span class="math">R_z</span> y <span class="math">\sqrt X</span>, que es lo que usan muchos chips superconductores) hace cualquier compuerta de un qubit. Y como cada compuerta es un punto de un espacio de tres ángulos, con <span class="math">H</span> y <span class="math">T</span> se puede llegar tan cerca como se quiera de cualquiera de ellos, aunque con muchas compuertas: el <a href="04-varios-qubits.html">capítulo 4</a> cuenta cuántas.</p></div><figure class="fig fig-flujo" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 940 440" style="min-width:820px" role="img" aria-label="Descomposición ZYZ. Cualquier compuerta de un qubit es una fase global por tres giros: primero un giro Rz de delta, luego un giro Ry de gamma, luego un giro Rz de beta. Ry mueve el ángulo theta y los dos Rz mueven el ángulo phi. Ejemplos: Hadamard es e a la i pi sobre 2 por Rz de 0, Ry de pi sobre 2 y Rz de pi; T es e a la i pi sobre 8 por Rz de pi sobre 4; Y es e a la i pi sobre 2 por Ry de pi." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m03-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m03-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m03-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m03-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">DESCOMPOSICIÓN ZYZ: TODA COMPUERTA DE UN QUBIT, CON TRES GIROS</text>
+<line x1="80" y1="100" x2="660" y2="100" style="stroke:var(--ink);stroke-width:1.5"/>
+<text x="70" y="104" class="t t-s t-mono t-b" text-anchor="end">q₀</text>
+<rect x="167" y="80" width="66" height="40" rx="4" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="200" y="99" class="t t-b" text-anchor="middle">Rz</text>
+<text x="200" y="111" class="t t-xs t-mono" text-anchor="middle">δ</text>
+<rect x="337" y="80" width="66" height="40" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="370" y="99" class="t t-b" text-anchor="middle">Ry</text>
+<text x="370" y="111" class="t t-xs t-mono" text-anchor="middle">γ</text>
+<rect x="507" y="80" width="66" height="40" rx="4" class="caja" style="stroke:var(--warm);fill:var(--warm-soft);stroke-width:1.6"/>
+<text x="540" y="99" class="t t-b" text-anchor="middle">Rz</text>
+<text x="540" y="111" class="t t-xs t-mono" text-anchor="middle">β</text>
+<text x="760" y="105" class="t t-mono t-s t-b" text-anchor="middle">y una fase global e^(iα)</text>
+<text x="200" y="156" class="t t-s" text-anchor="middle">gira φ</text>
+<text x="370" y="156" class="t t-s" text-anchor="middle">inclina θ</text>
+<text x="540" y="156" class="t t-s" text-anchor="middle">gira φ</text>
+<text x="30" y="214" class="t t-mono t-b" text-anchor="start" style="font-size:18px">U = e^(iα) · Rz(β) · Ry(γ) · Rz(δ)</text>
+<text x="30" y="238" class="t t-s t-m" text-anchor="start">el circuito se lee de izquierda a derecha, la fórmula de derecha a izquierda</text>
+<text x="70" y="276" class="t t-xs t-b t-m" text-anchor="middle">compuerta</text>
+<text x="200" y="276" class="t t-xs t-b t-m" text-anchor="middle">α</text>
+<text x="330" y="276" class="t t-xs t-b t-m" text-anchor="middle">β</text>
+<text x="460" y="276" class="t t-xs t-b t-m" text-anchor="middle">γ</text>
+<text x="590" y="276" class="t t-xs t-b t-m" text-anchor="middle">δ</text>
+<text x="780" y="276" class="t t-xs t-b t-m" text-anchor="middle">comprobación</text>
+<rect x="20" y="288" width="900" height="30" rx="5" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="70" y="308" class="t t-b" text-anchor="middle">H</text>
+<text x="200" y="308" class="t t-mono t-s" text-anchor="middle">π/2</text>
+<text x="330" y="308" class="t t-mono t-s" text-anchor="middle">0</text>
+<text x="460" y="308" class="t t-mono t-s" text-anchor="middle">π/2</text>
+<text x="590" y="308" class="t t-mono t-s" text-anchor="middle">π</text>
+<text x="780" y="308" class="t t-xs" text-anchor="middle">Rz(0) es la identidad</text>
+<rect x="20" y="322" width="900" height="30" rx="5" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="70" y="342" class="t t-b" text-anchor="middle">Y</text>
+<text x="200" y="342" class="t t-mono t-s" text-anchor="middle">π/2</text>
+<text x="330" y="342" class="t t-mono t-s" text-anchor="middle">0</text>
+<text x="460" y="342" class="t t-mono t-s" text-anchor="middle">π</text>
+<text x="590" y="342" class="t t-mono t-s" text-anchor="middle">0</text>
+<text x="780" y="342" class="t t-xs" text-anchor="middle">Y = i · Ry(π)</text>
+<rect x="20" y="356" width="900" height="30" rx="5" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="70" y="376" class="t t-b" text-anchor="middle">X</text>
+<text x="200" y="376" class="t t-mono t-s" text-anchor="middle">π/2</text>
+<text x="330" y="376" class="t t-mono t-s" text-anchor="middle">−π/2</text>
+<text x="460" y="376" class="t t-mono t-s" text-anchor="middle">π</text>
+<text x="590" y="376" class="t t-mono t-s" text-anchor="middle">π/2</text>
+<text x="780" y="376" class="t t-xs" text-anchor="middle">X = i · Rx(π)</text>
+<rect x="20" y="390" width="900" height="30" rx="5" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="70" y="410" class="t t-b" text-anchor="middle">T</text>
+<text x="200" y="410" class="t t-mono t-s" text-anchor="middle">π/8</text>
+<text x="330" y="410" class="t t-mono t-s" text-anchor="middle">π/4</text>
+<text x="460" y="410" class="t t-mono t-s" text-anchor="middle">0</text>
+<text x="590" y="410" class="t t-mono t-s" text-anchor="middle">0</text>
+<text x="780" y="410" class="t t-xs" text-anchor="middle">T = e^(iπ/8) · Rz(π/4)</text>
+</svg></div><figcaption><b>Descomposición ZYZ de una compuerta.</b> Un bloque <span class="math">U</span> se reemplaza por <span class="math">R_z(\delta)</span>, <span class="math">R_y(\gamma)</span>, <span class="math">R_z(\beta)</span> y una fase global <span class="math">e^{i\alpha}</span>. Debajo, los cuatro ángulos para <span class="math">H</span>, <span class="math">Y</span>, <span class="math">X</span> y <span class="math">T</span>.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Comprueba con NumPy que las compuertas son unitarias y que HXH = Z</h3></div><p>Usa la carpeta <code>cuantica</code> y su entorno virtual del capítulo 2. Crea el archivo <code>compuertas.py</code>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Set-Location $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>notepad compuertas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano compuertas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Pega este contenido y guarda:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln"># Las compuertas de un qubit del capitulo 3, como matrices.</span>
+<span class="ln">s2 = np.sqrt(2)</span>
+<span class="ln">X = np.array([[0, 1], [1, 0]], dtype=complex)</span>
+<span class="ln">Y = np.array([[0, -1j], [1j, 0]])</span>
+<span class="ln">Z = np.array([[1, 0], [0, -1]], dtype=complex)</span>
+<span class="ln">H = np.array([[1, 1], [1, -1]]) / s2</span>
+<span class="ln">S = np.diag([1, 1j])</span>
+<span class="ln">T = np.diag([1, np.exp(1j * np.pi / 4)])</span>
+<span class="ln">I = np.eye(2)</span>
+<span class="ln"></span>
+<span class="ln">def Rz(t): return np.diag([np.exp(-1j * t / 2), np.exp(1j * t / 2)])</span>
+<span class="ln">def Ry(t): return np.array([[np.cos(t / 2), -np.sin(t / 2)], [np.sin(t / 2), np.cos(t / 2)]], dtype=complex)</span>
+<span class="ln"></span>
+<span class="ln"># 1. Todas son unitarias: U^dagger U = I.</span>
+<span class="ln">for nombre, U in [("X", X), ("Y", Y), ("Z", Z), ("H", H), ("S", S), ("T", T)]:</span>
+<span class="ln">    print(nombre, "es unitaria:", np.allclose(U.conj().T @ U, I))</span>
+<span class="ln"></span>
+<span class="ln"># 2. Identidades: HXH = Z, HZH = X, S*S = Z, T*T = S.</span>
+<span class="ln">print("HXH = Z:", np.allclose(H @ X @ H, Z))</span>
+<span class="ln">print("HZH = X:", np.allclose(H @ Z @ H, X))</span>
+<span class="ln">print("SS = Z:", np.allclose(S @ S, Z))</span>
+<span class="ln">print("TT = S:", np.allclose(T @ T, S))</span>
+<span class="ln"></span>
+<span class="ln"># 3. Un circuito se lee de izquierda a derecha y se multiplica de derecha a izquierda.</span>
+<span class="ln">ket0 = np.array([1, 0], dtype=complex)</span>
+<span class="ln">circuito = T @ H            # primero H, despues T</span>
+<span class="ln">print("T despues de H sobre |0&gt;:", np.round(circuito @ ket0, 4))</span>
+<span class="ln">print("HTH:", np.round(H @ T @ H, 4).tolist())</span>
+<span class="ln"></span>
+<span class="ln"># 4. Descomposicion ZYZ de H: H = e^(i*pi/2) Rz(0) Ry(pi/2) Rz(pi).</span>
+<span class="ln">U = np.exp(1j * np.pi / 2) * Rz(0) @ Ry(np.pi / 2) @ Rz(np.pi)</span>
+<span class="ln">print("H = ZYZ:", np.allclose(U, H))</span>
+<span class="ln"></span>
+<span class="ln"># 5. Una compuerta es un giro: el punto de Bloch de H|0&gt; esta en +x.</span>
+<span class="ln">def bloch(v): return np.round([np.vdot(v, M @ v).real for M in (X, Y, Z)], 4)</span>
+<span class="ln">print("Bloch de H|0&gt;:", bloch(H @ ket0))</span>
+<span class="ln">print("Bloch de SH|0&gt;:", bloch(S @ H @ ket0))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 39 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y ejecútalo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python compuertas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> las seis compuertas imprimen <code>True</code> como unitarias, y también <code>HXH = Z</code>, <code>HZH = X</code>, <code>SS = Z</code> y <code>TT = S</code>. <code>T despues de H sobre |0&gt;</code> da <code>[0.7071+0.j 0.5+0.5j]</code>: la misma amplitud de <span class="math">|0\rangle</span> y la de <span class="math">|1\rangle</span> girada <span class="math">45°</span>. La matriz <code>HTH</code> tiene entradas complejas: no es ninguna de las compuertas de arriba, pero es unitaria (es una rotación de <span class="math">45°</span> alrededor del eje <span class="math">x</span>, hasta una fase global). <code>H = ZYZ</code> da <code>True</code>: los tres ángulos del texto reconstruyen <span class="math">H</span>. Los puntos de Bloch son <span class="math">(1, 0, 0)</span> para <span class="math">H|0\rangle</span> y <span class="math">(0, 1, 0)</span> para <span class="math">SH|0\rangle</span>: <span class="math">S</span> giró el punto de <span class="math">+x</span> a <span class="math">+y</span>. Cambia los ángulos en el punto 4 y mira qué compuerta sale.</p></div></section>
+<section><h2>Circuitos: leer de izquierda a derecha y multiplicar de derecha a izquierda</h2><div class="prose"><p>Un <b>circuito cuántico</b> (<i>quantum circuit</i>) dibuja el tiempo de izquierda a derecha: un cable por qubit, las compuertas en el orden en que se aplican. Con convención del curso, el cable de arriba es el qubit 0. El circuito</p><div class="math-display">|0\rangle \ \to\ [H] \ \to\ [T] \ \to\ [H]</div><p>se lee «primero <span class="math">H</span>, después <span class="math">T</span>, después <span class="math">H</span>». Pero la <b>matriz</b> del circuito se escribe al revés, porque cada compuerta actúa sobre lo que está a su derecha en la fórmula:</p><div class="math-display">|\psi_\text{final}\rangle = H\,T\,H\,|0\rangle.</div><p>La primera compuerta aplicada es la más cercana al ket. Es un error muy común escribir la matriz en el orden del dibujo. El orden importa porque las matrices no conmutan: <span class="math">HT \neq TH</span>.</p><p>El producto <span class="math">HTH</span> se calcula una vez y se obtiene una matriz <span class="math">2\times2</span> que describe todo el circuito:</p><div class="math-display">HTH = \begin{pmatrix}0{,}854+0{,}354i &amp; 0{,}146-0{,}354i\\ 0{,}146-0{,}354i &amp; 0{,}854+0{,}354i\end{pmatrix}.</div><p>Aplicada a <span class="math">|0\rangle</span> da <span class="math">P(1) = |0{,}146-0{,}354i|^2 = 0{,}146</span>: un <span class="math">14{,}6\,\%</span> de probabilidad de medir 1, con el punto de Bloch en <span class="math">(0;\,-0{,}707;\,0{,}707)</span>. Es el estado que el reto del laboratorio de más abajo pide como objetivo 6.</p></div><figure class="fig fig-comparacion" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 940 430" style="min-width:820px" role="img" aria-label="Un circuito de un qubit se lee de izquierda a derecha y su matriz se multiplica de derecha a izquierda. El circuito aplica H, luego T, luego H a |0⟩. El estado pasa de |0⟩ a |+⟩, a (|0⟩ + e^(iπ/4)|1⟩)/√2 y finalmente a 0,854 + 0,354i en |0⟩ y 0,146 − 0,354i en |1⟩, con P(0) = 0,854. La matriz total es U = H T H, con el primer compuerta aplicada a la derecha." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m03-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m03-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m03-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m03-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL CIRCUITO SE LEE →, LA MATRIZ SE MULTIPLICA ←</text>
+<line x1="90" y1="110" x2="860" y2="110" style="stroke:var(--ink);stroke-width:1.5"/>
+<text x="82" y="114" class="t t-s t-mono t-b" text-anchor="end">|0⟩</text>
+<rect x="180" y="92" width="40" height="36" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="200" y="115" class="t t-b" text-anchor="middle">H</text>
+<rect x="350" y="92" width="40" height="36" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="370" y="115" class="t t-b" text-anchor="middle">T</text>
+<rect x="520" y="92" width="40" height="36" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="540" y="115" class="t t-b" text-anchor="middle">H</text>
+<rect x="700" y="92" width="40" height="36" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<path d="M707 118 A13 13 0 0 1 733 118" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>
+<line x1="720" y1="118" x2="730" y2="104" style="stroke:var(--ink);stroke-width:1.6"/>
+<line x1="90" y1="62" x2="860" y2="62" style="stroke:var(--accent);stroke-width:2" marker-end="url(#m03-a)"/>
+<text x="475" y="54" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">se aplica primero H, después T, después H</text>
+<line x1="150" y1="132" x2="150" y2="166" style="stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4"/>
+<line x1="285" y1="132" x2="285" y2="166" style="stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4"/>
+<line x1="455" y1="132" x2="455" y2="166" style="stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4"/>
+<line x1="625" y1="132" x2="625" y2="166" style="stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4"/>
+<text x="150" y="184" class="t t-s t-mono t-b" text-anchor="middle">ψ₀ = |0⟩</text>
+<text x="285" y="184" class="t t-s t-mono t-b" text-anchor="middle">ψ₁ = |+⟩</text>
+<text x="455" y="184" class="t t-s t-mono t-b" text-anchor="middle">ψ₂ = (|0⟩ + e^(iπ/4)|1⟩)/√2</text>
+<text x="625" y="184" class="t t-s t-mono t-b" text-anchor="middle">ψ₃ = 0,854 + 0,354i en |0⟩</text>
+<text x="625" y="202" class="t t-s t-mono t-b" text-anchor="middle">0,146 − 0,354i en |1⟩</text>
+<text x="780" y="150" class="t t-s t-mono t-b" text-anchor="middle" style="fill:var(--good)">P(0) = 0,854</text>
+<line x1="90" y1="228" x2="860" y2="228" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 5"/>
+<line x1="860" y1="262" x2="90" y2="262" style="stroke:var(--warm);stroke-width:2" marker-end="url(#m03-w)"/>
+<text x="475" y="254" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">se multiplica de derecha a izquierda: lo primero que se aplica queda pegado al ket</text>
+<text x="30" y="306" class="t t-mono t-b" text-anchor="start" style="font-size:20px">U = H · T · H</text>
+<text x="30" y="330" class="t t-xs t-m" text-anchor="start">(la primera H está a la derecha)</text>
+<path d="M287 280L280 280L280 362L287 362" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<path d="M613 280L620 280L620 362L613 362" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+<text x="375.2" y="307.9" class="t t-mono t-s t-b" text-anchor="middle">0,854 + 0,354i</text>
+<text x="531.6" y="307.9" class="t t-mono t-s t-b" text-anchor="middle">0,146 − 0,354i</text>
+<text x="375.2" y="345.6" class="t t-mono t-s t-b" text-anchor="middle">0,146 − 0,354i</text>
+<text x="531.6" y="345.6" class="t t-mono t-s t-b" text-anchor="middle">0,854 + 0,354i</text>
+<text x="660" y="306" class="t t-mono t-s" text-anchor="start">= (1/2) [ 1+e^(iπ/4)   1−e^(iπ/4) ]</text>
+<text x="660" y="326" class="t t-mono t-s" text-anchor="start">          [ 1−e^(iπ/4)   1+e^(iπ/4) ]</text>
+<text x="470" y="392" class="t t-s t-m" text-anchor="middle">Primera columna de U = ψ₃, el resultado de aplicar el circuito a |0⟩</text>
+</svg></div><figcaption><b>El mismo circuito de dos formas.</b> A la izquierda el circuito <span class="math">H, T, H</span> dibujado de izquierda a derecha; a la derecha, la multiplicación <span class="math">H \cdot T \cdot H</span> en el orden inverso, con la matriz resultante y el estado final. Las flechas marcan qué compuerta actúa primero.</figcaption></figure><div class="prose"><p>Dos reglas de álgebra que se usan todo el tiempo: una compuerta seguida de su inversa se cancela (<span class="math">U^\dagger U = I</span>), y un <b>circuito inverso</b> se obtiene invirtiendo el orden y reemplazando cada compuerta por su inversa: la inversa de <span class="math">HTH</span> es <span class="math">H\,T^\dagger H</span>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Arma en Quirk el circuito H, T, H y compara su probabilidad con la de la matriz</h3></div><p>En Quirk, la compuerta <span class="math">T</span> se llama <span class="math">Z^{1/4}</span> (la caja «Eighth Turns» de la barra de herramientas).</p><ol class="steps"><li><span>Abre <a href="https://algassert.com/quirk#circuit={%22cols%22:[[%22H%22],[%22Z^%C2%BC%22],[%22H%22]]}" target="_blank" rel="noopener">este circuito de Quirk</a>: <span class="math">H</span>, <span class="math">T</span> y <span class="math">H</span> sobre el primer cable.</span></li><li><span>Mira la burbuja de probabilidad y las dos flechas del cuadro de amplitudes finales.</span></li><li><span>Cambia el orden arrastrando la <span class="math">T</span> a la izquierda de la primera <span class="math">H</span>: queda <span class="math">T, H, H</span>.</span></li><li><span>Cambia la <span class="math">T</span> por una <span class="math">S</span> (caja «Quarter Turns»): <span class="math">H, S, H</span>.</span></li></ol><p><b>Qué observar:</b> con <span class="math">H, T, H</span> la burbuja marca 14,6 %, el <span class="math">0{,}146</span> que salió de la matriz. Con <span class="math">T, H, H</span> marca 0 %: la <span class="math">T</span> no hace nada sobre <span class="math">|0\rangle</span> y las dos <span class="math">H</span> se cancelan, que es la prueba de que el orden importa. Con <span class="math">H, S, H</span> marca 50 %: es el mismo giro de <span class="math">90°</span> visto desde la base X.</p></div></section>
+<section><h2>Identidades útiles: HXH = Z y HZH = X</h2><div class="prose"><p>Como <span class="math">H</span> intercambia los ejes <span class="math">x</span> y <span class="math">z</span>, <b>conjugar por <span class="math">H</span></b> cambia <span class="math">X</span> por <span class="math">Z</span> y viceversa:</p><div class="math-display">HXH = Z, \qquad HZH = X, \qquad HYH = -Y.</div><p>Una comprobación con matrices: <span class="math">HXH = \tfrac12\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix} = \tfrac12\begin{pmatrix}1&amp;1\\-1&amp;1\end{pmatrix}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}</span>, que da <span class="math">\tfrac12\begin{pmatrix}2&amp;0\\0&amp;-2\end{pmatrix} = Z</span>. La interpretación geométrica: «girar alrededor de <span class="math">x</span> vistos desde la base <span class="math">H</span>» es girar alrededor de <span class="math">z</span>. Es el mismo principio que usa la medición en otras bases.</p><p>Otras identidades que conviene tener a mano:</p><ul><li><span class="math">X^2 = Y^2 = Z^2 = H^2 = I</span>;</li><li><span class="math">S^2 = Z</span>, <span class="math">T^2 = S</span>;</li><li><span class="math">XZ = -ZX</span> (anticonmutan);</li><li><span class="math">HSH</span> es una rotación de <span class="math">90°</span> alrededor de <span class="math">x</span>, es decir, <span class="math">\sqrt X</span> salvo fase global;</li><li><span class="math">ZXZ = -X</span>.</li></ul><p>Estas identidades se usan para <b>simplificar circuitos</b>: cada par que se cancela es una compuerta menos, y en un computador real cada compuerta suma error. También se usan para trasladar un circuito entre conjuntos de compuertas: cualquier compuerta de la lista se escribe con <span class="math">H</span>, <span class="math">S</span> y <span class="math">T</span> (aproximadamente), y el reto siguiente muestra cuántas hacen falta.</p></div><figure class="fig fig-mapa" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 940 470" style="min-width:820px" role="img" aria-label="Identidades de circuitos de un qubit. Hadamard, X, Hadamard equivale a Z. Hadamard, Z, Hadamard equivale a X. Conjugar por Hadamard intercambia los ejes x y z de la esfera. Otras igualdades: H H es la identidad, X X es la identidad, S S es Z, T T es S y T cuatro veces es Z." xmlns="http://www.w3.org/2000/svg"><defs><marker id="m03-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="m03-w" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="m03-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="m03-i" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">IDENTIDADES: DOS CIRCUITOS DISTINTOS, LA MISMA COMPUERTA</text>
+<rect x="20" y="40" width="900" height="76" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<line x1="60" y1="76" x2="210" y2="76" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="77" y="61" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="94" y="81" class="t t-b" text-anchor="middle">H</text>
+<rect x="121" y="61" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="138" y="81" class="t t-b" text-anchor="middle">X</text>
+<rect x="165" y="61" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="182" y="81" class="t t-b" text-anchor="middle">H</text>
+<text x="250" y="83" class="t t-b" text-anchor="middle" style="font-size:24px">=</text>
+<line x1="274" y1="76" x2="350" y2="76" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="285" y="61" width="34" height="30" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="302" y="81" class="t t-b" text-anchor="middle">Z</text>
+<text x="560" y="81" class="t t-s" text-anchor="start">H X H = Z: H intercambia los ejes x y z</text>
+<rect x="20" y="130" width="900" height="76" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<line x1="60" y1="166" x2="210" y2="166" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="77" y="151" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="94" y="171" class="t t-b" text-anchor="middle">H</text>
+<rect x="121" y="151" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="138" y="171" class="t t-b" text-anchor="middle">Z</text>
+<rect x="165" y="151" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="182" y="171" class="t t-b" text-anchor="middle">H</text>
+<text x="250" y="173" class="t t-b" text-anchor="middle" style="font-size:24px">=</text>
+<line x1="274" y1="166" x2="350" y2="166" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="285" y="151" width="34" height="30" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="302" y="171" class="t t-b" text-anchor="middle">X</text>
+<text x="560" y="171" class="t t-s" text-anchor="start">H Z H = X: el mismo cambio, en sentido contrario</text>
+<rect x="20" y="220" width="900" height="76" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<line x1="60" y1="256" x2="170" y2="256" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="77" y="241" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="94" y="261" class="t t-b" text-anchor="middle">S</text>
+<rect x="121" y="241" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="138" y="261" class="t t-b" text-anchor="middle">S</text>
+<text x="210" y="263" class="t t-b" text-anchor="middle" style="font-size:24px">=</text>
+<line x1="234" y1="256" x2="310" y2="256" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="245" y="241" width="34" height="30" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="262" y="261" class="t t-b" text-anchor="middle">Z</text>
+<text x="560" y="261" class="t t-s" text-anchor="start">S² = Z: dos giros de 90° son uno de 180°</text>
+<rect x="20" y="310" width="900" height="76" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<line x1="60" y1="346" x2="170" y2="346" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="77" y="331" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="94" y="351" class="t t-b" text-anchor="middle">T</text>
+<rect x="121" y="331" width="34" height="30" rx="4" class="caja" style="stroke:var(--accent);fill:var(--accent-soft);stroke-width:1.6"/>
+<text x="138" y="351" class="t t-b" text-anchor="middle">T</text>
+<text x="210" y="353" class="t t-b" text-anchor="middle" style="font-size:24px">=</text>
+<line x1="234" y1="346" x2="310" y2="346" style="stroke:var(--ink);stroke-width:1.5"/>
+<rect x="245" y="331" width="34" height="30" rx="4" class="caja" style="stroke:var(--good);fill:var(--good-soft);stroke-width:1.6"/>
+<text x="262" y="351" class="t t-b" text-anchor="middle">S</text>
+<text x="560" y="351" class="t t-s" text-anchor="start">T² = S, y T⁴ = Z</text>
+<rect x="20" y="392" width="900" height="60" rx="8" class="caja" style="stroke:var(--line);fill:var(--card);stroke-width:1.6"/>
+<text x="470" y="416" class="t t-s t-b" text-anchor="middle">Se deshacen solas: H H = I · X X = I · Y Y = I · Z Z = I (cada una es su propia inversa)</text>
+<text x="470" y="438" class="t t-s t-m" text-anchor="middle">H Y H = −Y: la fase global −1 no se ve en la esfera, y el giro es el mismo</text>
+</svg></div><figcaption><b>Identidades de un vistazo.</b> A la izquierda, los circuitos equivalentes: <span class="math">HXH = Z</span>, <span class="math">HZH = X</span>, <span class="math">SS = Z</span>, <span class="math">TT = S</span> y <span class="math">HH = I</span>. A la derecha, qué hace cada conjugación con los ejes de la esfera.</figcaption></figure><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Llega al estado objetivo: un reto con el menor número de compuertas H, S y T</h3></div><p class="hint">Elige un objetivo, parte siempre de <span class="math">|0\rangle</span> y llega a él usando solo <span class="math">H</span>, <span class="math">S</span> y <span class="math">T</span>. El simulador te dice cuántas compuertas usaste y cuál es el mínimo posible, que no es una opinión: sale de probar todas las secuencias de hasta 12 compuertas. Con <span class="math">|+\rangle</span> basta una (<span class="math">H</span>); con <span class="math">|{+i}\rangle</span>, dos (<span class="math">H</span> y <span class="math">S</span>); con el punto <span class="math">(0;\,-0{,}707;\,0{,}707)</span> del objetivo 6, tres (<span class="math">H</span>, <span class="math">T</span>, <span class="math">H</span>). Pista para los difíciles: <span class="math">S</span> y <span class="math">T</span> no mueven <span class="math">|0\rangle</span>, y <span class="math">H</span> cambia el eje de giro. El último objetivo es un reto de verdad.</p><style>
+[id="03-lab-2"] .cq3l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="03-lab-2"] .cq3l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="03-lab-2"] .cq3l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="03-lab-2"] .cq3l2-sv{overflow-x:auto;max-width:100%}
+[id="03-lab-2"] svg.cq3l2-svg{display:block;width:100%;height:auto;font-family:var(--f-display);min-width:290px;max-width:420px;margin:0 auto}
+[id="03-lab-2"] svg.cq3l2-svg.cq3l2-cir{max-width:none;margin:0;width:auto;min-width:0}
+[id="03-lab-2"] .cq3l2-tb{width:100%;border-collapse:collapse;font:500 .84rem var(--f-mono)}
+[id="03-lab-2"] .cq3l2-tb th,[id="03-lab-2"] .cq3l2-tb td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="03-lab-2"] .cq3l2-tb th{font:700 .7rem var(--f-display);color:var(--muted);width:46%}
+[id="03-lab-2"] .cq3l2-tb td.ok{color:var(--good);font-weight:700}
+</style>
+<div class="opciones"><label>Estado objetivo (se empieza siempre en |0⟩)
+  <select id="cq3l2-meta">
+    <option value="0">1. |+⟩ = (|0⟩ + |1⟩)/√2</option>
+    <option value="1">2. |+i⟩ = (|0⟩ + i|1⟩)/√2</option>
+    <option value="2">3. |−⟩ = (|0⟩ − |1⟩)/√2</option>
+    <option value="3">4. |1⟩</option>
+    <option value="4">5. (|0⟩ + e^{iπ/4}|1⟩)/√2</option>
+    <option value="5">6. el punto (0; −0,707; 0,707) de la esfera</option>
+    <option value="6">7. el punto (0,707; 0; 0,707) de la esfera</option>
+    <option value="7">8. reto: el punto (0,5; −0,5; −0,707)</option>
+  </select></label></div>
+<div class="btns" role="group" aria-label="Compuertas permitidas">
+  <button type="button" data-g="H">H</button><button type="button" data-g="S">S</button><button type="button" data-g="T">T</button>
+  <button type="button" id="cq3l2-des">Deshacer</button><button type="button" id="cq3l2-sol">Ver una solución mínima</button><button type="button" class="primary" id="cq3l2-rs">Reiniciar</button>
+</div>
+<div class="cq3l2-caja"><span class="cq3l2-rot">Tu circuito</span><div class="cq3l2-sv"><svg id="cq3l2-cir" class="cq3l2-svg cq3l2-cir" viewBox="0 0 320 70" role="img" aria-label="Circuito de un qubit"></svg></div></div>
+<div class="cq3l2-pan">
+  <div class="cq3l2-caja"><span class="cq3l2-rot">Esfera: tu estado (azul) y la meta (anillo verde)</span><div class="cq3l2-sv"><svg id="cq3l2-bl" class="cq3l2-svg" viewBox="0 0 320 300" role="img" aria-label="Esfera de Bloch"></svg></div></div>
+  <div class="cq3l2-caja">
+    <span class="cq3l2-rot">Marcador</span>
+    <table class="cq3l2-tb" id="cq3l2-tb"></table>
+  </div>
+</div>
+<div class="readout texto" id="cq3l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Solo valen H, S y T, desde |0⟩. Dos pistas: S y T no cambian nada en el polo norte (solo giran alrededor del eje z, y |0⟩ está sobre él), y H cambia el eje de giro. El estado se compara salvo fase global: lo que cuenta es el punto de la esfera. El «mínimo» sale de una búsqueda que prueba todas las secuencias de hasta 12 compuertas, así que no es una opinión: nadie lo mejora con H, S y T.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una compuerta de un qubit es una matriz unitaria de <span class="math">2\times2</span>, y toda matriz así es un giro de la esfera de Bloch: <span class="math">X</span>, <span class="math">Y</span> y <span class="math">Z</span> giran <span class="math">180°</span>, <span class="math">S</span> y <span class="math">T</span> giran <span class="math">90°</span> y <span class="math">45°</span> alrededor de <span class="math">z</span>, <span class="math">H</span> intercambia <span class="math">x</span> y <span class="math">z</span>, y con tres giros <span class="math">R_z</span>, <span class="math">R_y</span>, <span class="math">R_z</span> se llega a cualquier otro. <b>Toda compuerta de un qubit es una rotación de la esfera de Bloch.</b> El capítulo 4 junta varios qubits, y con ellos aparecen las compuertas que ya no son giros de una esfera.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la matriz <span class="math">\begin{pmatrix}1&amp;1\\0&amp;0\end{pmatrix}</span> no puede ser una compuerta cuántica?</summary><p>Porque no es unitaria: no conserva la norma (manda <span class="math">|1\rangle</span> a <span class="math">|0\rangle</span> y <span class="math">|0\rangle</span> también a <span class="math">|0\rangle</span>) y no es reversible. Una compuerta debe poder deshacerse con <span class="math">U^\dagger</span>.</p></details><details><summary>¿Qué hace <span class="math">X</span> con <span class="math">|0\rangle</span>, qué hace <span class="math">Z</span> con <span class="math">|+\rangle</span> y qué hace <span class="math">S</span> con <span class="math">|0\rangle</span>?</summary><p><span class="math">X|0\rangle = |1\rangle</span>; <span class="math">Z|+\rangle = |-\rangle</span>; <span class="math">S|0\rangle = |0\rangle</span>, sin cambio observable porque <span class="math">|0\rangle</span> está sobre el eje de giro.</p></details><details><summary>¿Cuánto vale <span class="math">HXH</span> y por qué?</summary><p><span class="math">Z</span>. <span class="math">H</span> intercambia los ejes <span class="math">x</span> y <span class="math">z</span> de la esfera, así que un giro de <span class="math">180°</span> alrededor de <span class="math">x</span>, visto desde la base <span class="math">H</span>, es un giro alrededor de <span class="math">z</span>. También se comprueba multiplicando las matrices.</p></details><details><summary>El circuito dibujado <span class="math">H</span>, luego <span class="math">T</span>, luego <span class="math">S</span>, ¿cuál es su matriz y en qué orden se escribe?</summary><p><span class="math">S\,T\,H</span>: la primera compuerta aplicada es la más cercana al ket, así que se escribe a la derecha.</p></details><details><summary>¿Cuántos ángulos reales hacen falta para describir una compuerta de un qubit y cuál es su descomposición?</summary><p>Tres, más una fase global sin efecto. La descomposición ZYZ es <span class="math">U = e^{i\alpha}R_z(\beta)R_y(\gamma)R_z(\delta)</span>.</p></details><details><summary>¿Por qué <span class="math">T</span> aplicada a <span class="math">|1\rangle</span> no cambia ninguna probabilidad, y cuándo sí se nota?</summary><p>Porque solo multiplica la amplitud de <span class="math">|1\rangle</span> por <span class="math">e^{i\pi/4}</span>, una fase. Se nota cuando la fase relativa entre las dos amplitudes importa, por ejemplo después de una <span class="math">H</span> y antes de otra.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la matriz identidad de Pauli y por qué <span class="math">\{I, X, Y, Z\}</span> es una base de todas las matrices de <span class="math">2\times2</span>?<small>Pista: busca «Pauli matrices basis of 2x2 Hermitian matrices».</small></li><li>¿Qué dice el teorema de Solovay-Kitaev sobre cuántas compuertas <span class="math">H</span> y <span class="math">T</span> hacen falta para aproximar una compuerta con error <span class="math">\varepsilon</span>?<small>Pista: busca «Solovay-Kitaev theorem gate approximation».</small></li><li>¿Qué experimento con neutrones permitió ver ese signo <span class="math">-1</span> de un giro de <span class="math">360°</span>, y cómo se detecta si es una fase global?<small>Pista: busca «neutron interferometry 4π spinor rotation».</small></li><li>¿Por qué <span class="math">R_x</span>, <span class="math">R_y</span> y <span class="math">R_z</span> son exponenciales de las matrices de Pauli, <span class="math">e^{-i\theta X/2}</span> y las otras, y qué es el generador de un giro?<small>Pista: busca «rotation operator exponential Pauli matrix generator».</small></li><li>¿Qué es un cuaternión y qué tiene que ver con las compuertas de un qubit?<small>Pista: busca «SU(2) unit quaternions rotations».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information" target="_blank" rel="noopener">IBM Quantum Learning: Quantum information (un qubit y sus operaciones) <small>el tratamiento equivalente en un curso gratuito, en inglés</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/0505030" target="_blank" rel="noopener">Dawson y Nielsen: The Solovay-Kitaev algorithm <small>una explicación clara de cómo aproximar compuertas con un conjunto finito, en inglés</small></a><a class="vid" href="https://algassert.com/quirk" target="_blank" rel="noopener">Quirk <small>el simulador donde se prueban estas compuertas en el navegador, gratuito y sin registro</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="03-lab-1"]');
+  const $ = s => raiz.querySelector(s);
+    // Núcleo del simulador de circuitos del curso «Computación cuántica».
+  // Cada laboratorio lo copia DENTRO de su IIFE (sin globales) y usa solo lo que necesita.
+  // Convención del curso: el qubit 0 es el cable de arriba y el bit de la IZQUIERDA del ket
+  // (|q0 q1 … q_{n-1}⟩, como Nielsen y Chuang). Qiskit usa el orden inverso: se dice en el cap. 4.
+  // Amplitudes: dos Float64Array (re, im) de largo 2^n. Probado con node: node cuantica-nucleo-simulador.js
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+    const NS = "http://www.w3.org/2000/svg";
+  function el(n, a, t, padre) {
+    const e = document.createElementNS(NS, n);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (t !== undefined && t !== null) e.textContent = t;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  // Números con coma decimal y menos tipográfico; sin «−0,000».
+  function fmt(x, d) {
+    d = d === undefined ? 3 : d;
+    const v = Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x;
+    return v.toFixed(d).replace(".", ",").replace("-", "−");
+  }
+  function cplx(re, im, d) {
+    d = d === undefined ? 3 : d;
+    const a = fmt(re, d), b = fmt(Math.abs(im), d);
+    if (Math.abs(im) < 0.5 * Math.pow(10, -d)) return a;
+    return a + (im < 0 ? " − " : " + ") + b + "i";
+  }
+  const grados = f => Math.round(f * 180 / Math.PI);
+  function mensaje(caja, texto) { // la lectura lleva SIEMPRE un solo <span>
+    caja.textContent = "";
+    const sp = document.createElement("span");
+    sp.textContent = texto;
+    caja.appendChild(sp);
+  }
+    // Esfera de Bloch del curso (viewBox 320 × 300, centro (160, 150), radio 108): proyección ortogonal con
+  // azimut −30° y elevación 20°. |0⟩ arriba (z), |+⟩ en x (abajo a la izquierda), |+i⟩ en y (a la derecha).
+  const Bl = (function () {
+    const CX = 160, CY = 150, R = 108, A = -Math.PI / 6, E = Math.PI / 9;
+    const cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E);
+    const P = (x, y, z) => { const u = y * cA + x * sA, d = x * cA - y * sA; return [CX + R * u, CY - R * (z * cE - d * sE), d]; };
+    const f1 = x => x.toFixed(1);
+    function trazo(svg, fn, t0, t1, n, sF, sB) {
+      const pts = [];
+      for (let i = 0; i <= n; i++) pts.push(P.apply(null, fn(t0 + (t1 - t0) * i / n)));
+      let cur = null, lado = null; const partes = [];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], c = pts[i], fr = (a[2] + c[2]) >= 0;
+        if (fr !== lado) { cur = ["M" + f1(a[0]) + " " + f1(a[1])]; partes.push([fr, cur]); lado = fr; }
+        cur.push("L" + f1(c[0]) + " " + f1(c[1]));
+      }
+      partes.forEach(p => el("path", { d: p[1].join(""), style: p[0] ? sF : sB }, null, svg));
+    }
+    function flecha(svg, x1, y1, x2, y2, estilo) {
+      el("line", { x1: f1(x1), y1: f1(y1), x2: f1(x2), y2: f1(y2), style: estilo }, null, svg);
+      const a = Math.atan2(y2 - y1, x2 - x1), L = 9, W = 4.2;
+      const bx = x2 - L * Math.cos(a), by = y2 - L * Math.sin(a);
+      el("polygon", { points: f1(x2) + "," + f1(y2) + " " + f1(bx - W * Math.sin(a)) + "," + f1(by + W * Math.cos(a)) + " " + f1(bx + W * Math.sin(a)) + "," + f1(by - W * Math.cos(a)), style: "fill:" + (estilo.match(/stroke:([^;]+)/) || [0, "var(--accent)"])[1] }, null, svg);
+    }
+    // v = [x, y, z]; o.guias: arcos de θ y φ; o.estela: lista de arcos [[x,y,z], …]; o.objetivo: [x, y, z]; o.eje: [x, y, z] (eje de medición)
+    function render(svg, v, o) {
+      o = o || {};
+      svg.textContent = "";
+      svg.setAttribute("viewBox", "0 0 320 300");
+      el("circle", { cx: CX, cy: CY, r: R, style: "fill:var(--card);stroke:var(--muted);stroke-width:1.4" }, null, svg);
+      const sF = "fill:none;stroke:var(--line);stroke-width:1.2", sB = "fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4";
+      trazo(svg, t => [Math.cos(t), Math.sin(t), 0], 0, 2 * Math.PI, 72, "fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.75", sB);
+      trazo(svg, t => [Math.cos(t), 0, Math.sin(t)], 0, 2 * Math.PI, 72, sF, sB);
+      trazo(svg, t => [0, Math.cos(t), Math.sin(t)], 0, 2 * Math.PI, 72, sF, sB);
+      // ejes: la mitad negativa más clara
+      [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(d => {
+        const a = P(-1.1 * d[0], -1.1 * d[1], -1.1 * d[2]), o0 = P(0, 0, 0), b = P(1.1 * d[0], 1.1 * d[1], 1.1 * d[2]);
+        el("line", { x1: f1(a[0]), y1: f1(a[1]), x2: f1(o0[0]), y2: f1(o0[1]), style: "stroke:var(--muted);stroke-width:1;opacity:.45" }, null, svg);
+        flecha(svg, o0[0], o0[1], b[0], b[1], "stroke:var(--muted);stroke-width:1.2");
+      });
+      // rótulos de los seis polos
+      const pol = [[0, 0, 1, "|0⟩", "z"], [0, 0, -1, "|1⟩", ""], [1, 0, 0, "|+⟩", "x"], [-1, 0, 0, "|−⟩", ""], [0, 1, 0, "|+i⟩", "y"], [0, -1, 0, "|−i⟩", ""]];
+      pol.forEach(q => {
+        const p = P(1.26 * q[0], 1.26 * q[1], 1.26 * q[2]);
+        const ancla = p[0] < CX - 8 ? "end" : (p[0] > CX + 8 ? "start" : "middle");
+        const t = el("text", { x: f1(p[0]), y: f1(p[1] + 4), "text-anchor": ancla, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, q[3], svg);
+        if (q[4]) el("tspan", { dx: 4, style: "font:italic 600 11px var(--f-display);fill:var(--muted)" }, q[4], t);
+      });
+      if (o.eje) {
+        const a = P(-1.05 * o.eje[0], -1.05 * o.eje[1], -1.05 * o.eje[2]), b = P(1.05 * o.eje[0], 1.05 * o.eje[1], 1.05 * o.eje[2]);
+        el("line", { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]), style: "stroke:var(--good);stroke-width:3;opacity:.55;stroke-linecap:round" }, null, svg);
+      }
+      if (o.objetivo) {
+        const p = P.apply(null, o.objetivo);
+        el("circle", { cx: f1(p[0]), cy: f1(p[1]), r: 9, style: "fill:none;stroke:var(--good);stroke-width:2.6" }, null, svg);
+        el("circle", { cx: f1(p[0]), cy: f1(p[1]), r: 2.4, style: "fill:var(--good)" }, null, svg);
+      }
+      (o.estela || []).forEach(arco => {
+        const d = arco.map((q, i) => { const p = P.apply(null, q); return (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); }).join("");
+        el("path", { d, style: "fill:none;stroke:var(--warm);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9" }, null, svg);
+        const u = P.apply(null, arco[arco.length - 1]);
+        el("circle", { cx: f1(u[0]), cy: f1(u[1]), r: 3, style: "fill:var(--warm)" }, null, svg);
+      });
+      const x = v[0], y = v[1], z = v[2], c = P(0, 0, 0), t = P(x, y, z), s = P(x, y, 0);
+      const r = Math.sqrt(x * x + y * y), th = Math.atan2(r, z), ph = Math.atan2(y, x);
+      if (o.guias && th > 0.02) {
+        const ptsT = []; for (let i = 0; i <= 24; i++) { const a = th * i / 24; ptsT.push(P(Math.sin(a) * Math.cos(ph), Math.sin(a) * Math.sin(ph), Math.cos(a))); }
+        el("path", { d: ptsT.map((p, i) => (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1])).join(""), style: "fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:2 3" }, null, svg);
+        const m = P(1.12 * Math.sin(th / 2) * Math.cos(ph), 1.12 * Math.sin(th / 2) * Math.sin(ph), 1.12 * Math.cos(th / 2));
+        el("text", { x: f1(m[0] + 6), y: f1(m[1] - 2), style: "font:italic 700 14px var(--f-display);fill:var(--accent)" }, "θ", svg);
+        if (r > 0.02 && ph !== 0) {
+          const pe = []; const n = Math.max(2, Math.ceil(Math.abs(ph) * 12));
+          for (let i = 0; i <= n; i++) { const a = ph * i / n; pe.push(P(0.42 * Math.cos(a), 0.42 * Math.sin(a), 0)); }
+          el("path", { d: pe.map((p, i) => (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1])).join(""), style: "fill:none;stroke:var(--warm);stroke-width:2.2" }, null, svg);
+          const mm = P(0.62 * Math.cos(ph / 2), 0.62 * Math.sin(ph / 2), 0);
+          el("text", { x: f1(mm[0] - 4), y: f1(mm[1] + 14), "text-anchor": "middle", style: "font:italic 700 14px var(--f-display);fill:var(--warm)" }, "φ", svg);
+        }
+      }
+      if (Math.abs(z) > 0.02 || r > 0.02) {
+        el("line", { x1: f1(c[0]), y1: f1(c[1]), x2: f1(s[0]), y2: f1(s[1]), style: "stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.7" }, null, svg);
+        el("line", { x1: f1(s[0]), y1: f1(s[1]), x2: f1(t[0]), y2: f1(t[1]), style: "stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.7" }, null, svg);
+      }
+      const atras = t[2] < 0;
+      if (Math.hypot(t[0] - c[0], t[1] - c[1]) > 4) flecha(svg, c[0], c[1], t[0], t[1], "stroke:var(--accent);stroke-width:2.6" + (atras ? ";opacity:.6" : ""));
+      el("circle", { cx: f1(t[0]), cy: f1(t[1]), r: 5.5, style: "fill:var(--accent);stroke:var(--card);stroke-width:1.5" + (atras ? ";opacity:.7" : "") }, null, svg);
+    }
+    // Rotación de un vector de Bloch: ángulo `ang` alrededor del eje unitario n (regla de la mano derecha).
+    function rotar(v, n, ang) {
+      const c = Math.cos(ang), s = Math.sin(ang), d = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
+      const cr = [n[1] * v[2] - n[2] * v[1], n[2] * v[0] - n[0] * v[2], n[0] * v[1] - n[1] * v[0]];
+      return [0, 1, 2].map(i => v[i] * c + cr[i] * s + n[i] * d * (1 - c));
+    }
+    return { render, rotar };
+  })();
+    // Panel de amplitudes: una barra por estado base, largo = |α|, color = fase (colorFase), más la rueda de fases.
+  const Am = (function () {
+    function render(svg, s, o) {
+      o = o || {};
+      const N = 1 << s.n, rh = 34, wmax = 130, x0 = 62;
+      svg.textContent = "";
+      const alto = N * rh + 64;
+      svg.setAttribute("viewBox", "0 0 320 " + alto);
+      const pr = Q.probs(s);
+      for (let i = 0; i < N; i++) {
+        const y = 8 + i * rh, mod = Math.sqrt(pr[i]), f = Q.fase(s, i);
+        el("text", { x: 4, y: y + 13, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, "|" + Q.etiqueta(s.n, i) + "⟩", svg);
+        el("text", { x: 4, y: y + 26, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "P = " + fmt(pr[i] * 100, 1) + " %", svg);
+        el("rect", { x: x0, y: y + 2, width: wmax, height: 20, rx: 3, style: "fill:var(--paper);stroke:var(--line);stroke-width:1" }, null, svg);
+        if (mod > 1e-9) el("rect", { x: x0, y: y + 2, width: Math.max(1.5, mod * wmax).toFixed(1), height: 20, rx: 3, style: "fill:" + Q.colorFase(f) }, null, svg);
+        el("text", { x: x0 + wmax + 8, y: y + 17, style: "font:500 11px var(--f-mono);fill:var(--ink)" }, mod > 1e-9 ? fmt(mod, 3) + " ∠ " + fmt(grados(f), 0) + "°" : "0", svg);
+        if (o.complejo) el("text", { x: x0, y: y + 33, style: "font:500 10px var(--f-mono);fill:var(--muted)" }, "α = " + cplx(s.re[i], s.im[i], 3), svg);
+      }
+      const y0 = N * rh + 14;
+      for (let k = 0; k < 24; k++) {
+        const a0 = k * Math.PI / 12, a1 = (k + 1) * Math.PI / 12, cx = 24, cy = y0 + 20, r = 17;
+        el("path", { d: "M" + cx + " " + cy + "L" + (cx + r * Math.cos(-a0)).toFixed(1) + " " + (cy + r * Math.sin(-a0)).toFixed(1) + "A" + r + " " + r + " 0 0 0 " + (cx + r * Math.cos(-a1)).toFixed(1) + " " + (cy + r * Math.sin(-a1)).toFixed(1) + "Z", style: "fill:" + Q.colorFase((a0 + a1) / 2) }, null, svg);
+      }
+      el("text", { x: 50, y: y0 + 14, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "color = fase: 0 rojo, π/2 verde amarillento,", svg);
+      el("text", { x: 50, y: y0 + 28, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "π cian, 3π/2 violeta (en sentido antihorario)", svg);
+    }
+    return { render };
+  })();
+  const S2 = Math.SQRT1_2, TOPE = 24;
+  const EJES = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1], H: [S2, 0, S2], S: [0, 0, 1], T: [0, 0, 1], Sdg: [0, 0, 1], Tdg: [0, 0, 1], Rx: [1, 0, 0], Ry: [0, 1, 0], Rz: [0, 0, 1] };
+  const ANG = { X: Math.PI, Y: Math.PI, Z: Math.PI, H: Math.PI, S: Math.PI / 2, T: Math.PI / 4, Sdg: -Math.PI / 2, Tdg: -Math.PI / 4 };
+  const NOM = { Sdg: "S†", Tdg: "T†" };
+  const DESC = { X: "un giro de 180° alrededor del eje x", Y: "un giro de 180° alrededor del eje y", Z: "un giro de 180° alrededor del eje z", H: "un giro de 180° alrededor del eje (x + z)/√2, la diagonal entre |+⟩ y |0⟩", S: "un giro de 90° alrededor del eje z", T: "un giro de 45° alrededor del eje z", Sdg: "un giro de −90° alrededor del eje z", Tdg: "un giro de −45° alrededor del eje z" };
+  let lista = [], ini;
+  function estadoDe(th, ph) { const s = Q.estado(1); s.re[0] = Math.cos(th / 2); s.re[1] = Math.sin(th / 2) * Math.cos(ph); s.im[1] = Math.sin(th / 2) * Math.sin(ph); return s; }
+  function inicial() { const k = +$("#cq3l1-ini").value; return [estadoDe(0, 0), estadoDe(Math.PI, 0), estadoDe(Math.PI / 2, 0), estadoDe(Math.PI / 2, Math.PI / 2), estadoDe(Math.PI / 3, Math.PI / 4)][k]; }
+  function matriz(g) {
+    const m = g.t ? Q[g.t](g.a) : Q.G[g.n];
+    return [[m[0], m[1]], [m[2], m[3]]];
+  }
+  function mul(A, B) { // A·B con entradas [re, im]
+    const c = (u, v) => [u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0]];
+    const sm = (u, v) => [u[0] + v[0], u[1] + v[1]];
+    return [[sm(c(A[0][0], B[0][0]), c(A[0][1], B[1][0])), sm(c(A[0][0], B[0][1]), c(A[0][1], B[1][1]))], [sm(c(A[1][0], B[0][0]), c(A[1][1], B[1][0])), sm(c(A[1][0], B[0][1]), c(A[1][1], B[1][1]))]];
+  }
+  function agrega(n) {
+    if (lista.length >= TOPE) return;
+    if (n === "Rx" || n === "Ry" || n === "Rz") { const a = +$("#cq3l1-a").value * Math.PI / 180; lista.push({ n, t: n, a, nom: n, sub: grados(a) + "°" }); }
+    else lista.push({ n, nom: NOM[n] || n });
+    pinta();
+  }
+  function circuito() {
+    const svg = $("#cq3l1-cir"), w = Math.max(320, 70 + lista.length * 52 + 20);
+    svg.textContent = ""; svg.setAttribute("viewBox", "0 0 " + w + " 80"); svg.setAttribute("width", w); svg.setAttribute("height", 80);
+    el("line", { x1: 38, y1: 36, x2: w - 8, y2: 36, style: "stroke:var(--ink);stroke-width:1.6" }, null, svg);
+    el("text", { x: 4, y: 41, style: "font:600 13px var(--f-mono);fill:var(--ink)" }, "q₀", svg);
+    lista.forEach((g, i) => {
+      const x = 52 + i * 52;
+      el("rect", { x, y: 20, width: 40, height: 32, rx: 4, style: "fill:var(--accent-soft);stroke:var(--accent);stroke-width:2" }, null, svg);
+      el("text", { x: x + 20, y: g.sub ? 34 : 41, "text-anchor": "middle", style: "font:700 14px var(--f-display);fill:var(--ink)" }, g.nom, svg);
+      if (g.sub) el("text", { x: x + 20, y: 47, "text-anchor": "middle", style: "font:600 10px var(--f-mono);fill:var(--muted)" }, g.sub, svg);
+    });
+    if (!lista.length) el("text", { x: 56, y: 40, style: "font:500 11px var(--f-display);fill:var(--muted)" }, "(sin compuertas: pulsa una arriba)", svg);
+    el("text", { x: 38, y: 72, style: "font:500 10px var(--f-display);fill:var(--muted)" }, "orden en que se aplican →", svg);
+    svg.setAttribute("aria-label", "Circuito de un qubit con " + (lista.length ? lista.map(g => g.nom + (g.sub ? " " + g.sub : "")).join(", ") : "ninguna compuerta"));
+  }
+  function pinta() {
+    $("#cq3l1-av").textContent = $("#cq3l1-a").value + "°";
+    let s = inicial(), v = Q.bloch(s), U = [[[1, 0], [0, 0]], [[0, 0], [1, 0]]];
+    const arcos = [], vPrev = [];
+    lista.forEach(g => {
+      const eje = EJES[g.n], ang = g.t ? g.a : ANG[g.n], arco = [];
+      for (let k = 0; k <= 16; k++) arco.push(Bl.rotar(v, eje, ang * k / 16));
+      arcos.push(arco);
+      Q.aplicar(s, g.t ? Q[g.t](g.a) : Q.G[g.n], 0);
+      v = Q.bloch(s); U = mul(matriz(g), U);
+    });
+    circuito();
+    const svg = $("#cq3l1-bl"), vf = Q.bloch(s), pr = Q.probs(s);
+    Bl.render(svg, vf, { estela: arcos.slice(-10) });
+    svg.setAttribute("aria-label", "Esfera de Bloch con el estado en x = " + fmt(vf[0], 3) + ", y = " + fmt(vf[1], 3) + ", z = " + fmt(vf[2], 3));
+    Am.render($("#cq3l1-am"), s);
+    $("#cq3l1-eq").textContent = "U = " + (lista.length ? lista.slice().reverse().map(g => g.nom + (g.sub ? "(" + g.sub + ")" : "")).join(" · ") : "I") + "   (la última compuerta, a la izquierda)";
+    const tb = $("#cq3l1-mt");
+    tb.innerHTML = "<tr><td>" + cplx(U[0][0][0], U[0][0][1], 3) + "</td><td>" + cplx(U[0][1][0], U[0][1][1], 3) + "</td></tr><tr><td>" + cplx(U[1][0][0], U[1][0][1], 3) + "</td><td>" + cplx(U[1][1][0], U[1][1][1], 3) + "</td></tr>";
+    let m;
+    if (!lista.length) m = "Sin compuertas el estado no se mueve. Pulsa una compuerta: el punto de la esfera hará un giro, no un salto.";
+    else {
+      const g = lista[lista.length - 1];
+      const d = g.t ? "un giro de " + grados(g.a) + "° alrededor del eje " + g.n[1].toLowerCase() : DESC[g.n];
+      m = "Última compuerta: " + g.nom + (g.sub ? "(" + g.sub + ")" : "") + ", " + d + ". El estado quedó en (x, y, z) = (" + fmt(vf[0], 3) + "; " + fmt(vf[1], 3) + "; " + fmt(vf[2], 3) + "), con P(0) = " + fmt(pr[0] * 100, 1) + " % y P(1) = " + fmt(pr[1] * 100, 1) + " %. " + (lista.length > 1 ? "En la matriz, la compuerta nueva se multiplica por la izquierda." : "");
+    }
+    mensaje($("#cq3l1-out"), m);
+  }
+  raiz.querySelectorAll("button[data-g]").forEach(b => b.addEventListener("click", () => agrega(b.dataset.g)));
+  $("#cq3l1-a").addEventListener("input", pinta);
+  $("#cq3l1-ini").addEventListener("change", pinta);
+  $("#cq3l1-des").addEventListener("click", () => { lista.pop(); pinta(); });
+  $("#cq3l1-rs").addEventListener("click", () => { lista = []; $("#cq3l1-ini").value = "0"; pinta(); });
+  lista = [{ n: "H", nom: "H" }, { n: "T", nom: "T" }]; pinta();
+})();
+</script>
+<script>
+(function () {
+  const raiz = document.querySelector('[id="03-lab-2"]');
+  const $ = s => raiz.querySelector(s);
+    // Núcleo del simulador de circuitos del curso «Computación cuántica».
+  // Cada laboratorio lo copia DENTRO de su IIFE (sin globales) y usa solo lo que necesita.
+  // Convención del curso: el qubit 0 es el cable de arriba y el bit de la IZQUIERDA del ket
+  // (|q0 q1 … q_{n-1}⟩, como Nielsen y Chuang). Qiskit usa el orden inverso: se dice en el cap. 4.
+  // Amplitudes: dos Float64Array (re, im) de largo 2^n. Probado con node: node cuantica-nucleo-simulador.js
+  const Q = (function () {
+    const S2 = Math.SQRT1_2;
+    // Compuertas de un qubit: [a, b, c, d] con cada entrada [re, im]; la matriz es [[a, b], [c, d]].
+    const G = {
+      I: [[1, 0], [0, 0], [0, 0], [1, 0]],
+      X: [[0, 0], [1, 0], [1, 0], [0, 0]],
+      Y: [[0, 0], [0, -1], [0, 1], [0, 0]],
+      Z: [[1, 0], [0, 0], [0, 0], [-1, 0]],
+      H: [[S2, 0], [S2, 0], [S2, 0], [-S2, 0]],
+      S: [[1, 0], [0, 0], [0, 0], [0, 1]],
+      Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]],
+      T: [[1, 0], [0, 0], [0, 0], [S2, S2]],
+      Tdg: [[1, 0], [0, 0], [0, 0], [S2, -S2]],
+    };
+    const Rx = t => [[Math.cos(t / 2), 0], [0, -Math.sin(t / 2)], [0, -Math.sin(t / 2)], [Math.cos(t / 2), 0]];
+    const Ry = t => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+    const Rz = t => [[Math.cos(t / 2), -Math.sin(t / 2)], [0, 0], [0, 0], [Math.cos(t / 2), Math.sin(t / 2)]];
+    const P = t => [[1, 0], [0, 0], [0, 0], [Math.cos(t), Math.sin(t)]]; // fase: diag(1, e^{it})
+
+    function estado(n) { // |00…0⟩
+      const re = new Float64Array(1 << n), im = new Float64Array(1 << n);
+      re[0] = 1;
+      return { n, re, im };
+    }
+    const bit = (n, q) => 1 << (n - 1 - q); // máscara del qubit q
+    // Aplica la compuerta m al qubit q; si hay controles (lista de qubits), solo donde todos valen 1.
+    function aplicar(s, m, q, controles) {
+      const k = bit(s.n, q), N = 1 << s.n;
+      let cm = 0;
+      (controles || []).forEach(c => { cm |= bit(s.n, c); });
+      const [a, b, c, d] = m;
+      for (let i = 0; i < N; i++) {
+        if (i & k || (i & cm) !== cm) continue;
+        const j = i | k;
+        const r0 = s.re[i], i0 = s.im[i], r1 = s.re[j], i1 = s.im[j];
+        s.re[i] = a[0] * r0 - a[1] * i0 + b[0] * r1 - b[1] * i1;
+        s.im[i] = a[0] * i0 + a[1] * r0 + b[0] * i1 + b[1] * r1;
+        s.re[j] = c[0] * r0 - c[1] * i0 + d[0] * r1 - d[1] * i1;
+        s.im[j] = c[0] * i0 + c[1] * r0 + d[0] * i1 + d[1] * r1;
+      }
+      return s;
+    }
+    const cnot = (s, c, t) => aplicar(s, G.X, t, [c]);
+    const cz = (s, c, t) => aplicar(s, G.Z, t, [c]);
+    const toffoli = (s, c1, c2, t) => aplicar(s, G.X, t, [c1, c2]);
+    function swap(s, a, b) { cnot(s, a, b); cnot(s, b, a); cnot(s, a, b); return s; }
+    const probs = s => Array.from(s.re, (r, i) => r * r + s.im[i] * s.im[i]);
+    const fase = (s, i) => Math.atan2(s.im[i], s.re[i]); // en (−π, π]
+    const etiqueta = (n, i) => i.toString(2).padStart(n, "0"); // "101" = |101⟩
+
+    // Generador con semilla fija (mulberry32): los mismos datos dan siempre el mismo histograma.
+    function azar(semilla) {
+      let a = semilla >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Mide todos los qubits `veces` veces (sin colapsar s): devuelve los conteos por índice.
+    function muestrear(s, veces, rnd) {
+      const p = probs(s), cuenta = new Array(p.length).fill(0);
+      for (let v = 0; v < veces; v++) {
+        let u = rnd(), i = 0;
+        while (i < p.length - 1 && u >= p[i]) { u -= p[i]; i++; }
+        cuenta[i]++;
+      }
+      return cuenta;
+    }
+    // Mide un qubit y colapsa el estado (regla de Born). Devuelve 0 o 1.
+    function medir(s, q, rnd) {
+      const k = bit(s.n, q), p = probs(s);
+      let p1 = 0;
+      p.forEach((x, i) => { if (i & k) p1 += x; });
+      const r = rnd() < p1 ? 1 : 0, norma = Math.sqrt(r ? p1 : 1 - p1);
+      for (let i = 0; i < p.length; i++) {
+        if (((i & k) ? 1 : 0) !== r) { s.re[i] = 0; s.im[i] = 0; } else { s.re[i] /= norma; s.im[i] /= norma; }
+      }
+      return r;
+    }
+    // Vector de Bloch de un estado de UN qubit: (x, y, z).
+    function bloch(s) {
+      const [a, b] = [[s.re[0], s.im[0]], [s.re[1], s.im[1]]];
+      const x = 2 * (a[0] * b[0] + a[1] * b[1]), y = 2 * (a[0] * b[1] - a[1] * b[0]);
+      const z = a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1];
+      return [x, y, z];
+    }
+    // Color de la fase: tono del círculo cromático (0 = fase 0, 120 = 2π/3, …). Igual en todos los labs.
+    const colorFase = f => `hsl(${Math.round(((f * 180 / Math.PI) % 360 + 360) % 360)} 70% 50%)`;
+    return { G, Rx, Ry, Rz, P, estado, aplicar, cnot, cz, toffoli, swap, probs, fase, etiqueta, azar, muestrear, medir, bloch, colorFase };
+  })();
+    const NS = "http://www.w3.org/2000/svg";
+  function el(n, a, t, padre) {
+    const e = document.createElementNS(NS, n);
+    for (const k in a) e.setAttribute(k, a[k]);
+    if (t !== undefined && t !== null) e.textContent = t;
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  // Números con coma decimal y menos tipográfico; sin «−0,000».
+  function fmt(x, d) {
+    d = d === undefined ? 3 : d;
+    const v = Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x;
+    return v.toFixed(d).replace(".", ",").replace("-", "−");
+  }
+  function cplx(re, im, d) {
+    d = d === undefined ? 3 : d;
+    const a = fmt(re, d), b = fmt(Math.abs(im), d);
+    if (Math.abs(im) < 0.5 * Math.pow(10, -d)) return a;
+    return a + (im < 0 ? " − " : " + ") + b + "i";
+  }
+  const grados = f => Math.round(f * 180 / Math.PI);
+  function mensaje(caja, texto) { // la lectura lleva SIEMPRE un solo <span>
+    caja.textContent = "";
+    const sp = document.createElement("span");
+    sp.textContent = texto;
+    caja.appendChild(sp);
+  }
+    // Esfera de Bloch del curso (viewBox 320 × 300, centro (160, 150), radio 108): proyección ortogonal con
+  // azimut −30° y elevación 20°. |0⟩ arriba (z), |+⟩ en x (abajo a la izquierda), |+i⟩ en y (a la derecha).
+  const Bl = (function () {
+    const CX = 160, CY = 150, R = 108, A = -Math.PI / 6, E = Math.PI / 9;
+    const cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E);
+    const P = (x, y, z) => { const u = y * cA + x * sA, d = x * cA - y * sA; return [CX + R * u, CY - R * (z * cE - d * sE), d]; };
+    const f1 = x => x.toFixed(1);
+    function trazo(svg, fn, t0, t1, n, sF, sB) {
+      const pts = [];
+      for (let i = 0; i <= n; i++) pts.push(P.apply(null, fn(t0 + (t1 - t0) * i / n)));
+      let cur = null, lado = null; const partes = [];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], c = pts[i], fr = (a[2] + c[2]) >= 0;
+        if (fr !== lado) { cur = ["M" + f1(a[0]) + " " + f1(a[1])]; partes.push([fr, cur]); lado = fr; }
+        cur.push("L" + f1(c[0]) + " " + f1(c[1]));
+      }
+      partes.forEach(p => el("path", { d: p[1].join(""), style: p[0] ? sF : sB }, null, svg));
+    }
+    function flecha(svg, x1, y1, x2, y2, estilo) {
+      el("line", { x1: f1(x1), y1: f1(y1), x2: f1(x2), y2: f1(y2), style: estilo }, null, svg);
+      const a = Math.atan2(y2 - y1, x2 - x1), L = 9, W = 4.2;
+      const bx = x2 - L * Math.cos(a), by = y2 - L * Math.sin(a);
+      el("polygon", { points: f1(x2) + "," + f1(y2) + " " + f1(bx - W * Math.sin(a)) + "," + f1(by + W * Math.cos(a)) + " " + f1(bx + W * Math.sin(a)) + "," + f1(by - W * Math.cos(a)), style: "fill:" + (estilo.match(/stroke:([^;]+)/) || [0, "var(--accent)"])[1] }, null, svg);
+    }
+    // v = [x, y, z]; o.guias: arcos de θ y φ; o.estela: lista de arcos [[x,y,z], …]; o.objetivo: [x, y, z]; o.eje: [x, y, z] (eje de medición)
+    function render(svg, v, o) {
+      o = o || {};
+      svg.textContent = "";
+      svg.setAttribute("viewBox", "0 0 320 300");
+      el("circle", { cx: CX, cy: CY, r: R, style: "fill:var(--card);stroke:var(--muted);stroke-width:1.4" }, null, svg);
+      const sF = "fill:none;stroke:var(--line);stroke-width:1.2", sB = "fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 4";
+      trazo(svg, t => [Math.cos(t), Math.sin(t), 0], 0, 2 * Math.PI, 72, "fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.75", sB);
+      trazo(svg, t => [Math.cos(t), 0, Math.sin(t)], 0, 2 * Math.PI, 72, sF, sB);
+      trazo(svg, t => [0, Math.cos(t), Math.sin(t)], 0, 2 * Math.PI, 72, sF, sB);
+      // ejes: la mitad negativa más clara
+      [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(d => {
+        const a = P(-1.1 * d[0], -1.1 * d[1], -1.1 * d[2]), o0 = P(0, 0, 0), b = P(1.1 * d[0], 1.1 * d[1], 1.1 * d[2]);
+        el("line", { x1: f1(a[0]), y1: f1(a[1]), x2: f1(o0[0]), y2: f1(o0[1]), style: "stroke:var(--muted);stroke-width:1;opacity:.45" }, null, svg);
+        flecha(svg, o0[0], o0[1], b[0], b[1], "stroke:var(--muted);stroke-width:1.2");
+      });
+      // rótulos de los seis polos
+      const pol = [[0, 0, 1, "|0⟩", "z"], [0, 0, -1, "|1⟩", ""], [1, 0, 0, "|+⟩", "x"], [-1, 0, 0, "|−⟩", ""], [0, 1, 0, "|+i⟩", "y"], [0, -1, 0, "|−i⟩", ""]];
+      pol.forEach(q => {
+        const p = P(1.26 * q[0], 1.26 * q[1], 1.26 * q[2]);
+        const ancla = p[0] < CX - 8 ? "end" : (p[0] > CX + 8 ? "start" : "middle");
+        const t = el("text", { x: f1(p[0]), y: f1(p[1] + 4), "text-anchor": ancla, style: "font:600 12px var(--f-mono);fill:var(--ink)" }, q[3], svg);
+        if (q[4]) el("tspan", { dx: 4, style: "font:italic 600 11px var(--f-display);fill:var(--muted)" }, q[4], t);
+      });
+      if (o.eje) {
+        const a = P(-1.05 * o.eje[0], -1.05 * o.eje[1], -1.05 * o.eje[2]), b = P(1.05 * o.eje[0], 1.05 * o.eje[1], 1.05 * o.eje[2]);
+        el("line", { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]), style: "stroke:var(--good);stroke-width:3;opacity:.55;stroke-linecap:round" }, null, svg);
+      }
+      if (o.objetivo) {
+        const p = P.apply(null, o.objetivo);
+        el("circle", { cx: f1(p[0]), cy: f1(p[1]), r: 9, style: "fill:none;stroke:var(--good);stroke-width:2.6" }, null, svg);
+        el("circle", { cx: f1(p[0]), cy: f1(p[1]), r: 2.4, style: "fill:var(--good)" }, null, svg);
+      }
+      (o.estela || []).forEach(arco => {
+        const d = arco.map((q, i) => { const p = P.apply(null, q); return (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); }).join("");
+        el("path", { d, style: "fill:none;stroke:var(--warm);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9" }, null, svg);
+        const u = P.apply(null, arco[arco.length - 1]);
+        el("circle", { cx: f1(u[0]), cy: f1(u[1]), r: 3, style: "fill:var(--warm)" }, null, svg);
+      });
+      const x = v[0], y = v[1], z = v[2], c = P(0, 0, 0), t = P(x, y, z), s = P(x, y, 0);
+      const r = Math.sqrt(x * x + y * y), th = Math.atan2(r, z), ph = Math.atan2(y, x);
+      if (o.guias && th > 0.02) {
+        const ptsT = []; for (let i = 0; i <= 24; i++) { const a = th * i / 24; ptsT.push(P(Math.sin(a) * Math.cos(ph), Math.sin(a) * Math.sin(ph), Math.cos(a))); }
+        el("path", { d: ptsT.map((p, i) => (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1])).join(""), style: "fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:2 3" }, null, svg);
+        const m = P(1.12 * Math.sin(th / 2) * Math.cos(ph), 1.12 * Math.sin(th / 2) * Math.sin(ph), 1.12 * Math.cos(th / 2));
+        el("text", { x: f1(m[0] + 6), y: f1(m[1] - 2), style: "font:italic 700 14px var(--f-display);fill:var(--accent)" }, "θ", svg);
+        if (r > 0.02 && ph !== 0) {
+          const pe = []; const n = Math.max(2, Math.ceil(Math.abs(ph) * 12));
+          for (let i = 0; i <= n; i++) { const a = ph * i / n; pe.push(P(0.42 * Math.cos(a), 0.42 * Math.sin(a), 0)); }
+          el("path", { d: pe.map((p, i) => (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1])).join(""), style: "fill:none;stroke:var(--warm);stroke-width:2.2" }, null, svg);
+          const mm = P(0.62 * Math.cos(ph / 2), 0.62 * Math.sin(ph / 2), 0);
+          el("text", { x: f1(mm[0] - 4), y: f1(mm[1] + 14), "text-anchor": "middle", style: "font:italic 700 14px var(--f-display);fill:var(--warm)" }, "φ", svg);
+        }
+      }
+      if (Math.abs(z) > 0.02 || r > 0.02) {
+        el("line", { x1: f1(c[0]), y1: f1(c[1]), x2: f1(s[0]), y2: f1(s[1]), style: "stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.7" }, null, svg);
+        el("line", { x1: f1(s[0]), y1: f1(s[1]), x2: f1(t[0]), y2: f1(t[1]), style: "stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.7" }, null, svg);
+      }
+      const atras = t[2] < 0;
+      if (Math.hypot(t[0] - c[0], t[1] - c[1]) > 4) flecha(svg, c[0], c[1], t[0], t[1], "stroke:var(--accent);stroke-width:2.6" + (atras ? ";opacity:.6" : ""));
+      el("circle", { cx: f1(t[0]), cy: f1(t[1]), r: 5.5, style: "fill:var(--accent);stroke:var(--card);stroke-width:1.5" + (atras ? ";opacity:.7" : "") }, null, svg);
+    }
+    // Rotación de un vector de Bloch: ángulo `ang` alrededor del eje unitario n (regla de la mano derecha).
+    function rotar(v, n, ang) {
+      const c = Math.cos(ang), s = Math.sin(ang), d = n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
+      const cr = [n[1] * v[2] - n[2] * v[1], n[2] * v[0] - n[0] * v[2], n[0] * v[1] - n[1] * v[0]];
+      return [0, 1, 2].map(i => v[i] * c + cr[i] * s + n[i] * d * (1 - c));
+    }
+    return { render, rotar };
+  })();
+  const S2 = Math.SQRT1_2, TOPE = 16;
+  const EJES = { H: [S2, 0, S2], S: [0, 0, 1], T: [0, 0, 1] }, ANG = { H: Math.PI, S: Math.PI / 2, T: Math.PI / 4 };
+  const RECETAS = ["H", "HS", "HSS", "HSSH", "HT", "HTH", "HTHS", "HSTHT"];
+  function aplicaSec(sec) { const s = Q.estado(1); sec.split("").forEach(g => Q.aplicar(s, Q.G[g], 0)); return s; }
+  function clave(s) { // estado salvo fase global, redondeado
+    let k = 0; for (let i = 0; i < 2; i++) if (Math.hypot(s.re[i], s.im[i]) > 1e-6) { k = i; break; }
+    const a = Math.atan2(s.im[k], s.re[k]), c = Math.cos(a), n = Math.sin(a), v = [];
+    for (let i = 0; i < 2; i++) { v.push(Math.round((s.re[i] * c + s.im[i] * n) * 1e5) / 1e5 + 0, Math.round((-s.re[i] * n + s.im[i] * c) * 1e5) / 1e5 + 0); }
+    return v.join(",");
+  }
+  // búsqueda en anchura: la secuencia más corta de H, S, T hasta cada estado (salvo fase global)
+  const mejor = new Map();
+  (function () {
+    mejor.set(clave(Q.estado(1)), "");
+    let frente = [""];
+    for (let d = 1; d <= 12; d++) {
+      const nuevo = [];
+      frente.forEach(w => ["H", "S", "T"].forEach(g => { const k = clave(aplicaSec(w + g)); if (!mejor.has(k)) { mejor.set(k, w + g); nuevo.push(w + g); } }));
+      frente = nuevo;
+    }
+  })();
+  let lista = [], meta, ref;
+  function carga() {
+    const r = RECETAS[+$("#cq3l2-meta").value];
+    meta = aplicaSec(r); ref = mejor.get(clave(meta));
+    lista = []; pinta();
+  }
+  function circuito() {
+    const svg = $("#cq3l2-cir"), w = Math.max(320, 60 + lista.length * 46 + 20);
+    svg.textContent = ""; svg.setAttribute("viewBox", "0 0 " + w + " 70"); svg.setAttribute("width", w); svg.setAttribute("height", 70);
+    el("line", { x1: 38, y1: 32, x2: w - 8, y2: 32, style: "stroke:var(--ink);stroke-width:1.6" }, null, svg);
+    el("text", { x: 4, y: 37, style: "font:600 13px var(--f-mono);fill:var(--ink)" }, "q₀", svg);
+    lista.forEach((g, i) => {
+      const x = 48 + i * 46;
+      el("rect", { x, y: 17, width: 38, height: 30, rx: 4, style: "fill:var(--accent-soft);stroke:var(--accent);stroke-width:2" }, null, svg);
+      el("text", { x: x + 19, y: 38, "text-anchor": "middle", style: "font:700 14px var(--f-display);fill:var(--ink)" }, g, svg);
+    });
+    if (!lista.length) el("text", { x: 52, y: 36, style: "font:500 11px var(--f-display);fill:var(--muted)" }, "(vacío: elige una compuerta)", svg);
+    svg.setAttribute("aria-label", "Circuito de un qubit con " + (lista.length ? lista.join(", ") : "ninguna compuerta"));
+  }
+  function pinta() {
+    const s = Q.estado(1), arcos = []; let v = Q.bloch(s);
+    lista.forEach(g => { const a = []; for (let k = 0; k <= 16; k++) a.push(Bl.rotar(v, EJES[g], ANG[g] * k / 16)); arcos.push(a); Q.aplicar(s, Q.G[g], 0); v = Q.bloch(s); });
+    circuito();
+    const vm = Q.bloch(meta), svg = $("#cq3l2-bl");
+    Bl.render(svg, v, { objetivo: vm, estela: arcos.slice(-10) });
+    svg.setAttribute("aria-label", "Esfera de Bloch con tu estado en x = " + fmt(v[0], 3) + ", y = " + fmt(v[1], 3) + ", z = " + fmt(v[2], 3) + " y la meta en x = " + fmt(vm[0], 3) + ", y = " + fmt(vm[1], 3) + ", z = " + fmt(vm[2], 3));
+    // fidelidad |⟨meta|ψ⟩|²
+    const re = meta.re[0] * s.re[0] + meta.im[0] * s.im[0] + meta.re[1] * s.re[1] + meta.im[1] * s.im[1];
+    const im = meta.re[0] * s.im[0] - meta.im[0] * s.re[0] + meta.re[1] * s.im[1] - meta.im[1] * s.re[1];
+    const F = re * re + im * im, llego = F > 0.9999, n = lista.length, m = ref.length;
+    $("#cq3l2-tb").innerHTML = "<tr><th>Tu estado (x, y, z)</th><td>(" + fmt(v[0], 3) + "; " + fmt(v[1], 3) + "; " + fmt(v[2], 3) + ")</td></tr><tr><th>La meta (x, y, z)</th><td>(" + fmt(vm[0], 3) + "; " + fmt(vm[1], 3) + "; " + fmt(vm[2], 3) + ")</td></tr><tr><th>Parecido |⟨meta|ψ⟩|²</th><td" + (llego ? ' class="ok"' : "") + ">" + fmt(F, 4) + "</td></tr><tr><th>Compuertas usadas</th><td>" + n + "</td></tr><tr><th>Mínimo posible</th><td>" + (llego ? m : "se muestra al llegar") + "</td></tr>";
+    let msg;
+    if (llego && n === m) msg = "¡Llegaste con " + n + " compuertas, el mínimo posible! La búsqueda exhaustiva de H, S y T no encuentra nada más corto. Prueba otro objetivo.";
+    else if (llego) msg = "Llegaste, pero con " + n + " compuertas; existe una secuencia de " + m + ". Pulsa «Ver una solución mínima» o deshaz y busca un atajo.";
+    else if (!n) msg = "Empiezas en |0⟩ (el polo norte). Mueve el punto azul hasta el anillo verde con H, S y T.";
+    else msg = "Todavía no: el parecido con la meta es " + fmt(F, 4) + ". Mira la esfera: ¿hace falta cambiar φ (gira alrededor del eje z: S, T) o cambiar θ (hace falta H)?";
+    mensaje($("#cq3l2-out"), msg);
+  }
+  raiz.querySelectorAll("button[data-g]").forEach(b => b.addEventListener("click", () => { if (lista.length < TOPE) { lista.push(b.dataset.g); pinta(); } }));
+  $("#cq3l2-des").addEventListener("click", () => { lista.pop(); pinta(); });
+  $("#cq3l2-rs").addEventListener("click", () => { lista = []; pinta(); });
+  $("#cq3l2-meta").addEventListener("change", carga);
+  $("#cq3l2-sol").addEventListener("click", () => {
+    mensaje($("#cq3l2-out"), "Una solución mínima, en el orden en que se aplican: " + ref.split("").join(", ") + " (" + ref.length + " compuertas). Pulsa Reiniciar y pruébala.");
+  });
+  carga();
+})();
+</script>
+</body>
+</html>

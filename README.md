@@ -4,7 +4,7 @@ Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de D
 
 **Ver en línea:** https://aaramirez.github.io/computacion-cuantica/
 
-Este repositorio solo tiene el sitio generado. El curso está en preparación: la tabla de contenido ya está publicada para revisión.
+Este repositorio solo tiene el sitio generado. Curso completo: 12 capítulos con laboratorios interactivos, diagramas y prácticas. Un simulador de circuitos recorre el curso en el navegador (la esfera de Bloch, el juego CHSH, la teleportación, Grover, la QFT, Shor para 15 y 21, el ruido y el código de superficie), y las prácticas usan Quirk y Qiskit en tu computador, sin Docker y sin cuentas.
 
 | # | Capítulo |
 |---|---|

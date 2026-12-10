@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hardware y límites · Computación cuántica · Computación cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="hardware-y-limites">
+<header class="topbar"><a class="brand" href="index.html">Computación <b>cuántica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 12</span><h1>El hardware actual y sus límites</h1><p class="lede">Casi todos los capítulos anteriores trabajaron con un simulador perfecto (salvo los dos últimos, que le agregaron ruido y corrección de errores). Este mira la máquina de verdad: qué hace falta para construir un computador cuántico (los criterios de DiVincenzo), cómo lo intentan cuatro familias de tecnología (circuitos superconductores, iones atrapados, átomos neutros y fotones), por qué un chip con conectividad limitada obliga a agregar compuertas SWAP, qué se puede hacer hoy con máquinas ruidosas de cientos de qubits (la era NISQ y los algoritmos variacionales), qué significa «ventaja cuántica» y qué discusión rodea a los experimentos que la reclaman, y para qué podría servir de verdad la simulación de moléculas. Termina con lo que la computación cuántica **no** va a hacer, que importa tanto como lo que sí.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p>Este es el capítulo donde las cuentas de los anteriores se miden contra la realidad. Del <a href="10-ruido-y-decoherencia.html">capítulo 10</a> viene el presupuesto de errores: con 0,5 % por compuerta, la mitad de la fidelidad se pierde en unas 138 compuertas. Del <a href="11-correccion-de-errores.html">capítulo 11</a> viene el precio de arreglarlo: cientos o miles de qubits físicos por cada qubit lógico. Aquí se ve qué ofrece cada tecnología, qué se puede hacer <b>hoy</b>, antes de la corrección de errores, y qué no se hará nunca.</p></div></section>
+<section><h2>Los criterios de DiVincenzo</h2><div class="prose"><p>En el año 2000, David DiVincenzo escribió la lista más citada de lo que tiene que cumplir un computador cuántico físico (<a href="https://arxiv.org/abs/quant-ph/0002077" target="_blank" rel="noopener">artículo</a>). Son <b>cinco criterios</b> para computar, más <b>dos</b> para comunicar:</p><ol class="steps"><li><span><b>Qubits bien definidos y escalables.</b> Un sistema de dos niveles que se pueda caracterizar con precisión, y que se pueda agrandar a muchos.</span></li><li><span><b>Inicialización.</b> Poder llevar todos los qubits a un estado simple, como <span class="math">|00\ldots0\rangle</span>, con fidelidad alta.</span></li><li><span><b>Coherencia larga.</b> Tiempos de decoherencia (<span class="math">T_1</span> y <span class="math">T_2</span> del <a href="10-ruido-y-decoherencia.html">capítulo 10</a>) mucho más largos que el tiempo de una compuerta.</span></li><li><span><b>Un conjunto universal de compuertas.</b> Rotaciones de un qubit y una compuerta de dos qubits como la CNOT (<i>controlled-NOT</i>, NOT controlado), con error bajo (<a href="04-varios-qubits.html">capítulo 4</a>).</span></li><li><span><b>Medición de qubits específicos.</b> Poder leer cada qubit sin molestar a los otros.</span></li><li><span>y 7. <b>Comunicación:</b> convertir qubits estáticos en voladores y transmitirlos sin perder el estado. Importan para redes cuánticas y para conectar módulos.</span></li></ol></div><div class="analogia"><b>Imagínalo así</b><p>Es como la lista de requisitos para abrir un restaurante: una cocina con espacio para crecer (qubits escalables), una cocina limpia al abrir (inicialización), ingredientes que no se echen a perder mientras cocinas (coherencia), un repertorio completo de técnicas (compuertas universales), poder probar cada plato sin desarmar los demás (medición) y, si abres sucursales, un camión que lleve la comida sin dañarla (comunicación). Faltar a <b>uno solo</b> basta para que el restaurante no funcione, y los intentos reales casi siempre tropiezan con la coherencia o con la escala.</p></div><div class="prose"><p>Los criterios 3 y 4 pesan más, y se resumen en un cociente: <b>cuántas compuertas caben en el tiempo de coherencia</b>. Si una compuerta de dos qubits dura 40 ns y <span class="math">T_2 = 80</span> µs, caben unas 2000; si dura 200 µs y <span class="math">T_2</span> es de un segundo, caben unas 5000. No importa tanto el número absoluto como el <b>cociente</b> y, sobre todo, la <b>fidelidad</b> de cada compuerta, que es el número que usa el presupuesto de errores del capítulo 10.</p></div><figure class="fig fig-esquema" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 800 420" style="min-width:700px" role="img" aria-label="Los siete criterios de DiVincenzo en siete tarjetas. Cinco para computar: 1 qubits bien definidos y escalables, 2 inicialización, 3 coherencia larga, 4 compuertas universales, 5 medición. Dos para comunicar: 6 convertir qubits estáticos en voladores y 7 transmitirlos sin perder el estado. Las tarjetas de coherencia y de compuertas están resaltadas porque son las que más limitan hoy. Cada una trae una pregunta: la de coherencia es cuántas compuertas caben antes de que el qubit olvide." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f121-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f121-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f121-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f121-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f121-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LOS SIETE CRITERIOS DE DIVINCENZO (2000)</text>
+<text x="300" y="52" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Para computar</text>
+<text x="690" y="52" class="t t-b" text-anchor="middle" style="fill:var(--warm)">Para comunicar</text>
+<rect x="20" y="66" width="178" height="128" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="46" cy="96" r="16" style="fill:var(--card);stroke:var(--accent);stroke-width:2"/>
+<text x="46" y="101" class="t t-b" text-anchor="middle">1</text>
+<text x="70" y="101" class="t t-b t-xs" text-anchor="start">Qubits escalables</text>
+<text x="109" y="150" class="t t-xs t-m" text-anchor="middle">¿se puede agrandar?</text>
+<rect x="210" y="66" width="178" height="128" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="236" cy="96" r="16" style="fill:var(--card);stroke:var(--accent);stroke-width:2"/>
+<text x="236" y="101" class="t t-b" text-anchor="middle">2</text>
+<text x="260" y="101" class="t t-b t-xs" text-anchor="start">Inicialización</text>
+<text x="299" y="150" class="t t-xs t-m" text-anchor="middle">¿arranca en |00…0⟩?</text>
+<rect x="400" y="66" width="178" height="128" rx="10" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.4"/>
+<circle cx="426" cy="96" r="16" style="fill:var(--card);stroke:var(--warm);stroke-width:2"/>
+<text x="426" y="101" class="t t-b" text-anchor="middle">3</text>
+<text x="450" y="101" class="t t-b t-xs" text-anchor="start">Coherencia larga</text>
+<text x="489" y="150" class="t t-xs t-m" text-anchor="middle">¿cuántas compuertas caben?</text>
+<text x="489" y="178" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">limita hoy</text>
+<rect x="20" y="216" width="178" height="128" rx="10" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.4"/>
+<circle cx="46" cy="246" r="16" style="fill:var(--card);stroke:var(--warm);stroke-width:2"/>
+<text x="46" y="251" class="t t-b" text-anchor="middle">4</text>
+<text x="70" y="251" class="t t-b t-xs" text-anchor="start">Compuertas</text>
+<text x="109" y="300" class="t t-xs t-m" text-anchor="middle">¿universales y de error bajo?</text>
+<text x="109" y="328" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">limita hoy</text>
+<rect x="210" y="216" width="178" height="128" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="236" cy="246" r="16" style="fill:var(--card);stroke:var(--accent);stroke-width:2"/>
+<text x="236" y="251" class="t t-b" text-anchor="middle">5</text>
+<text x="260" y="251" class="t t-b t-xs" text-anchor="start">Medición</text>
+<text x="299" y="300" class="t t-xs t-m" text-anchor="middle">¿se lee cada qubit?</text>
+<rect x="610" y="66" width="178" height="128" rx="10" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<circle cx="636" cy="96" r="16" style="fill:var(--card);stroke:var(--good);stroke-width:2"/>
+<text x="636" y="101" class="t t-b" text-anchor="middle">6</text>
+<text x="660" y="101" class="t t-b t-xs" text-anchor="start">Estáticos a voladores</text>
+<text x="699" y="150" class="t t-xs t-m" text-anchor="middle">¿se pasa a un fotón?</text>
+<rect x="610" y="216" width="178" height="128" rx="10" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<circle cx="636" cy="246" r="16" style="fill:var(--card);stroke:var(--good);stroke-width:2"/>
+<text x="636" y="251" class="t t-b" text-anchor="middle">7</text>
+<text x="660" y="251" class="t t-b t-xs" text-anchor="start">Transmitir sin perder</text>
+<text x="699" y="300" class="t t-xs t-m" text-anchor="middle">¿llega el estado?</text>
+<text x="400" y="400" class="t t-b t-m" text-anchor="middle">Faltar a uno solo basta para que la máquina no funcione.</text>
+</svg></div><figcaption><b>Los siete criterios de DiVincenzo.</b> Cinco criterios para computar (qubits escalables, inicialización, coherencia larga, compuertas universales y medición) y dos para comunicar (convertir qubits estáticos en voladores y transmitirlos sin perderlos). Cada criterio lleva una pregunta; la de coherencia es «¿cuántas compuertas caben antes de que el qubit olvide?». Los criterios 3 y 4 resaltan porque son los que más limitan hoy.</figcaption></figure></section>
+<section><h2>Circuitos superconductores, iones atrapados, átomos neutros y fotones</h2><div class="prose"><p>Ninguna tecnología gana en todos los criterios. Cuatro familias corren programas, cada una con un compromiso distinto:</p><ul><li><b>Circuitos superconductores</b> (<i>superconducting circuits</i>). El qubit es un circuito eléctrico diminuto (un <b>transmón</b>, <i>transmon</i>: el tipo de circuito superconductor más usado como qubit) grabado sobre un chip, que se enfría cerca del cero absoluto en un <b>refrigerador de dilución</b> (<i>dilution refrigerator</i>, un criostato que mezcla dos isótopos de helio para llegar a milésimas de kelvin) para que no tenga resistencia. Las compuertas se hacen con pulsos de microondas y son <b>muy rápidas</b> (decenas de nanosegundos), pero los qubits viven <b>poco</b> (decenas a cientos de microsegundos, como el <span class="math">T_1 = 100</span> µs del capítulo 10) y cada uno solo habla con sus vecinos del chip. Son la tecnología de Google y de IBM. En el experimento Willow del <a href="11-correccion-de-errores.html">capítulo 11</a>, un ciclo de corrección dura <b>1,1 µs</b>.</li><li><b>Iones atrapados</b> (<i>trapped ions</i>). El qubit es un nivel de energía de un átomo cargado, suspendido en el vacío con campos eléctricos y manejado con láseres. Son <b>idénticos por naturaleza</b> (todos los átomos de un elemento son iguales), tienen coherencia larga y fidelidades de dos qubits que llegaron a 99,9 % (<a href="https://arxiv.org/abs/1512.04600" target="_blank" rel="noopener">Ballance y otros, 2016</a>). El precio es la <b>velocidad</b>: las compuertas son miles de veces más lentas que en los superconductores. A cambio, en una cadena corta cada ion puede interactuar con casi cualquier otro (<b>conectividad casi total</b>).</li><li><b>Átomos neutros</b> (<i>neutral atoms</i>). Átomos sin carga sujetos por «pinzas» de luz láser, reacomodables a voluntad; las compuertas de dos qubits aprovechan la interacción entre átomos excitados a niveles muy altos (de Rydberg). Escalan bien: se armó una matriz de <b>6100 átomos</b> atrapados con coherencia larga (<a href="https://arxiv.org/abs/2403.12021" target="_blank" rel="noopener">Manetsch y otros</a>), que es una prueba de escala del arreglo, no un procesador con cómputo universal demostrado sobre todos esos átomos. Las fidelidades de dos qubits llegaron a 99,5 % (<a href="https://arxiv.org/abs/2304.05420" target="_blank" rel="noopener">Evered y otros, 2023</a>), y un experimento de Harvard y colaboradores usó <b>280 qubits físicos para 48 qubits lógicos</b> con un código de detección de errores (<a href="https://arxiv.org/abs/2312.03982" target="_blank" rel="noopener">Bluvstein y otros</a>): una prueba de concepto, no una máquina con corrección completa.</li><li><b>Fotones</b> (<i>photonics</i>). El qubit es una partícula de luz, que viaja por guías de onda y casi no decohiere. Pero los fotones <b>no interactúan entre sí</b>: las compuertas de dos qubits se arman con mediciones y fallan con cierta probabilidad, y el principal enemigo es la <b>pérdida</b> de fotones. Hoy sirven más para comunicar (redes cuánticas) y para experimentos de muestreo que para computar con compuertas.</li></ul></div><figure class="fig fig-comparacion" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 800 420" style="min-width:700px" role="img" aria-label="Tabla de cuatro tecnologías de hardware cuántico. Columnas: superconductores, iones atrapados, átomos neutros y fotones. Filas: cómo es el qubit, velocidad de las compuertas, conectividad y principal obstáculo. Superconductores: circuito en un chip, decenas de nanosegundos, vecinos en el chip, coherencia corta. Iones: un átomo cargado en una trampa, cientos de microsegundos, casi todos con todos, lentitud. Átomos neutros: átomo en una pinza láser, microsegundos, reacomodable, velocidad de repetición. Fotones: partícula de luz, muy rápidas, por guía de onda, pérdida y falta de interacción." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f122-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f122-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f122-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f122-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f122-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CUATRO FAMILIAS DE HARDWARE</text>
+<rect x="140" y="50" width="160" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="220" y="75" class="t t-b t-xs" text-anchor="middle">Superconductores</text>
+<rect x="304" y="50" width="160" height="40" rx="8" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="384" y="75" class="t t-b t-xs" text-anchor="middle">Iones atrapados</text>
+<rect x="468" y="50" width="160" height="40" rx="8" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="548" y="75" class="t t-b t-xs" text-anchor="middle">Átomos neutros</text>
+<rect x="632" y="50" width="160" height="40" rx="8" style="fill:var(--card);stroke:var(--muted);stroke-width:2"/>
+<text x="712" y="75" class="t t-b t-xs" text-anchor="middle">Fotones</text>
+<text x="130" y="138" class="t t-b t-xs t-m" text-anchor="end">El qubit</text>
+<rect x="140" y="100" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="220" y="136" class="t t-xs" text-anchor="middle">circuito en un chip</text>
+<rect x="304" y="100" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="384" y="136" class="t t-xs" text-anchor="middle">átomo cargado en vacío</text>
+<rect x="468" y="100" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="548" y="136" class="t t-xs" text-anchor="middle">átomo en pinza láser</text>
+<rect x="632" y="100" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="712" y="136" class="t t-xs" text-anchor="middle">partícula de luz</text>
+<text x="130" y="208" class="t t-b t-xs t-m" text-anchor="end">Compuertas</text>
+<rect x="140" y="170" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="220" y="206" class="t t-xs" text-anchor="middle">decenas de ns</text>
+<rect x="304" y="170" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="384" y="206" class="t t-xs" text-anchor="middle">decenas a cientos de µs</text>
+<rect x="468" y="170" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="548" y="206" class="t t-xs" text-anchor="middle">del orden del µs</text>
+<rect x="632" y="170" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="712" y="206" class="t t-xs" text-anchor="middle">muy rápidas</text>
+<text x="130" y="278" class="t t-b t-xs t-m" text-anchor="end">Conectividad</text>
+<rect x="140" y="240" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="220" y="276" class="t t-xs" text-anchor="middle">vecinos del chip</text>
+<rect x="304" y="240" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="384" y="276" class="t t-xs" text-anchor="middle">casi todos con todos</text>
+<rect x="468" y="240" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="548" y="276" class="t t-xs" text-anchor="middle">reacomodable</text>
+<rect x="632" y="240" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="712" y="276" class="t t-xs" text-anchor="middle">por guía de onda</text>
+<text x="130" y="348" class="t t-b t-xs t-m" text-anchor="end">Obstáculo</text>
+<rect x="140" y="310" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="220" y="346" class="t t-xs" text-anchor="middle">coherencia corta</text>
+<rect x="304" y="310" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="384" y="346" class="t t-xs" text-anchor="middle">lentitud, escalar</text>
+<rect x="468" y="310" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="548" y="346" class="t t-xs" text-anchor="middle">ritmo de repetición</text>
+<rect x="632" y="310" width="160" height="62" rx="6" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="712" y="346" class="t t-xs" text-anchor="middle">pérdida, sin interacción</text>
+<text x="400" y="408" class="t t-b t-m" text-anchor="middle">Ninguna gana en todo: la elección depende de lo que se necesite.</text>
+</svg></div><figcaption><b>Mapa de las cuatro tecnologías.</b> Una tabla con cuatro columnas (superconductores, iones, átomos neutros y fotones) y cuatro filas: cómo es un qubit, qué tan rápidas son las compuertas, cuánta conectividad hay y el principal obstáculo. Superconductores: rápidos y con vecinos cercanos, con coherencia corta. Iones: lentos y casi todos con todos. Átomos neutros: lentos y reacomodables, muy escalables. Fotones: sin interacción entre ellos, con la pérdida como obstáculo.</figcaption></figure><div class="prose"><p>Una advertencia sobre las comparaciones: «tener 1000 qubits» dice <b>poco</b> si los errores son altos y la conectividad escasa. Importan la fidelidad de las compuertas de dos qubits, cuántos qubits se pueden usar a la vez y cuántas compuertas seguidas se logran antes de que la señal se pierda. La comparación honesta no es entre cifras de «qubits» sino entre <b>qubits lógicos útiles</b>, y hoy son muy pocos. Los procesadores más grandes, con cómputo demostrado, tienen del orden de cien a mil qubits físicos (los 6100 átomos de arriba son una matriz de átomos atrapados, no un chip de ese tamaño que compute con todos); ningún anuncio, de ninguna tecnología, equivale todavía a los <b>millones de qubits físicos</b> que piden las estimaciones del <a href="09-shor.html">capítulo 9</a> para factorizar RSA-2048 (el cifrado de clave pública del capítulo 9; unos 20 millones de qubits y 8 horas según Gidney y Ekerå en 2019; menos de un millón y menos de una semana según Gidney en 2025). Es lo que dice <a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, cap. 12</a>.</p></div></section>
+<section><h2>Conectividad, compilación y transpilación de circuitos</h2><div class="prose"><p>En el simulador del curso, una CNOT entre <span class="math">q_0</span> y <span class="math">q_5</span> cuesta lo mismo que una entre <span class="math">q_0</span> y <span class="math">q_1</span>. En un chip real <b>no</b>: cada qubit solo hace compuertas de dos qubits con sus <b>vecinos</b> (el <i>grafo de acoplamiento</i>: una línea, una rejilla, un anillo; los iones son la excepción cercana al «todos con todos»). Si un algoritmo pide una CNOT entre dos qubits que no son vecinos, el compilador tiene que <b>acercarlos</b>.</p><p>El truco es la compuerta <b>SWAP</b>, que intercambia el estado de dos qubits vecinos y se construye con <b>tres CNOT</b>:</p><div class="math-display">\mathrm{SWAP} = \mathrm{CNOT}_{ab}\;\mathrm{CNOT}_{ba}\;\mathrm{CNOT}_{ab}.</div><p>Para hacer una CNOT entre dos qubits a distancia <span class="math">d</span> (cuántos saltos los separan) hacen falta <span class="math">d-1</span> SWAP, es decir <span class="math">3(d-1)</span> CNOT adicionales, y los SWAP además mueven los qubits de lugar, así que hay que <b>llevar la cuenta</b> de dónde quedó cada qubit lógico. Cada CNOT extra es una oportunidad de error, y cada capa extra es más tiempo para decoherer.</p><p>La <b>transpilación</b> (<i>transpilation</i>) es el proceso completo: traducir un circuito a las compuertas nativas del chip (por ejemplo <code>cx</code> y rotaciones), asignar cada qubit lógico a uno físico (el <i>layout</i>), insertar los SWAP necesarios (el <i>routing</i>) y optimizar. Encontrar la mejor asignación es un problema difícil, y los compiladores usan heurísticas.</p></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 800 360" style="min-width:700px" role="img" aria-label="Circuito de cuatro qubits en línea, q0 a q3, que muestra una CNOT entre q0 y q3, que no son vecinos. Se resuelve con dos SWAP, cada uno dibujado como tres CNOT alternadas: el primero entre q0 y q1 y el segundo entre q1 y q2, para llevar el estado de q0 junto a q3; luego una CNOT entre q2 y q3. Total: siete CNOT en lugar de una. Arriba, el chip: cuatro nodos conectados en línea." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f123-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f123-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f123-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f123-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f123-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">UNA CNOT A DISTANCIA 3 EN UN CHIP EN LÍNEA: 1 PEDIDA, 7 REALES</text>
+<line x1="256" y1="66" x2="314" y2="66" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="240" cy="66" r="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="240" y="71" class="t t-xs t-b t-mono" text-anchor="middle">q0</text>
+<line x1="346" y1="66" x2="404" y2="66" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="330" cy="66" r="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="330" y="71" class="t t-xs t-b t-mono" text-anchor="middle">q1</text>
+<line x1="436" y1="66" x2="494" y2="66" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="420" cy="66" r="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="420" y="71" class="t t-xs t-b t-mono" text-anchor="middle">q2</text>
+<circle cx="510" cy="66" r="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="510" y="71" class="t t-xs t-b t-mono" text-anchor="middle">q3</text>
+<text x="20" y="70" class="t t-b t-xs t-m" text-anchor="start">chip:</text>
+<text x="20" y="90" class="t t-xs t-m" text-anchor="start">solo vecinos</text>
+<line x1="60" y1="140" x2="780" y2="140" style="stroke:var(--muted);stroke-width:1.6"/>
+<text x="14" y="145" class="t t-b t-mono t-xs" text-anchor="start">q0</text>
+<line x1="60" y1="190" x2="780" y2="190" style="stroke:var(--muted);stroke-width:1.6"/>
+<text x="14" y="195" class="t t-b t-mono t-xs" text-anchor="start">q1</text>
+<line x1="60" y1="240" x2="780" y2="240" style="stroke:var(--muted);stroke-width:1.6"/>
+<text x="14" y="245" class="t t-b t-mono t-xs" text-anchor="start">q2</text>
+<line x1="60" y1="290" x2="780" y2="290" style="stroke:var(--muted);stroke-width:1.6"/>
+<text x="14" y="295" class="t t-b t-mono t-xs" text-anchor="start">q3</text>
+<line x1="100" y1="140" x2="100" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="100" cy="140" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="100" cy="190" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="89" y1="190" x2="111" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="100" y1="179" x2="100" y2="201" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="130" y1="190" x2="130" y2="140" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="130" cy="190" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="130" cy="140" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="119" y1="140" x2="141" y2="140" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="130" y1="129" x2="130" y2="151" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="160" y1="140" x2="160" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="160" cy="140" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="160" cy="190" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="149" y1="190" x2="171" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="160" y1="179" x2="160" y2="201" style="stroke:var(--warm);stroke-width:1.8"/>
+<rect x="86" y="126" width="90" height="78" rx="6" style="fill:none;stroke:var(--warm);stroke-width:1.2"/>
+<text x="131" y="118" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">SWAP 1</text>
+<line x1="250" y1="190" x2="250" y2="240" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="250" cy="190" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="250" cy="240" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="239" y1="240" x2="261" y2="240" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="250" y1="229" x2="250" y2="251" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="280" y1="240" x2="280" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="280" cy="240" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="280" cy="190" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="269" y1="190" x2="291" y2="190" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="280" y1="179" x2="280" y2="201" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="310" y1="190" x2="310" y2="240" style="stroke:var(--warm);stroke-width:1.8"/>
+<circle cx="310" cy="190" r="5" style="fill:var(--warm);stroke:var(--warm);stroke-width:1"/>
+<circle cx="310" cy="240" r="11" style="fill:var(--card);stroke:var(--warm);stroke-width:1.8"/>
+<line x1="299" y1="240" x2="321" y2="240" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="310" y1="229" x2="310" y2="251" style="stroke:var(--warm);stroke-width:1.8"/>
+<rect x="236" y="176" width="90" height="78" rx="6" style="fill:none;stroke:var(--warm);stroke-width:1.2"/>
+<text x="281" y="168" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">SWAP 2</text>
+<line x1="420" y1="240" x2="420" y2="290" style="stroke:var(--accent);stroke-width:1.8"/>
+<circle cx="420" cy="240" r="5" style="fill:var(--accent);stroke:var(--accent);stroke-width:1"/>
+<circle cx="420" cy="290" r="11" style="fill:var(--card);stroke:var(--accent);stroke-width:1.8"/>
+<line x1="409" y1="290" x2="431" y2="290" style="stroke:var(--accent);stroke-width:1.8"/>
+<line x1="420" y1="279" x2="420" y2="301" style="stroke:var(--accent);stroke-width:1.8"/>
+<rect x="402" y="226" width="36" height="78" rx="6" style="fill:none;stroke:var(--accent);stroke-width:1.2"/>
+<text x="420" y="322" class="t t-xs t-b" text-anchor="middle" style="fill:var(--accent)">la CNOT pedida</text>
+<text x="131" y="322" class="t t-xs t-m" text-anchor="middle">q0 baja a q1</text>
+<text x="281" y="322" class="t t-xs t-m" text-anchor="middle">y luego a q2</text>
+<rect x="500" y="130" width="280" height="150" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="640" y="156" class="t t-xs t-b t-m" text-anchor="middle">LA CUENTA</text>
+<text x="640" y="184" class="t t-xs" text-anchor="middle">distancia d = 3</text>
+<text x="640" y="206" class="t t-xs" text-anchor="middle">SWAP necesarios: d − 1 = 2</text>
+<text x="640" y="228" class="t t-xs" text-anchor="middle">2 × 3 CNOT + 1 = 7 CNOT</text>
+<text x="640" y="250" class="t t-xs" text-anchor="middle">(y qubits movidos de lugar)</text>
+</svg></div><figcaption><b>Una CNOT a distancia 3 en un chip en línea.</b> Cuatro qubits en línea, <span class="math">q_0</span> a <span class="math">q_3</span>, y un circuito que pide una CNOT entre <span class="math">q_0</span> y <span class="math">q_3</span>. Primero dos SWAP acercan el estado de <span class="math">q_0</span> hasta <span class="math">q_2</span> (cada SWAP se dibuja con sus tres CNOT); luego la CNOT se aplica entre vecinos. Costo: una CNOT pedida se convierte en <span class="math">2 \times 3 + 1 = 7</span> CNOT.</figcaption></figure><div class="prose"><p>El laboratorio muestra el efecto con seis qubits:</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Transpila un circuito a un chip con conectividad limitada y mira cuántos SWAP agrega y cuánto crece la profundidad</h3></div><p class="hint">Elige un circuito de seis qubits y una conectividad (línea, anillo, rejilla de <span class="math">2 \times 3</span> o completa). El laboratorio coloca las compuertas una por una con una ruta voraz y muestra el chip con el qubit lógico que hay en cada nodo. Compara con el chip completo (cero SWAP): la estrella en la línea agrega 4 SWAP y triplica con creces las compuertas de dos qubits (de 5 a 17), mientras que la cadena en la línea no agrega ninguno, porque cada compuerta cae entre vecinos. Con tres CNOT por SWAP, el error crece más rápido que la cantidad de SWAP.</p><style>
+[id="12-lab-1"] .cq12l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="12-lab-1"] .cq12l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="12-lab-1"] .cq12l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="12-lab-1"] .cq12l1-sc{overflow-x:auto}
+[id="12-lab-1"] .cq12l1-sc svg{display:block;width:100%;height:auto}
+[id="12-lab-1"] .cq12l1-st{width:100%;font:500 .84rem var(--f-mono);border-collapse:collapse}
+[id="12-lab-1"] .cq12l1-st th,[id="12-lab-1"] .cq12l1-st td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+[id="12-lab-1"] .cq12l1-st th:first-child,[id="12-lab-1"] .cq12l1-st td:first-child{text-align:left}
+[id="12-lab-1"] .cq12l1-st th{font:700 .68rem var(--f-display);color:var(--muted)}
+[id="12-lab-1"] .cq12l1-st td.w{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Circuito:
+    <select id="cq12l1-c">
+      <option value="cadena">GHZ en cadena (0-1, 1-2, 2-3, 3-4, 4-5)</option>
+      <option value="estrella" selected>GHZ en estrella (0 con todos)</option>
+      <option value="qft">QFT de 5 qubits (todos los pares)</option>
+      <option value="toffoli">Toffoli en los qubits 0, 3 y 5 (6 CNOT)</option>
+      <option value="azar">12 CNOT al azar</option>
+    </select>
+  </label>
+  <label>Conectividad del chip:
+    <select id="cq12l1-r">
+      <option value="linea" selected>Línea</option>
+      <option value="anillo">Anillo</option>
+      <option value="rejilla">Rejilla de 2 × 3</option>
+      <option value="completa">Completa</option>
+    </select>
+  </label>
+  <label>Compuertas ya colocadas: <output id="cq12l1-kv">0</output>
+    <input type="range" id="cq12l1-k" min="0" max="5" value="0" step="1">
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq12l1-sig">Siguiente compuerta</button>
+  <button type="button" id="cq12l1-fin">Hasta el final</button>
+  <button type="button" id="cq12l1-ini">Reiniciar</button>
+</div>
+<div class="cq12l1-pan">
+  <div class="cq12l1-caja"><span class="cq12l1-rot">El chip y dónde está cada qubit lógico</span><div class="cq12l1-sc" id="cq12l1-chip"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>compuerta que se aplica</span><span><i style="background:var(--warm)"></i>SWAP que se agrega</span></div></div>
+  <div class="cq12l1-caja"><span class="cq12l1-rot">Antes y después de transpilar</span>
+    <table class="cq12l1-st" id="cq12l1-tab"></table>
+    <div class="cq12l1-sc" id="cq12l1-lista" style="margin-top:8px"></div></div>
+</div>
+<div class="readout texto" id="cq12l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cada qubit lógico empieza en el qubit físico del mismo número. Una compuerta de dos qubits solo se puede aplicar entre vecinos: si no lo son, el compilador mueve el primer qubit hacia el segundo por el camino más corto con SWAP (la ruta voraz, sin optimizar la colocación inicial). Un SWAP cuenta como tres CNOT. La profundidad cuenta solo las compuertas de dos qubits, que son las lentas y ruidosas (la QFT de este laboratorio cuenta cada fase controlada como una compuerta). Un compilador real, como el de Qiskit, elige mejor la colocación inicial y reordena compuertas, así que obtiene menos SWAP que este algoritmo simple.</p></div><div class="prose"><p>Lo mismo con una herramienta real. El compilador de Qiskit suele dar <b>mejores</b> resultados que el del laboratorio, porque elige mejor la colocación inicial:</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Transpila circuitos a un chip en línea con Qiskit y cuenta compuertas y profundidad</h3></div><p>Necesitas la carpeta <code>cuantica</code> con su entorno virtual y Qiskit (<code>pip install qiskit</code>; ya lo tienes si hiciste el <a href="04-varios-qubits.html">capítulo 4</a>). El script compara un circuito en estrella y la transformada de Fourier cuántica (QFT, <i>quantum Fourier transform</i>) de cinco qubits (<a href="08-fourier-y-estimacion-de-fase.html">capítulo 8</a>) en un chip con todos los qubits conectados y en uno con conexiones solo en línea. Crea <code>transpilar.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Cuanto cuesta la conectividad limitada: el mismo circuito en un chip completo y en una linea."""</span>
+<span class="ln">from qiskit import QuantumCircuit, transpile</span>
+<span class="ln">from qiskit.synthesis import synth_qft_full</span>
+<span class="ln">from qiskit.transpiler import CouplingMap</span>
+<span class="ln"></span>
+<span class="ln">N = 5</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ghz_estrella(n):</span>
+<span class="ln">    qc = QuantumCircuit(n)</span>
+<span class="ln">    qc.h(0)</span>
+<span class="ln">    for j in range(1, n):</span>
+<span class="ln">        qc.cx(0, j)                      # el qubit 0 habla con todos</span>
+<span class="ln">    return qc</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def qft(n):</span>
+<span class="ln">    return synth_qft_full(n, do_swaps=False).decompose()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def medir(qc, red):</span>
+<span class="ln">    t = transpile(qc, basis_gates=["u", "cx"], coupling_map=red,</span>
+<span class="ln">                  optimization_level=1, seed_transpiler=42)</span>
+<span class="ln">    return t.count_ops().get("cx", 0), t.size(), t.depth()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    circuitos = {"GHZ en estrella": ghz_estrella(N), "QFT de 5 qubits": qft(N)}</span>
+<span class="ln">    redes = {"completa": CouplingMap.from_full(N), "linea": CouplingMap.from_line(N)}</span>
+<span class="ln">    print(f"{'circuito':17s} {'red':9s} {'CNOT':&gt;5s} {'compuertas':&gt;11s} {'profundidad':&gt;12s}")</span>
+<span class="ln">    for nombre, qc in circuitos.items():</span>
+<span class="ln">        for rn, red in redes.items():</span>
+<span class="ln">            cx, tot, prof = medir(qc, red)</span>
+<span class="ln">            print(f"{nombre:17s} {rn:9s} {cx:5d} {tot:11d} {prof:12d}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 34 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python transpilar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 transpilar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: con Qiskit 2.6 y <code>seed_transpiler=42</code> sale esto (con otra versión los números pueden variar un poco).</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">circuito          red        CNOT  compuertas  profundidad</span>
+<span class="ln">GHZ en estrella   completa      4           5            5</span>
+<span class="ln">GHZ en estrella   linea        10          11           11</span>
+<span class="ln">QFT de 5 qubits   completa     20          47           29</span>
+<span class="ln">QFT de 5 qubits   linea        38          65           44</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La estrella pide 4 CNOT, todas desde <span class="math">q_0</span>, y en la línea el compilador agrega SWAP hasta llegar a 10: más del doble, y una profundidad que pasa de 5 a 11. La QFT de cinco qubits (20 CNOT, porque cada fase controlada son dos) casi se <b>duplica</b> (38) y su profundidad crece de 29 a 44. Cambia <code>CouplingMap.from_line(N)</code> por <code>CouplingMap.from_ring(N)</code> y compara. El costo de la conectividad es una de las razones por las que los chips no se pueden comparar solo por la cantidad de qubits.</p></div></section>
+<section><h2>La era NISQ: algoritmos variacionales (VQE y QAOA) y sus límites</h2><div class="prose"><p>En 2018 John Preskill llamó <b>NISQ</b> (<i>Noisy Intermediate-Scale Quantum</i>, «cuántico ruidoso de escala intermedia») a la etapa en que estamos (<a href="https://arxiv.org/abs/1801.00862" target="_blank" rel="noopener">artículo</a>): máquinas de 50 a unos cientos de qubits, <b>sin corrección de errores</b> y con errores de compuerta de 0,1 % a 1 %. Con el presupuesto de errores del capítulo 10 ya se sabe lo que eso permite: circuitos de <b>unos cientos de compuertas</b> antes de que la señal se pierda. No alcanza para Shor, que necesita miles de millones.</p><p>Los <b>algoritmos variacionales</b> (<i>variational algorithms</i>) nacieron para sacar algo de esa limitación. La idea es <b>repartir el trabajo</b>: un circuito cuántico <b>corto</b> (con parámetros ajustables, el <i>ansatz</i>) prepara un estado y mide una cantidad; una computadora <b>clásica</b> mira el resultado y ajusta los parámetros, y el ciclo se repite hasta que el valor deja de mejorar.</p><ul><li><b>VQE</b> (<i>Variational Quantum Eigensolver</i>, Peruzzo y otros, 2014; <a href="https://arxiv.org/abs/1304.3061" target="_blank" rel="noopener">artículo</a>). Busca la <b>energía más baja</b> de una molécula. Se apoya en el <b>principio variacional</b>: la energía de cualquier estado de prueba es <b>mayor o igual</b> que la del estado de menor energía, así que minimizar la energía del estado de prueba acerca a la solución. El <b>hamiltoniano</b> (<i>Hamiltonian</i>, el operador que da la energía del sistema) se escribe como una suma de productos de Pauli, <span class="math">H = \sum_k c_k P_k</span>, y cada término se mide por separado.</li><li><b>QAOA</b> (<i>Quantum Approximate Optimization Algorithm</i>, Farhi, Goldstone y Gutmann, 2014; <a href="https://arxiv.org/abs/1411.4028" target="_blank" rel="noopener">artículo</a>). Busca soluciones aproximadas de problemas de optimización combinatoria, alternando capas de dos tipos de compuertas con ángulos que se ajustan. Tiene el mismo ciclo clásico-cuántico que VQE.</li></ul><p>El gradiente se puede medir en el mismo chip con la <b>regla de desplazamiento de parámetro</b> (<i>parameter shift</i>): para una rotación de ángulo <span class="math">\theta</span>,</p><div class="math-display">\frac{dE}{d\theta} = \frac{E(\theta + \pi/2) - E(\theta - \pi/2)}{2},</div><p>y se mide corriendo el circuito dos veces.</p></div><figure class="fig fig-flujo" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 800 380" style="min-width:700px" role="img" aria-label="Ciclo de un algoritmo variacional con dos cajas y flechas en círculo. A la izquierda, el chip cuántico: prepara un estado con un circuito corto con ángulos theta y mide los términos de Pauli del hamiltoniano. A la derecha, la computadora clásica: suma las energías medidas, calcula el gradiente con la regla de desplazamiento de parámetro y propone nuevos ángulos. Una flecha lleva los resultados de medición al lado clásico y otra devuelve los ángulos al chip. Abajo, una nota: cada vuelta necesita muchos tiros por término y el ruido de muestreo baja como uno sobre la raíz del número de tiros." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f124-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f124-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f124-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f124-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f124-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">ALGORITMO VARIACIONAL (VQE, QAOA)</text>
+<rect x="40" y="70" width="290" height="190" rx="12" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2"/>
+<text x="185" y="98" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Chip cuántico</text>
+<line x1="70" y1="160" x2="300" y2="160" style="stroke:var(--muted);stroke-width:1.5"/>
+<rect x="86" y="143" width="56" height="34" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="114" y="165" class="t t-xs t-b t-mono" text-anchor="middle">Ry(θ1)</text>
+<rect x="158" y="143" width="56" height="34" rx="4" style="fill:var(--card);stroke:var(--accent);stroke-width:1.6"/>
+<text x="186" y="165" class="t t-xs t-b t-mono" text-anchor="middle">Rz(θ2)</text>
+<rect x="240" y="143" width="44" height="34" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="262" y="165" class="t t-xs t-b t-mono" text-anchor="middle">M</text>
+<text x="185" y="212" class="t t-xs t-m" text-anchor="middle">circuito corto con ángulos θ</text>
+<text x="185" y="230" class="t t-xs t-m" text-anchor="middle">mide cada término de Pauli</text>
+<rect x="470" y="70" width="290" height="190" rx="12" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.2"/>
+<text x="615" y="98" class="t t-b" text-anchor="middle" style="fill:var(--warm)">Computadora clásica</text>
+<text x="615" y="140" class="t t-xs" text-anchor="middle">suma E = E0 + a⟨Z⟩ + b⟨X⟩ + c⟨Y⟩</text>
+<text x="615" y="164" class="t t-xs" text-anchor="middle">gradiente: parameter shift</text>
+<text x="615" y="188" class="t t-xs" text-anchor="middle">dE/dθ = [E(θ+π/2) − E(θ−π/2)] / 2</text>
+<text x="615" y="212" class="t t-xs" text-anchor="middle">elige ángulos nuevos</text>
+<line x1="332" y1="130" x2="468" y2="130" style="stroke:var(--ink);stroke-width:2.2" marker-end="url(#f124-m)"/>
+<text x="400" y="120" class="t t-xs t-b" text-anchor="middle">energías</text>
+<line x1="468" y1="200" x2="332" y2="200" style="stroke:var(--ink);stroke-width:2.2" marker-end="url(#f124-m)"/>
+<text x="400" y="222" class="t t-xs t-b" text-anchor="middle">ángulos θ</text>
+<text x="400" y="306" class="t t-b" text-anchor="middle">repetir hasta que la energía deje de bajar</text>
+<text x="400" y="338" class="t t-m" text-anchor="middle">Cada vuelta: muchos tiros por término. Ruido de muestreo ≈ 1/√tiros.</text>
+</svg></div><figcaption><b>El ciclo de un algoritmo variacional.</b> A la izquierda, el chip cuántico: prepara el estado con un circuito corto de ángulos <span class="math">\theta</span> y mide los términos del hamiltoniano. A la derecha, la computadora clásica: suma las energías medidas, calcula cómo cambiarlas y propone nuevos ángulos. Una flecha vuelve del lado clásico al cuántico. Debajo, la cuenta: cada vuelta cuesta muchos tiros por término.</figcaption></figure><div class="prose"><p>El laboratorio hace el ciclo completo con un solo qubit, para ver el mecanismo sin la maquinaria:</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>VQE de juguete: ajusta los ángulos de un circuito para minimizar la energía de una molécula de dos niveles</h3></div><p class="hint">Una «molécula» de dos niveles con <span class="math">H = E_0 I + aZ + bX + cY</span> (números inventados) y un circuito de dos ángulos. El gradiente se mide con la regla de desplazamiento de parámetro. El estado base exacto tiene energía <span class="math">-0{,}84159</span>. Prueba con tiros infinitos y con 100: con pocos tiros el optimizador no baja del ruido de muestreo.</p><style>
+[id="12-lab-2"] .cq12l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="12-lab-2"] .cq12l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="12-lab-2"] .cq12l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="12-lab-2"] .cq12l2-sc{overflow-x:auto}
+[id="12-lab-2"] .cq12l2-sc svg{display:block;width:100%;height:auto}
+</style>
+<div class="opciones">
+  <label>Ángulo θ de Ry: <output id="cq12l2-tv">40</output>°
+    <input type="range" id="cq12l2-t" min="0" max="180" value="40" step="1">
+  </label>
+  <label>Ángulo φ de Rz: <output id="cq12l2-pv">60</output>°
+    <input type="range" id="cq12l2-p" min="0" max="359" value="60" step="1">
+  </label>
+  <label>Tamaño del paso (tasa de aprendizaje): <output id="cq12l2-lv">1,0</output>
+    <input type="range" id="cq12l2-l" min="1" max="20" value="10" step="1">
+  </label>
+  <label>Tiros por medición:
+    <select id="cq12l2-s">
+      <option value="0" selected>Infinitos (valor exacto)</option>
+      <option value="1000">1000</option>
+      <option value="100">100</option>
+    </select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="cq12l2-paso">Un paso de gradiente</button>
+  <button type="button" id="cq12l2-var">Correr 40 pasos</button>
+  <button type="button" id="cq12l2-ini">Reiniciar</button>
+</div>
+<div class="cq12l2-pan">
+  <div class="cq12l2-caja"><span class="cq12l2-rot">Paisaje de energía E(θ, φ) y el camino del optimizador</span><div class="cq12l2-sc" id="cq12l2-map"></div>
+    <div class="legend"><span><i style="background:hsl(215 70% 30%)"></i>energía baja</span><span><i style="background:hsl(40 85% 78%)"></i>energía alta</span><span><i style="background:var(--warm)"></i>camino</span></div></div>
+  <div class="cq12l2-caja"><span class="cq12l2-rot">Energía en cada iteración</span><div class="cq12l2-sc" id="cq12l2-curva"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>energía medida</span><span><i style="background:var(--good)"></i>energía exacta del estado base</span></div></div>
+</div>
+<div class="readout texto" id="cq12l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Molécula de dos niveles (un qubit) con el hamiltoniano H = E0·I + a·Z + b·X + c·Y, con E0 = −0,40, a = 0,35, b = 0,25 y c = 0,10 (números de juguete, no una molécula real). El circuito de prueba es Ry(θ) y luego Rz(φ) sobre |0⟩, y la energía es E(θ, φ) = E0 + a·cos θ + sin θ·(b·cos φ + c·sin φ). El gradiente usa la regla de desplazamiento de parámetro (parameter shift): dE/dθ = [E(θ + π/2) − E(θ − π/2)] / 2, que se mide con el mismo circuito corrido dos veces. Con pocos tiros cada energía sale con ruido de muestreo y el optimizador se menea alrededor del mínimo.</p></div><div class="prose"><p>Los <b>límites</b> son reales, y el ciclo clásico-cuántico los hereda:</p><ul><li><b>Ruido de muestreo.</b> Cada energía se estima con un número finito de tiros, y la precisión mejora solo como <span class="math">1/\sqrt{\text{tiros}}</span>. Para la precisión que se pide en química hacen falta muchísimos tiros por iteración.</li><li><b>Mesetas áridas</b> (<i>barren plateaus</i>). En muchos circuitos de prueba, el gradiente se hace <b>exponencialmente pequeño</b> con el número de qubits (<a href="https://arxiv.org/abs/1803.11173" target="_blank" rel="noopener">McClean y otros, 2018</a>), y el optimizador no tiene hacia dónde ir. Escoger un ansatz que lo evite es un tema abierto.</li><li><b>Ruido del dispositivo.</b> Los errores de compuerta cambian el estado y el valor que se mide; ajustar los ángulos puede compensar una parte, pero no todo.</li><li><b>Sin ventaja demostrada.</b> Según las fuentes primarias que cita este curso, no hay una demostración de que un algoritmo variacional en una máquina ruidosa le gane a lo mejor que hace un computador clásico en un problema útil (si hay anuncios posteriores, consulta la fuente del fabricante). Siguen siendo una forma de <b>explorar</b> qué hacen estas máquinas, no una aplicación probada.</li></ul></div></section>
+<section><h2>Ventaja cuántica: los experimentos de muestreo y la discusión sobre ellos</h2><div class="prose"><p>La <b>ventaja cuántica</b> (<i>quantum advantage</i>; antes se decía <i>quantum supremacy</i>, «supremacía») es el punto en que una máquina cuántica hace una tarea que ningún computador clásico puede hacer en un tiempo razonable. La prueba más fácil de diseñar es un problema <b>inútil pero difícil de simular</b>: muestrear las salidas de un circuito aleatorio.</p><ul><li><b>Google Sycamore, 2019</b> (<a href="https://www.nature.com/articles/s41586-019-1666-5" target="_blank" rel="noopener"><i>Nature</i> 574, 505</a>). Un chip superconductor de 53 qubits corrió circuitos aleatorios y muestreó sus salidas en unos 200 segundos, un cálculo que Google estimó en unos 10 000 años para el mejor supercomputador clásico de entonces. La fidelidad total del circuito era bajísima, de alrededor de 0,2 %: el presupuesto de errores del capítulo 10 en acción, que se aceptó: la fidelidad se estimó con <b>XEB</b> (<i>cross-entropy benchmarking</i>), una cantidad que compara las salidas medidas con las que predice una simulación.</li><li><b>La respuesta de IBM</b> (<a href="https://arxiv.org/abs/1910.09534" target="_blank" rel="noopener">artículo</a>). Un grupo de IBM argumentó que, usando también el disco del supercomputador, la simulación clásica tomaba <b>días</b>, no milenios. Después, otros grupos simularon circuitos de Sycamore con redes de tensores en un pequeño clúster de 60 GPU (<i>graphics processing unit</i>, tarjeta gráfica), con una fidelidad mayor que la del experimento (<a href="https://arxiv.org/abs/2103.03074" target="_blank" rel="noopener">Pan y Zhang</a>).</li><li><b>Jiuzhang, 2020</b> (<a href="https://arxiv.org/abs/2012.01625" target="_blank" rel="noopener">artículo</a>). Un experimento con <b>fotones</b> (<b>muestreo de bosones gaussianos</b>, <i>Gaussian boson sampling</i>: se inyecta luz en una red de espejos y se registra en qué salidas aparecen los fotones, una distribución muy difícil de calcular clásicamente) que detectó hasta 76 fotones, basado en la idea de Aaronson y Arkhipov (<a href="https://arxiv.org/abs/1011.3245" target="_blank" rel="noopener">artículo</a>).</li></ul><p>La lección no es que los experimentos fueran falsos, sino que la <b>ventaja es una frontera móvil</b>: los algoritmos clásicos mejoran cuando aparece un desafío, y los experimentos con mucho ruido son los más fáciles de alcanzar clásicamente. Pasó algo parecido con una propuesta de aceleración exponencial para sistemas de recomendación, que se <b>desmontó</b> con un algoritmo clásico inspirado en ella (<a href="https://arxiv.org/abs/1807.04271" target="_blank" rel="noopener">Tang, 2018</a>), y con un experimento de IBM de 2023 sobre «utilidad» en un chip con ruido (<a href="https://www.nature.com/articles/s41586-023-06096-3" target="_blank" rel="noopener">Kim y otros</a>), que simulaciones clásicas con redes de tensores reprodujeron (<a href="https://arxiv.org/abs/2306.14887" target="_blank" rel="noopener">Tindall y otros</a>).</p><p>Tres cosas hay que separar al leer un titular:</p><ol class="steps"><li><span><b>Muestreo contra utilidad.</b> Un problema construido para ser difícil de simular no tiene aplicación; si sirve para algo útil es otra pregunta.</span></li><li><span><b>Ventaja contra el mejor clásico.</b> Tiene que compararse con el mejor algoritmo clásico, no con uno ingenuo, y esa comparación se puede quedar vieja.</span></li><li><span><b>Con o sin corrección de errores.</b> Las ventajas más sólidas (Shor, simulación de materia) esperan a los qubits lógicos.</span></li></ol></div><figure class="fig fig-comparacion" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:700px" role="img" aria-label="Tres columnas según cuánta ventaja se espera. Izquierda, en verde: ventaja esperada con corrección de errores, con factorizar con Shor, simular moléculas grandes y dinámica de materiales. Centro, en ámbar: se discute, con muestreo de circuitos aleatorios, algoritmos variacionales y utilidad con ruido y aprendizaje de máquina cuántico. Derecha, en rojo: casi seguro no hay ventaja general, con acelerar todo, resolver NP-completos, reemplazar la nube y buscar sin estructura mejor que la raíz cuadrada. Una flecha en la parte inferior va de más seguro a menos seguro." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f125-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f125-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f125-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f125-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f125-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">¿DÓNDE SE ESPERA VENTAJA CUÁNTICA?</text>
+<rect x="20" y="50" width="244" height="280" rx="12" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="142" y="82" class="t t-b" text-anchor="middle">Se espera, con corrección</text>
+<text x="142" y="120" class="t t-xs" text-anchor="middle">Shor: factorizar</text>
+<text x="142" y="146" class="t t-xs" text-anchor="middle">y logaritmo discreto</text>
+<text x="142" y="198" class="t t-xs" text-anchor="middle">Simular moléculas</text>
+<text x="142" y="224" class="t t-xs" text-anchor="middle">grandes y correlacionadas</text>
+<text x="142" y="276" class="t t-xs" text-anchor="middle">Dinámica de materiales</text>
+<rect x="278" y="50" width="244" height="280" rx="12" style="fill:#fbf1d2;stroke:#c99a14;stroke-width:2"/>
+<text x="400" y="82" class="t t-b" text-anchor="middle">Se discute</text>
+<text x="400" y="120" class="t t-xs" text-anchor="middle">Muestreo de circuitos</text>
+<text x="400" y="146" class="t t-xs" text-anchor="middle">aleatorios (Sycamore)</text>
+<text x="400" y="198" class="t t-xs" text-anchor="middle">Algoritmos variacionales</text>
+<text x="400" y="224" class="t t-xs" text-anchor="middle">(VQE, QAOA)</text>
+<text x="400" y="276" class="t t-xs" text-anchor="middle">Utilidad con ruido</text>
+<rect x="536" y="50" width="244" height="280" rx="12" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="658" y="82" class="t t-b" text-anchor="middle">Casi seguro que no</text>
+<text x="658" y="120" class="t t-xs" text-anchor="middle">Acelerar todo</text>
+<text x="658" y="172" class="t t-xs" text-anchor="middle">Resolver NP-completos</text>
+<text x="658" y="198" class="t t-xs" text-anchor="middle">en tiempo polinomial</text>
+<text x="658" y="250" class="t t-xs" text-anchor="middle">Reemplazar la nube</text>
+<text x="658" y="276" class="t t-xs" text-anchor="middle">ni los computadores</text>
+<line x1="60" y1="360" x2="740" y2="360" style="stroke:var(--muted);stroke-width:2" marker-end="url(#f125-m)"/>
+<text x="60" y="385" class="t t-xs t-b t-m" text-anchor="start">más sólido</text>
+<text x="740" y="385" class="t t-xs t-b t-m" text-anchor="end">menos sólido</text>
+</svg></div><figcaption><b>Dónde se espera ventaja.</b> Tres zonas: problemas donde se espera ventaja con corrección de errores (factorizar, simular química grande), problemas donde se discute (muestreo, optimización variacional, aprendizaje) y problemas donde casi seguro no hay ventaja general (acelerar todo, resolver problemas NP-completos, reemplazar la nube). Los problemas <b>NP</b> (<i>nondeterministic polynomial time</i>) son aquellos cuya respuesta se verifica rápido, en tiempo polinomial; los <b>NP-completos</b> son los más difíciles de esa clase, y de ninguno se conoce cómo hallar la respuesta así de rápido. Cada zona lleva ejemplos.</figcaption></figure></section>
+<section><h2>Simulación de sistemas cuánticos: química y materiales</h2><div class="prose"><p>La idea original de Feynman en 1981 (<a href="01-por-que-cuantica.html">capítulo 1</a>) fue simular sistemas cuánticos con otro sistema cuántico. Un solo electrón de una molécula tiene dos estados; con <span class="math">n</span> electrones el estado vive en <span class="math">2^n</span> dimensiones, y la simulación clásica exacta se vuelve imposible muy pronto. Un computador cuántico <b>habla el mismo idioma</b>: <span class="math">n</span> qubits representan <span class="math">n</span> de esos niveles sin explosión.</p><p>Las aplicaciones más estudiadas son:</p><ul><li><b>Química.</b> Energías de moléculas y de reacciones: catalizadores, baterías, fertilizantes. El caso estrella es la <b>nitrogenasa</b>, la enzima que fija nitrógeno y cuyo centro activo (FeMoco) resiste a los métodos clásicos (<a href="https://arxiv.org/abs/1605.03590" target="_blank" rel="noopener">Reiher y otros, 2017</a>). Las estimaciones de recursos para ese tipo de problema con corrección de errores, como la de <a href="https://arxiv.org/abs/2011.03494" target="_blank" rel="noopener">Lee y otros, 2021</a>, hablan de <b>millones de qubits físicos</b> y días de cálculo: son cuentas, no demostraciones.</li><li><b>Materiales y física.</b> Modelos de electrones en materiales (superconductividad a alta temperatura, magnetismo). La simulación de <b>dinámica</b> (cómo evoluciona un sistema en el tiempo) es el caso en que la ventaja se espera más clara.</li></ul><p>Una razón de cautela: los métodos clásicos <b>también mejoran</b> (redes de tensores, teoría del funcional de la densidad), y algunos problemas considerados difíciles se simularon bien. La ventaja de la simulación cuántica existe en teoría y en estimaciones, y se espera para las moléculas <b>más grandes y correlacionadas</b>; el hardware que lo logre necesita corrección de errores a escala.</p></div></section>
+<section><h2>Lo que no va a hacer: acelerar todo, reemplazar la nube o resolver NP-completos</h2><div class="prose"><p>Los titulares exageran, y este curso termina con una lista de cosas que la computación cuántica <b>no</b> hace:</p><ul><li><b>No acelera todo.</b> Solo da ventaja en problemas con <b>estructura</b> que un algoritmo cuántico pueda explotar (periodicidad en Shor, simulación de sistemas cuánticos). Para la búsqueda sin estructura, Grover da una mejora <b>cuadrática</b> y no se puede hacer mejor (<a href="07-grover.html">capítulo 7</a>; <a href="https://arxiv.org/abs/quant-ph/9701001" target="_blank" rel="noopener">Bennett y otros, 1997</a>).</li><li><b>No resuelve los problemas NP-completos de forma eficiente</b> (hasta donde se sabe). Se cree que la clase de problemas que resuelve un computador cuántico en tiempo polinomial con error acotado, <b>BQP</b> (<i>bounded-error quantum polynomial time</i>), no contiene a los NP-completos; y Grover solo baja de <span class="math">2^n</span> a <span class="math">2^{n/2}</span>, que sigue siendo exponencial. Ver <a href="https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html" target="_blank" rel="noopener">Teoría de la computación, cap. 11</a> y <a href="https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html" target="_blank" rel="noopener">cap. 12</a>. La idea de «probar todas las respuestas a la vez» es un error: la medición solo da <b>una</b> salida.</li><li><b>No reemplaza al computador ni a la nube.</b> No es mejor para abrir una página, correr una base de datos o servir una aplicación, tareas dominadas por mover datos y no por una estructura matemática. Los computadores cuánticos serán <b>aceleradores</b> especializados al lado de los clásicos, a los que se llega por la nube, como una GPU.</li><li><b>No rompe todo el cifrado.</b> Rompe la criptografía de clave pública de hoy (RSA, el cifrado de clave pública más extendido; curvas elípticas; Diffie-Hellman) y debilita la simétrica a la mitad de los bits (<a href="https://aaramirez.github.io/criptografia/12-poscuantica.html" target="_blank" rel="noopener">Criptografía, cap. 12</a>): la respuesta es migrar a algoritmos poscuánticos.</li><li><b>No es magia con los datos.</b> Cargar un vector grande de datos clásicos en un estado cuántico cuesta tanto como leerlo, y por eso muchas «aceleraciones» de aprendizaje de máquina se desvanecen al contar la entrada y la salida.</li><li><b>No llega mañana.</b> Pasar de cientos de qubits ruidosos a millones de físicos o miles de lógicos es una ingeniería enorme. Nadie sabe cuándo, y la corrección de errores avanza por pasos: el chip Willow mostró el primer paso necesario (error lógico que baja al agrandar el código), no la meta.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Un telescopio espacial no es un mejor telescopio terrestre: es un instrumento para mirar lo que desde la Tierra no se puede ver. Un computador cuántico será igual: no corre más rápido los mismos programas, sino que hace posibles unas pocas tareas con estructura cuántica (factorizar, simular una molécula) que un computador clásico no puede, y para todo lo demás seguiremos usando los de siempre.</p></div><div class="prose"><p>Dos prácticas cierran la parte técnica del curso. La primera es corta y en el navegador: compara el circuito de Bell con el del <a href="05-entrelazamiento.html">capítulo 5</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Arma el circuito de Bell en Quirk y compáralo con el del curso</h3></div><p><b>Quirk</b> (<code>https://algassert.com/quirk</code>) es el simulador público, gratuito y sin registro, de Craig Gidney. Aquí se usa para ver el circuito de Bell del capítulo 5 con otra herramienta.</p><ol class="steps"><li><span>Abre <a href="https://algassert.com/quirk#circuit={%22cols%22:[[%22H%22],[%22%E2%80%A2%22,%22X%22]]}" target="_blank" rel="noopener">este circuito de Quirk</a>: una <span class="math">H</span> sobre el primer cable y una CNOT con el control (el punto) en el primer cable y el objetivo (la X rodeada por un círculo) en el segundo. Si prefieres armarlo a mano, arrastra la <span class="math">H</span> al primer cable y la CNOT desde la caja de herramientas.</span></li><li><span>A la derecha, el cuadro «Final amplitudes» muestra una casilla por cada estado base de dos qubits. Solo dos tienen un círculo lleno: las de <span class="math">|00\rangle</span> y <span class="math">|11\rangle</span>, del mismo tamaño y con la misma fase.</span></li><li><span>Agrega una medición al final de cada cable (el icono del medidor, en la caja de herramientas) y mira que los dos cables siempre marcan lo mismo.</span></li><li><span>Abre el <a href="04-varios-qubits.html">laboratorio de Bell del capítulo 4</a>, arma <span class="math">H</span> y CNOT, y compara.</span></li></ol><p><b>Qué observar:</b> las <b>mismas correlaciones</b> en los dos simuladores: <span class="math">P(00) = P(11) = 0{,}5</span> y cero para <span class="math">|01\rangle</span> y <span class="math">|10\rangle</span>, es decir, el estado <span class="math">\frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)</span>. Lo que cambia es la <b>forma de mostrarlo</b>: Quirk dibuja las amplitudes como círculos con una flecha de fase en lugar de barras con color, y su primer qubit va arriba, como en el curso. En el estado de Bell el orden de los bits no importa; en estados como <span class="math">|01\rangle</span> conviene comprobar cuál cable es cuál.</p></div><div class="prose"><p>La segunda vuelve a Qiskit y reúne tres capítulos en una sola corrida: el Grover del <a href="07-grover.html">capítulo 7</a>, el ruido del <a href="10-ruido-y-decoherencia.html">capítulo 10</a> y la conectividad de este capítulo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre Grover en el simulador local con y sin ruido, y en un chip de conectividad en línea</h3></div><p>Con la misma carpeta <code>cuantica</code>, Qiskit y el simulador local (<code>pip install qiskit qiskit-aer</code>; ya los tienes si hiciste el <a href="10-ruido-y-decoherencia.html">capítulo 10</a>). El script <b>importa el circuito y el modelo de ruido de <code>grover_ruido.py</code></b>, el archivo de la práctica del capítulo 10: déjalo en la misma carpeta. Es el Grover de tres qubits con <span class="math">|101\rangle</span> marcado y dos iteraciones, con ruido despolarizante: <span class="math">p_2</span> en cada compuerta de dos qubits y <span class="math">p_2/10</span> en las de uno. Lo corre en un chip con todos los qubits conectados y en uno con conexiones en línea (<span class="math">q_0</span>–<span class="math">q_1</span>–<span class="math">q_2</span>). Crea <code>grover_chip.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Grover de 3 qubits (|101&gt;, 2 iteraciones): simulador ideal, con ruido y con ruido en un chip en linea."""</span>
+<span class="ln">from qiskit import transpile</span>
+<span class="ln">from qiskit.transpiler import CouplingMap</span>
+<span class="ln">from qiskit_aer import AerSimulator</span>
+<span class="ln"></span>
+<span class="ln">from grover_ruido import BASE, MARCADO, grover, modelo_de_ruido   # el circuito y el ruido del capitulo 10</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def correr(red, p2):</span>
+<span class="ln">    qc = transpile(grover(2), basis_gates=BASE, coupling_map=red,</span>
+<span class="ln">                   optimization_level=1, seed_transpiler=42)</span>
+<span class="ln">    sim = AerSimulator(noise_model=modelo_de_ruido(p2)) if p2 else AerSimulator()</span>
+<span class="ln">    cuentas = sim.run(qc, shots=1000, seed_simulator=42).result().get_counts()</span>
+<span class="ln">    return qc, cuentas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    redes = {"completa": CouplingMap.from_full(3), "linea": CouplingMap.from_line(3)}</span>
+<span class="ln">    print("chip      ruido p2   CNOT  profundidad   |101&gt; de 1000")</span>
+<span class="ln">    for nombre, red in redes.items():</span>
+<span class="ln">        for p2 in (0, 0.005, 0.02):</span>
+<span class="ln">            qc, c = correr(red, p2)</span>
+<span class="ln">            print(f"{nombre:9s} {p2:8.3f}  {qc.count_ops().get('cx', 0):5d}  {qc.depth():10d}   {c.get(MARCADO, 0):11d}")</span>
+<span class="ln">    _, c = correr(redes["linea"], 0.005)</span>
+<span class="ln">    print("histograma (linea, p2 = 0,005):", dict(sorted(c.items())))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 25 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ejecútalo (con el entorno virtual activo):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python grover_chip.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/cuantica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 grover_chip.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué observar: con Qiskit 2.6 y Aer 0.18, y semilla fija, sale esta tabla.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">chip      ruido p2   CNOT  profundidad   |101&gt; de 1000</span>
+<span class="ln">completa     0.000     24          63           963</span>
+<span class="ln">completa     0.005     24          63           866</span>
+<span class="ln">completa     0.020     24          63           624</span>
+<span class="ln">linea        0.000     45          96           963</span>
+<span class="ln">linea        0.005     45          96           800</span>
+<span class="ln">linea        0.020     45          96           488</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sin ruido el histograma tiene una barra alta en <code>101</code> (963 de 1000; la probabilidad teórica es 94,5 %). Con ruido, las otras siete barras dejan de ser casi cero, porque cada error reparte probabilidad entre los demás estados. Y en la línea el circuito necesita <b>45 CNOT en vez de 24</b>: la Toffoli entre <span class="math">q_0</span> y <span class="math">q_2</span> pide SWAP, y a igual error por compuerta quedan 800 aciertos y no 866 (con <span class="math">p_2 = 2\,\%</span>, 488 y no 624). Es el costo de la conectividad <b>medido</b> con el simulador. Cambia <code>grover(2)</code> por <code>grover(1)</code> o <code>grover(3)</code> en la función <code>correr</code> y mira cómo se mueve el punto en que el ruido supera lo que gana el algoritmo.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La ventaja cuántica depende <b>del problema y de la tasa de error</b>: no es un computador más rápido para todo. Cada tecnología de hardware (superconductores, iones, átomos neutros, fotones) cumple distinto los criterios de DiVincenzo, y la conectividad limitada agrega compuertas SWAP que el ruido castiga. Mientras no haya corrección de errores a escala, la era NISQ ofrece <b>experimentos</b> y exploración (algoritmos variacionales, muestreo), no aplicaciones comprobadas; y cuando llegue, la ventaja se espera en pocos problemas con estructura: factorizar, simular moléculas y materiales. Para todo lo demás, el computador clásico seguirá siendo la herramienta.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál de los criterios de DiVincenzo pesa más para los circuitos superconductores, y por qué?</summary><p>La <b>coherencia</b>: los qubits viven decenas a cientos de microsegundos, y lo que importa es cuántas compuertas caben en ese tiempo. Se compensa con compuertas muy rápidas (decenas de nanosegundos) y de fidelidad alta.</p></details><details><summary>¿Qué tecnología tiene conectividad casi total y cuál es su costo?</summary><p>Los <b>iones atrapados</b>: casi cada ion puede interactuar con casi cualquier otro de la cadena, y la fidelidad es muy alta, pero las compuertas son miles de veces más lentas que en los superconductores y escalar la trampa es difícil.</p></details><details><summary>Una CNOT entre dos qubits a distancia 4 en un chip en línea, ¿cuántas CNOT cuesta en total?</summary><p>Hacen falta <span class="math">d - 1 = 3</span> SWAP, de tres CNOT cada uno, y luego la CNOT: <span class="math">3 \cdot 3 + 1 = 10</span> CNOT (y los qubits quedan movidos de lugar).</p></details><details><summary>¿Por qué VQE es un algoritmo «híbrido»?</summary><p>Porque reparte el trabajo: el chip cuántico prepara un estado de prueba y mide la energía, y una computadora clásica ajusta los ángulos con esos números hasta minimizarla. El circuito cuántico es corto, para caber en una máquina ruidosa.</p></details><details><summary>¿Por qué la respuesta de IBM a Sycamore (2019) no significa que el experimento fuera falso?</summary><p>Porque cuestionó el <b>tiempo clásico</b> estimado (días, no 10 000 años), no la medición. La ventaja cuántica es una frontera móvil que los algoritmos clásicos pueden recorrer, y exige compararse con el mejor método clásico disponible.</p></details><details><summary>¿Por qué un computador cuántico no resuelve los problemas NP-completos «probando todas las respuestas a la vez»?</summary><p>Porque al medir se obtiene <b>una</b> sola salida, con probabilidades que dependen de la interferencia. Habría que hacer que las respuestas correctas se refuercen, y para los NP-completos no se conoce cómo (Grover solo da mejora cuadrática, que sigue siendo exponencial).</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo se conectan entre sí varios chips cuánticos (los criterios 6 y 7 de DiVincenzo) y qué es una interconexión cuántica?<small>Pista: busca «quantum interconnect modular quantum computer entanglement distribution».</small></li><li>¿Qué es la trotterización y cuántas compuertas cuesta simular la evolución de un hamiltoniano durante un tiempo dado?<small>Pista: busca «Trotter-Suzuki product formula Hamiltonian simulation gate count».</small></li><li>¿Qué son los qubits topológicos y por qué se espera que tengan menos errores?<small>Pista: busca «topological qubit Majorana anyons Kitaev».</small></li><li>¿Qué mide el volumen cuántico, cómo se calcula y qué límites tiene frente a otras pruebas de rendimiento?<small>Pista: busca «quantum volume definition IBM mirror circuits benchmarking limits».</small></li><li>¿Qué plazos dan los fabricantes para llegar a qubits lógicos útiles, y qué parte de esos plazos se puede comprobar?<small>Pista: busca «quantum hardware roadmap logical qubits» y lee la fuente primaria de cada empresa, no la noticia.</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://arxiv.org/abs/quant-ph/0002077" target="_blank" rel="noopener">The Physical Implementation of Quantum Computation <small>DiVincenzo, 2000, los siete criterios</small></a><a class="vid" href="https://arxiv.org/abs/1801.00862" target="_blank" rel="noopener">Quantum Computing in the NISQ era and beyond <small>Preskill, 2018, el artículo que bautizó la era</small></a><a class="vid" href="https://www.nature.com/articles/s41586-019-1666-5" target="_blank" rel="noopener">Quantum supremacy using a programmable superconducting processor <small>Arute y otros, <i>Nature</i>, 2019, Sycamore</small></a><a class="vid" href="https://arxiv.org/abs/2408.13687" target="_blank" rel="noopener">Quantum error correction below the surface code threshold <small>Google Quantum AI, 2024, el chip Willow</small></a><a class="vid" href="https://arxiv.org/abs/2312.03982" target="_blank" rel="noopener">Logical quantum processor based on reconfigurable atom arrays <small>Bluvstein y otros, el experimento con átomos neutros</small></a><a class="vid" href="https://arxiv.org/abs/2106.14734" target="_blank" rel="noopener">Strong quantum computational advantage using a superconducting quantum processor <small>Wu y otros, 2021, otro muestreo con superconductores (Zuchongzhi)</small></a><a class="vid" href="https://arxiv.org/abs/1803.11173" target="_blank" rel="noopener">Barren plateaus in quantum neural network training landscapes <small>McClean y otros, 2018</small></a><a class="vid" href="https://arxiv.org/abs/quant-ph/9701001" target="_blank" rel="noopener">Strengths and Weaknesses of Quantum Computing <small>Bennett, Bernstein, Brassard y Vazirani, 1997, por qué Grover es óptimo</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="12-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const azar=(function(semilla){let a=semilla>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};})(42);
+const N=6;
+const fx=(v,d)=>v.toFixed(d).replace('.',',');
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+// ---- circuitos: listas de pares (a, b) de compuertas de dos qubits ----
+const CIRC={
+  cadena:[[0,1],[1,2],[2,3],[3,4],[4,5]],
+  estrella:[[0,1],[0,2],[0,3],[0,4],[0,5]],
+  qft:(function(){const l=[];for(let j=0;j<5;j++)for(let k=j+1;k<5;k++)l.push([j,k]);return l;})(),
+  toffoli:[[3,5],[0,5],[3,5],[0,5],[0,3],[0,3]],
+  azar:(function(){const l=[];while(l.length<12){const a=Math.floor(azar()*N),b=Math.floor(azar()*N);if(a!==b)l.push([a,b]);}return l;})()
+};
+const NOMC={cadena:'GHZ en cadena',estrella:'GHZ en estrella',qft:'QFT de 5 qubits',toffoli:'Toffoli',azar:'12 CNOT al azar'};
+// ---- chips ----
+function aristas(r){
+  const e=[];
+  if(r==='linea'||r==='anillo')for(let i=0;i<5;i++)e.push([i,i+1]);
+  if(r==='anillo')e.push([5,0]);
+  if(r==='rejilla')[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]].forEach(x=>e.push(x));
+  if(r==='completa')for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)e.push([i,j]);
+  return e;
+}
+function posiciones(r){
+  const P=[];
+  if(r==='linea'){for(let i=0;i<N;i++)P.push([36+i*50,110]);}
+  else if(r==='rejilla'){for(let i=0;i<N;i++)P.push([70+(i%3)*100,70+Math.floor(i/3)*90]);}
+  else{for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;P.push([160+Math.cos(a)*85,115+Math.sin(a)*85]);}}
+  return P;
+}
+function vecinos(r){const v=[];for(let i=0;i<N;i++)v.push([]);aristas(r).forEach(e=>{v[e[0]].push(e[1]);v[e[1]].push(e[0]);});return v;}
+function camino(v,a,b){ // BFS: lista de qubits físicos de a a b
+  const prev=new Array(N).fill(-1),vis=new Array(N).fill(false);const q=[a];vis[a]=true;
+  while(q.length){const x=q.shift();if(x===b)break;v[x].forEach(y=>{if(!vis[y]){vis[y]=true;prev[y]=x;q.push(y);}});}
+  const p=[];let x=b;while(x!==-1){p.unshift(x);x=prev[x];}return p;
+}
+// ---- enrutador voraz: devuelve la lista de eventos ----
+function enruta(circ,red){
+  const v=vecinos(red);
+  const lay=[];for(let i=0;i<N;i++)lay.push(i);       // lay[lógico] = físico
+  const inv=lay.slice();                                // inv[físico] = lógico
+  const ev=[];
+  circ.forEach((g,gi)=>{
+    let pa=lay[g[0]],pb=lay[g[1]];
+    const cam=camino(v,pa,pb);
+    for(let s=0;s<cam.length-2;s++){
+      const x=cam[s],y=cam[s+1],lx=inv[x],ly=inv[y];
+      lay[lx]=y;lay[ly]=x;inv[x]=ly;inv[y]=lx;
+      ev.push({t:'swap',f:[x,y],gate:gi,lay:lay.slice()});
+    }
+    ev.push({t:'cx',f:[lay[g[0]],lay[g[1]]],gate:gi,lay:lay.slice()});
+  });
+  return ev;
+}
+function profundidad(ev,hasta){ // asigna capas ASAP; el SWAP son 3 capas seguidas
+  const t=new Array(N).fill(0);
+  for(let i=0;i<hasta;i++){const e=ev[i],c=e.t==='swap'?3:1,s=Math.max(t[e.f[0]],t[e.f[1]]);t[e.f[0]]=s+c;t[e.f[1]]=s+c;}
+  return Math.max.apply(null,t);
+}
+function profLogica(circ){
+  const t=new Array(N).fill(0);
+  circ.forEach(g=>{const s=Math.max(t[g[0]],t[g[1]]);t[g[0]]=s+1;t[g[1]]=s+1;});
+  return Math.max.apply(null,t);
+}
+let k=0,EV=[];
+function recalcula(){
+  EV=enruta(CIRC[$('#cq12l1-c').value],$('#cq12l1-r').value);
+  const sl=$('#cq12l1-k');sl.max=String(EV.length);if(k>EV.length)k=EV.length;sl.value=String(k);
+}
+function chipSvg(red,ev){
+  const P=posiciones(red),E=aristas(red);
+  const lay=ev.length&&k>0?ev[k-1].lay:[0,1,2,3,4,5];
+  const inv=new Array(N);lay.forEach((f,l)=>{inv[f]=l;});
+  const act=k>0?ev[k-1]:null;
+  let s='<svg viewBox="0 0 320 230" role="img" aria-label="Chip de seis qubits con la conectividad elegida y el qubit lógico que hay en cada nodo">';
+  E.forEach(e=>{
+    const a=P[e[0]],b=P[e[1]];
+    const on=act&&((act.f[0]===e[0]&&act.f[1]===e[1])||(act.f[0]===e[1]&&act.f[1]===e[0]));
+    s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" style="stroke:'+(on?(act.t==='swap'?'var(--warm)':'var(--accent)'):'var(--line)')+';stroke-width:'+(on?5:2)+'"/>';
+  });
+  for(let i=0;i<N;i++){
+    const on=act&&(act.f[0]===i||act.f[1]===i);
+    s+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="19" style="fill:'+(on?(act.t==='swap'?'var(--warm-soft)':'var(--accent-soft)'):'var(--card)')+';stroke:var(--ink);stroke-width:1.6"/>';
+    s+=el('text',{x:P[i][0],y:P[i][1]+4,'text-anchor':'middle',style:'font:700 12px var(--f-mono);fill:var(--ink)'},'L'+inv[i]);
+    s+=el('text',{x:P[i][0],y:P[i][1]+34,'text-anchor':'middle',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},'físico '+i);
+  }
+  return s+'</svg>';
+}
+function listaSvg(ev){
+  const W=320,h=16,H=Math.max(40,ev.length*h+8);
+  let s='<svg viewBox="0 0 '+W+' '+Math.min(H,16*28+8)+'" role="img" aria-label="Lista de compuertas de dos qubits después de transpilar">';
+  const max=28;let ini=0;if(ev.length>max)ini=Math.max(0,Math.min(ev.length-max,k-14));
+  for(let i=ini;i<Math.min(ev.length,ini+max);i++){
+    const e=ev[i],y=(i-ini)*h+12,hecho=i<k,sw=e.t==='swap';
+    s+='<rect x="2" y="'+(y-11)+'" width="'+(W-4)+'" height="'+(h-2)+'" rx="3" style="fill:'+(i===k-1?(sw?'var(--warm-soft)':'var(--accent-soft)'):'none')+'"/>';
+    s+=el('text',{x:8,y:y,style:'font:500 10px var(--f-mono);fill:'+(hecho?'var(--ink)':'var(--muted)')+';opacity:'+(hecho?1:.6)},String(i+1).padStart(2,' ')+'  '+(sw?'SWAP':'CNOT')+'  físicos '+e.f[0]+' y '+e.f[1]+(sw?'  (3 CNOT)':''));
+  }
+  return s+'</svg>';
+}
+function actualiza(){
+  recalcula();
+  const c=$('#cq12l1-c').value,r=$('#cq12l1-r').value,circ=CIRC[c];
+  $('#cq12l1-kv').textContent=k+' de '+EV.length;
+  $('#cq12l1-chip').innerHTML=chipSvg(r,EV);
+  $('#cq12l1-lista').innerHTML=listaSvg(EV);
+  const swaps=EV.filter(e=>e.t==='swap').length,cxIni=circ.length,cxFin=cxIni+3*swaps;
+  const pIni=profLogica(circ),pFin=profundidad(EV,EV.length);
+  const t=$('#cq12l1-tab');t.textContent='';
+  const fila=(a,b,c2,d,cls)=>{const tr=document.createElement('tr');[a,b,c2,d].forEach((x,i)=>{const e=document.createElement(i===0&&a==='Medida'?'th':(a==='Medida'?'th':'td'));e.textContent=x;if(cls&&i===3)e.className=cls;tr.appendChild(e);});t.appendChild(tr);};
+  fila('Medida','Ideal','En el chip','Aumento');
+  fila('Compuertas de 2 qubits',String(cxIni),String(cxFin),swaps?'× '+fx(cxFin/cxIni,2):'× 1,00',swaps?'w':'');
+  fila('SWAP agregados','0',String(swaps),'+'+swaps,swaps?'w':'');
+  fila('Profundidad',String(pIni),String(pFin),'× '+fx(pFin/pIni,2),pFin>pIni?'w':'');
+  const o=$('#cq12l1-out');o.textContent='';const sp=document.createElement('span');
+  let m=NOMC[c]+' en un chip '+({linea:'en línea',anillo:'en anillo',rejilla:'de rejilla 2 × 3',completa:'completo'})[r]+': ';
+  if(swaps===0)m+='cada compuerta cae entre vecinos, así que no hace falta ningún SWAP y el circuito queda como estaba ('+cxIni+' compuertas de dos qubits, profundidad '+pIni+').';
+  else m+='el compilador agrega '+swaps+' SWAP ('+(3*swaps)+' CNOT más). Las compuertas de dos qubits pasan de '+cxIni+' a '+cxFin+' (× '+fx(cxFin/cxIni,2)+') y la profundidad de '+pIni+' a '+pFin+' (× '+fx(pFin/pIni,2)+'). Con un error de 0,5 % por CNOT, la fidelidad estimada baja de '+fx(100*Math.pow(0.995,cxIni),1)+' % a '+fx(100*Math.pow(0.995,cxFin),1)+' %.';
+  sp.textContent=m;o.appendChild(sp);
+}
+$('#cq12l1-c').addEventListener('change',()=>{k=0;actualiza();});
+$('#cq12l1-r').addEventListener('change',()=>{k=0;actualiza();});
+$('#cq12l1-k').addEventListener('input',()=>{k=parseInt($('#cq12l1-k').value,10);actualiza();});
+$('#cq12l1-sig').addEventListener('click',()=>{k=Math.min(EV.length,k+1);actualiza();});
+$('#cq12l1-fin').addEventListener('click',()=>{k=EV.length;actualiza();});
+$('#cq12l1-ini').addEventListener('click',()=>{k=0;actualiza();});
+actualiza();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="12-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const E0=-0.40,A=0.35,B=0.25,C=0.10,EMIN=E0-Math.sqrt(A*A+B*B+C*C);
+const TOPT=Math.acos(-A/Math.sqrt(A*A+B*B+C*C)),POPT=((Math.atan2(-C,-B)%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+const D=Math.PI/180;
+const fx=(v,d)=>v.toFixed(d).replace('.',',');
+const el=(c,a,t)=>{let s='<'+c;for(const k in a)s+=' '+k+'="'+a[k]+'"';return s+'>'+(t===undefined?'':t)+'</'+c+'>';};
+let rnd=null;
+function semilla(){let a=42>>>0;rnd=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+semilla();
+const energia=(t,p)=>E0+A*Math.cos(t)+Math.sin(t)*(B*Math.cos(p)+C*Math.sin(p));
+// valor esperado de un Pauli medido con S tiros (S = 0: exacto)
+function pauli(m,S){
+  if(!S)return m;
+  let uno=0;for(let i=0;i<S;i++)if(rnd()<(1+m)/2)uno++;
+  return 2*uno/S-1;
+}
+function medida(t,p,S){
+  const z=Math.cos(t),x=Math.sin(t)*Math.cos(p),y=Math.sin(t)*Math.sin(p);
+  return E0+A*pauli(z,S)+B*pauli(x,S)+C*pauli(y,S);
+}
+let th,ph,hist,cam;
+function ini(){
+  th=parseInt($('#cq12l2-t').value,10)*D;ph=parseInt($('#cq12l2-p').value,10)*D;
+  semilla();
+  const S=parseInt($('#cq12l2-s').value,10);
+  hist=[medida(th,ph,S)];cam=[[th,ph]];
+}
+function paso(){
+  const S=parseInt($('#cq12l2-s').value,10),lr=parseInt($('#cq12l2-l').value,10)/10;
+  const gt=(medida(th+Math.PI/2,ph,S)-medida(th-Math.PI/2,ph,S))/2;
+  const gp=(medida(th,ph+Math.PI/2,S)-medida(th,ph-Math.PI/2,S))/2;
+  th=th-lr*gt;ph=ph-lr*gp;
+  th=Math.max(0,Math.min(Math.PI,th));ph=((ph%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  hist.push(medida(th,ph,S));cam.push([th,ph]);
+}
+function color(e){
+  const u=Math.max(0,Math.min(1,(e-EMIN)/(E0+Math.sqrt(A*A+B*B+C*C)-EMIN)));
+  return 'hsl('+Math.round(215-175*u)+' '+Math.round(70+15*u)+'% '+Math.round(30+48*u)+'%)';
+}
+function mapaSvg(){
+  const W=330,H=270,m={l:34,r:8,t:8,b:30},nx=48,ny=24;
+  const X=p=>m.l+(W-m.l-m.r)*p/(2*Math.PI),Y=t=>m.t+(H-m.t-m.b)*t/Math.PI;
+  const cw=(W-m.l-m.r)/nx,ch=(H-m.t-m.b)/ny;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa de la energía en función de los dos ángulos y el camino que sigue el optimizador">';
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const p=(i+.5)*2*Math.PI/nx,t=(j+.5)*Math.PI/ny;
+    s+='<rect x="'+(m.l+i*cw).toFixed(1)+'" y="'+(m.t+j*ch).toFixed(1)+'" width="'+(cw+.4).toFixed(1)+'" height="'+(ch+.4).toFixed(1)+'" style="fill:'+color(energia(t,p))+'"/>';
+  }
+  [0,90,180,270,360].forEach(g=>{s+=el('text',{x:X(g*D),y:H-14,'text-anchor':'middle',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},g+'°');});
+  [0,90,180].forEach(g=>{s+=el('text',{x:m.l-4,y:Y(g*D)+3,'text-anchor':'end',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},g+'°');});
+  s+=el('text',{x:(W+m.l)/2,y:H-2,'text-anchor':'middle',style:'font:500 10px var(--f-display);fill:var(--muted)'},'φ (Rz)');
+  s+=el('text',{x:4,y:m.t+8,style:'font:500 10px var(--f-display);fill:var(--muted)'},'θ');
+  // mínimo exacto
+  s+='<circle cx="'+X(POPT)+'" cy="'+Y(TOPT)+'" r="6" style="fill:none;stroke:#fff;stroke-width:2.2"/>';
+  if(cam.length>1)s+='<polyline points="'+cam.map(c=>X(c[1]).toFixed(1)+','+Y(c[0]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--warm);stroke-width:1.8"/>';
+  const u=cam[cam.length-1];
+  s+='<circle cx="'+X(u[1])+'" cy="'+Y(u[0])+'" r="5.5" style="fill:var(--warm);stroke:#fff;stroke-width:2"/>';
+  return s+'</svg>';
+}
+function curvaSvg(){
+  const W=330,H=270,m={l:46,r:10,t:10,b:30};
+  const n=Math.max(41,hist.length);
+  const lo=EMIN-0.05,hi=Math.max(Math.max.apply(null,hist),EMIN+0.2)+0.03;
+  const X=i=>m.l+(W-m.l-m.r)*i/(n-1),Y=e=>m.t+(H-m.t-m.b)*(1-(e-lo)/(hi-lo));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Energía medida en cada iteración frente a la energía exacta del estado base">';
+  const marcas=[];for(let e=Math.ceil(lo*10)/10;e<=hi;e+=0.1)marcas.push(e);
+  marcas.forEach(e=>{s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(e)+'" y2="'+Y(e)+'" style="stroke:var(--line);stroke-width:1"/>'+el('text',{x:m.l-4,y:Y(e)+3,'text-anchor':'end',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},fx(Math.abs(e)<1e-9?0:e,1));});
+  s+=el('text',{x:(W+m.l)/2,y:H-4,'text-anchor':'middle',style:'font:500 10px var(--f-display);fill:var(--muted)'},'iteración');
+  [0,10,20,30,40].forEach(i=>{if(i<n)s+=el('text',{x:X(i),y:H-16,'text-anchor':'middle',style:'font:500 9.5px var(--f-mono);fill:var(--muted)'},String(i));});
+  s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(EMIN)+'" y2="'+Y(EMIN)+'" style="stroke:var(--good);stroke-width:1.8;stroke-dasharray:5 3"/>';
+  s+='<polyline points="'+hist.map((e,i)=>X(i).toFixed(1)+','+Y(e).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--accent);stroke-width:2.2"/>';
+  s+='<circle cx="'+X(hist.length-1)+'" cy="'+Y(hist[hist.length-1])+'" r="4.5" style="fill:var(--accent);stroke:#fff;stroke-width:1.5"/>';
+  return s+'</svg>';
+}
+function actualiza(){
+  $('#cq12l2-tv').textContent=$('#cq12l2-t').value;$('#cq12l2-pv').textContent=$('#cq12l2-p').value;
+  $('#cq12l2-lv').textContent=fx(parseInt($('#cq12l2-l').value,10)/10,1);
+  $('#cq12l2-map').innerHTML=mapaSvg();$('#cq12l2-curva').innerHTML=curvaSvg();
+  const n=hist.length-1,e=hist[n],ex=energia(th,ph),S=parseInt($('#cq12l2-s').value,10);
+  let m='Iteración '+n+': θ = '+fx(th/D,1)+'°, φ = '+fx(ph/D,1)+'°. Energía '+(S?'medida con '+S+' tiros por término: ':'exacta: ')+fx(e,4)+(S?' (valor verdadero del estado: '+fx(ex,4)+')':'')+'. Estado base exacto: '+fx(EMIN,5)+' (θ = '+fx(TOPT/D,1)+'°, φ = '+fx(POPT/D,1)+'°). ';
+  const err=ex-EMIN;
+  m+=err<1e-3?'El circuito ya prepara el estado base con un error de energía de '+fx(err,5)+'.':'Faltan '+fx(err,4)+' de energía hasta el mínimo.';
+  if(S&&n>5)m+=' Con '+S+' tiros el ruido de muestreo es de unos '+fx(Math.sqrt((A*A+B*B+C*C)/S),3)+' por medición: el optimizador no puede bajar de ese «piso».';
+  const o=$('#cq12l2-out');o.textContent='';const sp=document.createElement('span');sp.textContent=m;o.appendChild(sp);
+}
+function reinicia(){ini();actualiza();}
+['t','p','s'].forEach(i=>$('#cq12l2-'+i).addEventListener('input',reinicia));
+$('#cq12l2-s').addEventListener('change',reinicia);
+$('#cq12l2-l').addEventListener('input',()=>{actualiza();});
+$('#cq12l2-paso').addEventListener('click',()=>{paso();actualiza();});
+$('#cq12l2-var').addEventListener('click',()=>{for(let i=0;i<40;i++)paso();actualiza();});
+$('#cq12l2-ini').addEventListener('click',reinicia);
+ini();actualiza();
+})();
+</script>
+</body>
+</html>
