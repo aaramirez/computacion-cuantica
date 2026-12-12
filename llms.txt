@@ -1,0 +1,35 @@
+# Computación cuántica
+
+> Qubits, compuertas y circuitos, entrelazamiento y medición, los algoritmos de Deutsch-Jozsa, Grover y Shor, la transformada cuántica de Fourier, el ruido y la corrección de errores, con un simulador de circuitos en el navegador.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/computacion-cuantica/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/computacion-cuantica/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/computacion-cuantica/temario.md)
+
+## Parte 1 · Un qubit
+
+- [01. Por qué cuántica](https://aaramirez.github.io/computacion-cuantica/01-por-que-cuantica.md)
+- [02. El qubit y la medición](https://aaramirez.github.io/computacion-cuantica/02-qubit-y-medicion.md)
+- [03. Compuertas de un qubit](https://aaramirez.github.io/computacion-cuantica/03-compuertas-de-un-qubit.md)
+
+## Parte 2 · Varios qubits
+
+- [04. Varios qubits](https://aaramirez.github.io/computacion-cuantica/04-varios-qubits.md)
+- [05. Entrelazamiento](https://aaramirez.github.io/computacion-cuantica/05-entrelazamiento.md)
+
+## Parte 3 · Algoritmos
+
+- [06. Primeros algoritmos](https://aaramirez.github.io/computacion-cuantica/06-primeros-algoritmos.md)
+- [07. Grover](https://aaramirez.github.io/computacion-cuantica/07-grover.md)
+- [08. Fourier y estimación de fase](https://aaramirez.github.io/computacion-cuantica/08-fourier-y-estimacion-de-fase.md)
+- [09. Shor](https://aaramirez.github.io/computacion-cuantica/09-shor.md)
+
+## Parte 4 · Máquinas reales
+
+- [10. Ruido y decoherencia](https://aaramirez.github.io/computacion-cuantica/10-ruido-y-decoherencia.md)
+- [11. Corrección de errores](https://aaramirez.github.io/computacion-cuantica/11-correccion-de-errores.md)
+- [12. Hardware y límites](https://aaramirez.github.io/computacion-cuantica/12-hardware-y-limites.md)
