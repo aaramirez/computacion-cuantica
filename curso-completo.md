@@ -2209,7 +2209,7 @@ $$
 G = D\,U_f = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} \cos 2\theta & -\sin 2\theta \\ \sin 2\theta & \cos 2\theta \end{pmatrix},
 $$
 
-la rotación de ángulo $2\theta$ (hacia $|\beta\rangle$, porque $\theta > 0$). Como $|s\rangle$ forma el ángulo $\theta$ con $|\alpha\rangle$, aplicar $G$ $k$ veces la deja en el ángulo $\theta + 2k\theta = (2k+1)\theta$, que es la fórmula del enunciado. La probabilidad de medir un marcado es la parte del estado sobre $|\beta\rangle$, es decir, $\sin^2\big((2k+1)\theta\big)$. $\blacksquare$
+la rotación de ángulo $2\theta$ (hacia $|\beta\rangle$, porque $\theta > 0$). Como $|s\rangle$ forma el ángulo $\theta$ con $|\alpha\rangle$, aplicar $G$ $k$ veces la deja en el ángulo $\theta + 2k\theta = (2k+1)\theta$, que es la fórmula del enunciado. La probabilidad de medir un marcado es la parte del estado sobre $|\beta\rangle$, es decir, $\sin^2\big((2k+1)\theta\big)$.
 
 ∎
 
@@ -2554,7 +2554,7 @@ $$
 \mathrm{QFT}\,|j\rangle = \frac{1}{\sqrt{2^n}} \sum_{k_1,\ldots,k_n \in \{0,1\}} \ \bigotimes_{m=1}^{n} e^{2\pi i\,j\,k_m\,2^{-m}}\,|k_m\rangle = \bigotimes_{m=1}^{n} \frac{|0\rangle + e^{2\pi i\, j/2^m}\,|1\rangle}{\sqrt{2}} .
 $$
 
-Falta ver cuánto vale $e^{2\pi i\,j/2^m}$. Como $e^{2\pi i} = 1$, solo importa la parte fraccionaria de $j/2^m$, y esa depende solo de los últimos $m$ bits de $j$: $j/2^m \bmod 1 = 0.j_{n-m+1}\ldots j_n$. Así el factor $m$ es $\big(|0\rangle + e^{2\pi i\,0.j_{n-m+1}\ldots j_n}|1\rangle\big)/\sqrt2$, que son exactamente los factores del enunciado (el primero, con $m = 1$, depende solo de $j_n$; el último, con $m = n$, de todos los bits). $\blacksquare$
+Falta ver cuánto vale $e^{2\pi i\,j/2^m}$. Como $e^{2\pi i} = 1$, solo importa la parte fraccionaria de $j/2^m$, y esa depende solo de los últimos $m$ bits de $j$: $j/2^m \bmod 1 = 0.j_{n-m+1}\ldots j_n$. Así el factor $m$ es $\big(|0\rangle + e^{2\pi i\,0.j_{n-m+1}\ldots j_n}|1\rangle\big)/\sqrt2$, que son exactamente los factores del enunciado (el primero, con $m = 1$, depende solo de $j_n$; el último, con $m = n$, de todos los bits).
 
 ∎
 
@@ -2662,7 +2662,7 @@ $$
 |\alpha_y| \ge \frac{2^{t+1}|\delta|}{2^t\cdot \pi|\delta|} = \frac{2}{\pi},
 $$
 
-y elevando al cuadrado, $P(y) \ge 4/\pi^2$. $\blacksquare$
+y elevando al cuadrado, $P(y) \ge 4/\pi^2$.
 
 ∎
 
@@ -2862,7 +2862,7 @@ El orden da los factores con este argumento. Si $r$ es par, $a^r - 1 = (a^{r/2} 
 
 *Afirmación:* si $r$ es impar o $a^{r/2} \equiv -1 \pmod N$, entonces todos los $d_i$ son iguales. Si $r$ es impar, cada $r_i \mid r$ es impar y todos $d_i = 0$. Si $a^{r/2} \equiv -1$, entonces $a_i^{r/2} \equiv -1 \not\equiv 1 \pmod{p_i^{e_i}}$ (porque $p_i$ es impar), de modo que $r_i \nmid r/2$ pero $r_i \mid r$: $r_i$ contiene todas las potencias de 2 de $r$, y $d_i$ es el exponente de 2 en $r$ para todo $i$.
 
-Falta acotar la probabilidad de que todos los $d_i$ coincidan. El grupo de unidades módulo $p_1^{e_1}$ es cíclico de orden par $\varphi_1$, con $2^{s}$ la mayor potencia de 2 que lo divide ($s \ge 1$). En un grupo cíclico, exactamente la mitad de los elementos (los que no son cuadrados) tienen $d_1 = s$, y los demás tienen $d_1 < s$. Fija $a_2, \ldots, a_k$: eso fija un valor $D = d_2$. La probabilidad de que $d_1 = D$ es $\tfrac12$ si $D = s$, es $\le \tfrac12$ si $D < s$ (ese valor comparte con otros la mitad restante) y $0$ si $D > s$. Luego la probabilidad de la afirmación es $\le \tfrac12$, y la de que sirva el $a$ elegido es $\ge \tfrac12$. $\blacksquare$
+Falta acotar la probabilidad de que todos los $d_i$ coincidan. El grupo de unidades módulo $p_1^{e_1}$ es cíclico de orden par $\varphi_1$, con $2^{s}$ la mayor potencia de 2 que lo divide ($s \ge 1$). En un grupo cíclico, exactamente la mitad de los elementos (los que no son cuadrados) tienen $d_1 = s$, y los demás tienen $d_1 < s$. Fija $a_2, \ldots, a_k$: eso fija un valor $D = d_2$. La probabilidad de que $d_1 = D$ es $\tfrac12$ si $D = s$, es $\le \tfrac12$ si $D < s$ (ese valor comparte con otros la mitad restante) y $0$ si $D > s$. Luego la probabilidad de la afirmación es $\le \tfrac12$, y la de que sirva el $a$ elegido es $\ge \tfrac12$.
 
 ∎
 

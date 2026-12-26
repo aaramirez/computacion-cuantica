@@ -132,7 +132,7 @@ $$
 G = D\,U_f = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} \cos 2\theta & -\sin 2\theta \\ \sin 2\theta & \cos 2\theta \end{pmatrix},
 $$
 
-la rotación de ángulo $2\theta$ (hacia $|\beta\rangle$, porque $\theta > 0$). Como $|s\rangle$ forma el ángulo $\theta$ con $|\alpha\rangle$, aplicar $G$ $k$ veces la deja en el ángulo $\theta + 2k\theta = (2k+1)\theta$, que es la fórmula del enunciado. La probabilidad de medir un marcado es la parte del estado sobre $|\beta\rangle$, es decir, $\sin^2\big((2k+1)\theta\big)$. $\blacksquare$
+la rotación de ángulo $2\theta$ (hacia $|\beta\rangle$, porque $\theta > 0$). Como $|s\rangle$ forma el ángulo $\theta$ con $|\alpha\rangle$, aplicar $G$ $k$ veces la deja en el ángulo $\theta + 2k\theta = (2k+1)\theta$, que es la fórmula del enunciado. La probabilidad de medir un marcado es la parte del estado sobre $|\beta\rangle$, es decir, $\sin^2\big((2k+1)\theta\big)$.
 
 ∎
 

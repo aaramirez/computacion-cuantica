@@ -66,7 +66,7 @@ $$
 \mathrm{QFT}\,|j\rangle = \frac{1}{\sqrt{2^n}} \sum_{k_1,\ldots,k_n \in \{0,1\}} \ \bigotimes_{m=1}^{n} e^{2\pi i\,j\,k_m\,2^{-m}}\,|k_m\rangle = \bigotimes_{m=1}^{n} \frac{|0\rangle + e^{2\pi i\, j/2^m}\,|1\rangle}{\sqrt{2}} .
 $$
 
-Falta ver cuánto vale $e^{2\pi i\,j/2^m}$. Como $e^{2\pi i} = 1$, solo importa la parte fraccionaria de $j/2^m$, y esa depende solo de los últimos $m$ bits de $j$: $j/2^m \bmod 1 = 0.j_{n-m+1}\ldots j_n$. Así el factor $m$ es $\big(|0\rangle + e^{2\pi i\,0.j_{n-m+1}\ldots j_n}|1\rangle\big)/\sqrt2$, que son exactamente los factores del enunciado (el primero, con $m = 1$, depende solo de $j_n$; el último, con $m = n$, de todos los bits). $\blacksquare$
+Falta ver cuánto vale $e^{2\pi i\,j/2^m}$. Como $e^{2\pi i} = 1$, solo importa la parte fraccionaria de $j/2^m$, y esa depende solo de los últimos $m$ bits de $j$: $j/2^m \bmod 1 = 0.j_{n-m+1}\ldots j_n$. Así el factor $m$ es $\big(|0\rangle + e^{2\pi i\,0.j_{n-m+1}\ldots j_n}|1\rangle\big)/\sqrt2$, que son exactamente los factores del enunciado (el primero, con $m = 1$, depende solo de $j_n$; el último, con $m = n$, de todos los bits).
 
 ∎
 
@@ -174,7 +174,7 @@ $$
 |\alpha_y| \ge \frac{2^{t+1}|\delta|}{2^t\cdot \pi|\delta|} = \frac{2}{\pi},
 $$
 
-y elevando al cuadrado, $P(y) \ge 4/\pi^2$. $\blacksquare$
+y elevando al cuadrado, $P(y) \ge 4/\pi^2$.
 
 ∎
 
